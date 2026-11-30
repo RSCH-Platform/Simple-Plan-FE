@@ -38,6 +38,8 @@ export default function CreateInventoryPage({ inventoryType }: CreateInventoryPa
   const formInitialValues: FormState = {
     ...initialForm,
     classification: "",
+    calibrationDocument: null,
+    invoiceDocument: null,
   };
 
   // ==============================
@@ -50,20 +52,27 @@ export default function CreateInventoryPage({ inventoryType }: CreateInventoryPa
 
       // Relasi aset
       formData.append("asset_classification_id", data.classification);
+
       formData.append("asset_location_id", data.roomLocation);
+
       formData.append("asset_item_id", data.itemName);
 
       // Detail aset
       formData.append("location_detail", data.location.trim());
+
       formData.append("model_specification", data.model.trim());
+
       formData.append("serial_number", data.serialNumber.trim());
+
       formData.append("purchase_year", data.purchaseYear);
+
       if (data.detailItem?.trim()) {
         formData.append("detail_item", data.detailItem.trim());
       }
 
       // Status dan kondisi
       formData.append("status", statusMapping[data.status]);
+
       formData.append("condition", conditionMapping[data.condition]);
 
       // Garansi (opsional)
@@ -78,6 +87,16 @@ export default function CreateInventoryPage({ inventoryType }: CreateInventoryPa
 
       // Brand
       formData.append("brand", "");
+
+      // Dokumen kalibrasi - khusus Alat Medis
+      if (data.classification === "4" && data.calibrationDocument) {
+        formData.append("calibration_document", data.calibrationDocument);
+      }
+
+      // Invoice - khusus Alat IT
+      if (data.classification === "6" && data.invoiceDocument) {
+        formData.append("invoice_document", data.invoiceDocument);
+      }
 
       // Kirim data ke backend
       await inventoryService.createAsset(formData);

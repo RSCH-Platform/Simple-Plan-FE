@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/apiFetch";
+import { toIsoDateTimeWithOffset } from "@/lib/dateTime";
 import type {
   ApiTicket,
   ApiTicketStatus,
@@ -317,8 +318,8 @@ export async function createTicketHandling(ticketId: string, payload: CreateTick
 
   formData.append("notes", payload.notes);
   formData.append("status", payload.status);
-  formData.append("started_at", payload.started_at);
-  formData.append("completed_at", payload.completed_at);
+  formData.append("started_at", toIsoDateTimeWithOffset(payload.started_at));
+  formData.append("completed_at", toIsoDateTimeWithOffset(payload.completed_at));
 
   if (payload.result_photo) {
     formData.append("result_photo", payload.result_photo);

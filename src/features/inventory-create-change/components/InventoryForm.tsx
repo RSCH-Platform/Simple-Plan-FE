@@ -5,6 +5,7 @@ import Input from "@/components/ui/ui-template/Input";
 import TextArea from "@/components/ui/ui-template/TextArea";
 import CategorySelector from "@/components/ui/ui-template/CategorySelector";
 import Button from "@/components/ui/ui-template/Button";
+import FileUploader from "@/components/ui/ui-template/FileUploader";
 import { IconAlertCircle } from "@tabler/icons-react";
 
 import AddItemNameModal from "./AddItemNameModal";
@@ -43,7 +44,11 @@ export default function InventoryForm({
   inventoryId,
   inventoryNumber,
 }: InventoryFormProps) {
-  const [form, setForm] = useState<FormState>(() => ({ ...initialValues }));
+  const [form, setForm] = useState<FormState>(() => ({
+    ...initialValues,
+    calibrationDocument: initialValues.calibrationDocument ?? null,
+    invoiceDocument: initialValues.invoiceDocument ?? null,
+  }));
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
 
@@ -64,6 +69,9 @@ export default function InventoryForm({
   const [isLoadingItems, setIsLoadingItems] = useState(true);
   const [itemError, setItemError] = useState<string | null>(null);
 
+  // ==============================
+  // FETCH KLASIFIKASI
+  // ==============================
   useEffect(() => {
     let active = true;
 
@@ -92,6 +100,9 @@ export default function InventoryForm({
     };
   }, []);
 
+  // ==============================
+  // FETCH LOKASI RUANGAN
+  // ==============================
   useEffect(() => {
     let active = true;
 
@@ -125,6 +136,9 @@ export default function InventoryForm({
     };
   }, []);
 
+  // ==============================
+  // FETCH NAMA BARANG
+  // ==============================
   useEffect(() => {
     let active = true;
 
@@ -158,6 +172,9 @@ export default function InventoryForm({
     };
   }, []);
 
+  // ==============================
+  // KLASIFIKASI
+  // ==============================
   const classificationDropdownOptions = classifications
     .filter((item) => inventoryType === "tik" || item.name !== "Alat IT")
     .map((item) => ({
@@ -172,21 +189,49 @@ export default function InventoryForm({
   const effectiveClassification =
     inventoryType === "tik" ? tikClassificationId : form.classification;
 
+  // Kondisi dokumen berdasarkan ID klasifikasi
+  const isMedicalEquipment = effectiveClassification === "4";
+  const isITEquipment = effectiveClassification === "6";
+
   const isEdit = mode === "edit";
 
+  // ==============================
+  // HANDLE CHANGE
+  // ==============================
   const handleChange = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    const isClassificationField = key === "classification";
+
     setForm((previous) => ({
       ...previous,
       [key]: value,
+
+      // Reset dokumen jika klasifikasi berubah
+      ...(isClassificationField && value !== previous.classification
+        ? {
+            calibrationDocument: null,
+            invoiceDocument: null,
+          }
+        : {}),
     }));
 
     // Hapus error setelah field diisi
     setErrors((previous) => ({
       ...previous,
       [key]: undefined,
+
+      // Hapus error dokumen jika klasifikasi berubah
+      ...(isClassificationField
+        ? {
+            calibrationDocument: undefined,
+            invoiceDocument: undefined,
+          }
+        : {}),
     }));
   };
 
+  // ==============================
+  // HANDLE SUBMIT
+  // ==============================
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -195,6 +240,11 @@ export default function InventoryForm({
     const submissionData: FormState = {
       ...form,
       classification: effectiveClassification,
+
+      // Hanya sertakan dokumen sesuai klasifikasi
+      calibrationDocument: isMedicalEquipment ? (form.calibrationDocument ?? null) : null,
+
+      invoiceDocument: isITEquipment ? (form.invoiceDocument ?? null) : null,
     };
 
     const newErrors: Partial<Record<keyof FormState, string>> = {};
@@ -225,13 +275,31 @@ export default function InventoryForm({
 
     if (!submissionData.purchaseYear) {
       newErrors.purchaseYear = "Tahun Beli wajib diisi!";
+    } else if (!/^\d{4}$/.test(submissionData.purchaseYear)) {
+      newErrors.purchaseYear = "Tahun Beli harus berupa tahun dengan 4 digit!";
+    } else if (
+      Number(submissionData.purchaseYear) < 1900 ||
+      Number(submissionData.purchaseYear) > 2100
+    ) {
+      newErrors.purchaseYear = "Tahun Beli harus antara 1900 dan 2100!";
     }
+
     if (!submissionData.status) {
       newErrors.status = "Status wajib dipilih!";
     }
 
     if (!submissionData.condition) {
       newErrors.condition = "Kondisi wajib dipilih!";
+    }
+
+    // Validasi dokumen kalibrasi pada mode create
+    if (!isEdit && isMedicalEquipment && !submissionData.calibrationDocument) {
+      newErrors.calibrationDocument = "Dokumen kalibrasi wajib diunggah!";
+    }
+
+    // Validasi invoice pada mode create
+    if (!isEdit && isITEquipment && !submissionData.invoiceDocument) {
+      newErrors.invoiceDocument = "Invoice wajib diunggah!";
     }
 
     setErrors(newErrors);
@@ -248,6 +316,9 @@ export default function InventoryForm({
     }
   };
 
+  // ==============================
+  // DROPDOWN OPTIONS
+  // ==============================
   const locationDropdownOptions = locations.map((item) => ({
     value: String(item.id),
     label: `${item.name}`,
@@ -258,6 +329,9 @@ export default function InventoryForm({
     label: item.name,
   }));
 
+  // ==============================
+  // HANDLE NEW ITEM
+  // ==============================
   const handleNewItemSaved = (newItem: AssetItem) => {
     setItems((previous) => {
       const exists = previous.some((item) => item.id === newItem.id);
@@ -269,7 +343,9 @@ export default function InventoryForm({
     handleChange("itemName", String(newItem.id));
   };
 
-  // Setelah berhasil menambahkan lokasi ruangan
+  // ==============================
+  // HANDLE NEW ROOM
+  // ==============================
   const handleNewRoomSaved = (newLocation: AssetLocation) => {
     setLocations((previous) => {
       const exists = previous.some((location) => location.id === newLocation.id);
@@ -287,11 +363,11 @@ export default function InventoryForm({
         noValidate
         onSubmit={handleSubmit}
         className="
-        rounded-xl border border-slate-200
-        bg-white p-5 shadow-sm
-        dark:border-slate-700 dark:bg-slate-900
-        md:p-6
-      "
+          rounded-xl border border-slate-200
+          bg-white p-5 shadow-sm
+          dark:border-slate-700 dark:bg-slate-900
+          md:p-6
+        "
       >
         {/* IDENTITAS ASET - HANYA MODE EDIT */}
         {isEdit && (
@@ -301,6 +377,7 @@ export default function InventoryForm({
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
                 <p className="text-xs text-text-secondary">ID Barang</p>
+
                 <p className="text-sm font-semibold text-primary-600">{inventoryId ?? "-"}</p>
               </div>
             </div>
@@ -310,13 +387,13 @@ export default function InventoryForm({
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
                 <p className="text-xs text-text-secondary">No. Inventaris</p>
+
                 <p className="text-sm font-semibold text-primary-600">{inventoryNumber ?? "-"}</p>
               </div>
             </div>
           </div>
         )}
 
-        {/* FORM FIELDS */}
         {/* KLASIFIKASI */}
         <div className="flex flex-col gap-2 md:col-span-2">
           <label className="text-sm font-semibold text-text-secondary">
@@ -341,6 +418,7 @@ export default function InventoryForm({
             </small>
           )}
         </div>
+
         <div className="grid grid-cols-1 gap-x-5 gap-y-5 md:grid-cols-2">
           {/* LOKASI RUANGAN */}
           <div className="flex flex-col gap-2">
@@ -372,6 +450,7 @@ export default function InventoryForm({
                 setShowAddRoomModal(true);
               }}
             />
+
             {errors.roomLocation && (
               <small className="flex items-center gap-1 text-xs font-normal text-danger-500">
                 <IconAlertCircle size={14} strokeWidth={2} />
@@ -421,6 +500,7 @@ export default function InventoryForm({
                 setShowAddItemModal(true);
               }}
             />
+
             {errors.itemName && (
               <small className="flex items-center gap-1 text-xs font-normal text-danger-500">
                 <IconAlertCircle size={14} strokeWidth={2} />
@@ -429,14 +509,13 @@ export default function InventoryForm({
             )}
           </div>
 
-          {/* Detail barang */}
+          {/* DETAIL BARANG */}
           <Input
             label="Detail"
             name="detailItem"
             value={form.detailItem}
             onChange={(event) => handleChange("detailItem", event.target.value)}
             placeholder="Contoh:"
-            // error={errors.model}
           />
 
           {/* MODEL */}
@@ -446,8 +525,6 @@ export default function InventoryForm({
             value={form.model}
             onChange={(event) => handleChange("model", event.target.value)}
             placeholder="Contoh: Core i7-12700, 16GB RAM, 512GB SSD"
-            // required
-            // error={errors.model}
           />
 
           {/* SERIAL NUMBER */}
@@ -457,8 +534,6 @@ export default function InventoryForm({
             value={form.serialNumber}
             onChange={(event) => handleChange("serialNumber", event.target.value)}
             placeholder="Contoh: 4CE2460NSL"
-            // required
-            // error={errors.serialNumber}
           />
 
           {/* TAHUN BELI */}
@@ -495,13 +570,14 @@ export default function InventoryForm({
             options={statusOptions}
             onChange={(value) => handleChange("status", value)}
             className="
-            [&>div]:grid-cols-1
-            sm:[&>div]:grid-cols-2
-            lg:[&>div]:grid-cols-4
-            [&_label]:items-center
-            [&_label]:py-2.5
-          "
+              [&>div]:grid-cols-1
+              sm:[&>div]:grid-cols-2
+              lg:[&>div]:grid-cols-4
+              [&_label]:items-center
+              [&_label]:py-2.5
+            "
           />
+
           {errors.status && (
             <small className="mt-2 flex items-center gap-1 text-xs font-normal text-danger-500">
               <IconAlertCircle size={14} strokeWidth={2} />
@@ -520,14 +596,15 @@ export default function InventoryForm({
             options={conditionOptions}
             onChange={(value) => handleChange("condition", value)}
             className="
-            [&>div]:grid-cols-1
-            sm:[&>div]:grid-cols-2
-            lg:[&>div]:grid-cols-3
-            lg:[&>div]:max-w-[75%]
-            [&_label]:items-center
-            [&_label]:py-2.5
-          "
+              [&>div]:grid-cols-1
+              sm:[&>div]:grid-cols-2
+              lg:[&>div]:grid-cols-3
+              lg:[&>div]:max-w-[75%]
+              [&_label]:items-center
+              [&_label]:py-2.5
+            "
           />
+
           {errors.condition && (
             <small className="mt-2 flex items-center gap-1 text-xs font-normal text-danger-500">
               <IconAlertCircle size={14} strokeWidth={2} />
@@ -548,6 +625,62 @@ export default function InventoryForm({
             className="min-h-30"
           />
         </div>
+
+        {/* DOKUMEN KALIBRASI - ALAT MEDIS */}
+        {isMedicalEquipment && (
+          <div className="mt-5 flex flex-col gap-2">
+            <label className="text-sm font-semibold text-text-secondary">
+              Dokumen Kalibrasi
+              {!isEdit && <span className="ml-1 text-red-500">*</span>}
+            </label>
+
+            <FileUploader
+              value={form.calibrationDocument ?? null}
+              onChange={(file) => handleChange("calibrationDocument", file)}
+              accept=".pdf,.doc,.docx"
+              maxSize={5 * 1024 * 1024}
+              title="Tarik & lepas file kalibrasi di sini, atau"
+              actionText="Pilih Dokumen"
+              description="Format: PDF, DOC, DOCX (Maksimal 5MB)"
+              error={errors.calibrationDocument}
+              className="w-full"
+            />
+
+            {isEdit && (
+              <p className="text-xs text-text-secondary">
+                Unggah dokumen baru jika ingin mengganti dokumen kalibrasi sebelumnya.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* INVOICE - ALAT IT */}
+        {isITEquipment && (
+          <div className="mt-5 flex flex-col gap-2">
+            <label className="text-sm font-semibold text-text-secondary">
+              Invoice
+              {!isEdit && <span className="ml-1 text-red-500">*</span>}
+            </label>
+
+            <FileUploader
+              value={form.invoiceDocument ?? null}
+              onChange={(file) => handleChange("invoiceDocument", file)}
+              accept=".pdf,.doc,.docx"
+              maxSize={5 * 1024 * 1024}
+              title="Tarik & lepas file invoice di sini, atau"
+              actionText="Pilih Dokumen"
+              description="Format: PDF, DOC, DOCX (Maksimal 5MB)"
+              error={errors.invoiceDocument}
+              className="w-full"
+            />
+
+            {isEdit && (
+              <p className="text-xs text-text-secondary">
+                Unggah dokumen baru jika ingin mengganti invoice sebelumnya.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* TOMBOL SIMPAN */}
         <div className="mt-8 flex justify-end">

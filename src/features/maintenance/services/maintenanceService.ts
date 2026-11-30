@@ -434,6 +434,22 @@ function getStoredItemsFiltered(
   return items;
 }
 
+function formatMaintenanceDateTime(value: string): string {
+  const normalized = value.trim().replace("T", " ");
+
+  // YYYY-MM-DD HH:MM
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(normalized)) {
+    return `${normalized}:00`;
+  }
+
+  // YYYY-MM-DD HH:MM:SS
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(normalized)) {
+    return normalized;
+  }
+
+  throw new Error("Format tanggal dan waktu tidak valid.");
+}
+
 export const maintenanceService = {
   // Ambil daftar maintenance dari API backend dengan fallback
   getMaintenances: async (
@@ -936,8 +952,8 @@ export const maintenanceService = {
     formData.append("work_description", payload.work_description);
     formData.append("maintenance_result", payload.maintenance_result);
     formData.append("post_maintenance_condition", payload.post_maintenance_condition);
-    formData.append("started_at", payload.started_at);
-    formData.append("completed_at", payload.completed_at);
+    formData.append("started_at", formatMaintenanceDateTime(payload.started_at));
+    formData.append("completed_at", formatMaintenanceDateTime(payload.completed_at));
     if (payload.photo) {
       formData.append("photo", payload.photo);
     }

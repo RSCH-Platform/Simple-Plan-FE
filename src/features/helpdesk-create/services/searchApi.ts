@@ -250,9 +250,19 @@ export interface AssetByUid {
   id: number;
   uid: string;
   code: string | null;
+
+  // Data asli untuk form Buat Tiket
   name: string;
   brand: string;
   location: string;
+
+  // Detail tambahan
+  detailName: string;
+  detailLocation: string;
+
+  // Data gabungan untuk halaman Detail Inventaris
+  fullName: string;
+  fullLocation: string;
 }
 
 interface AssetByUidResponse {
@@ -303,6 +313,7 @@ export async function getAssetByUid(uid: string): Promise<AssetByUid> {
   }
 
   const asset = result.data;
+
   const joinDetails = (...parts: (string | null | undefined)[]) =>
     parts
       .map((part) => part?.trim())
@@ -313,9 +324,20 @@ export async function getAssetByUid(uid: string): Promise<AssetByUid> {
     id: asset.id,
     uid: asset.uid,
     code: asset.asset_code ?? asset.code ?? null,
-    name: joinDetails(asset.name, asset.detail_name, asset.brand),
+
+    // Data asli untuk halaman Buat Tiket
+    name: asset.name?.trim() ?? "",
     brand: asset.brand?.trim() ?? "",
-    location: joinDetails(asset.location, asset.detail_location),
+    location: asset.location?.trim() ?? "",
+
+    // Detail tambahan
+    detailName: asset.detail_name?.trim() ?? "",
+    detailLocation: asset.detail_location?.trim() ?? "",
+
+    // Data gabungan untuk halaman Detail Inventaris
+    fullName: joinDetails(asset.name, asset.detail_name, asset.brand),
+
+    fullLocation: joinDetails(asset.location, asset.detail_location),
   };
 }
 
@@ -378,4 +400,60 @@ export async function createTicket(payload: CreateTicketPayload): Promise<Create
   }
 
   return (await response.json()) as CreateTicketResponse;
+}
+
+// ==========================================
+// RIWAYAT MAINTENANCE INVENTARIS
+// GET /api/v1/assets/{id}
+// ==========================================
+
+export interface AssetMaintenanceHistory {
+  id: number;
+  asset_maintenance_id: number;
+  period: string | null;
+  executed_at: string | null;
+  executor_name: string | null;
+  work_description: string | null;
+  maintenance_result: string | null;
+  post_maintenance_condition: string | null;
+  photo_url: string | null;
+}
+
+interface AssetMaintenanceHistoryResponse {
+  data?: {
+    id: number;
+    maintenance_histories?: AssetMaintenanceHistory[];
+  };
+}
+
+export async function getAssetMaintenanceHistories(
+  assetId: number,
+  signal?: AbortSignal,
+): Promise<AssetMaintenanceHistory[]> {
+  if (!Number.isSafeInteger(assetId) || assetId <= 0) {
+    throw new Error("ID inventaris tidak valid.");
+  }
+
+  const result = (await getJson(
+    `/api/v1/assets/${encodeURIComponent(String(assetId))}`,
+    signal,
+  )) as AssetMaintenanceHistoryResponse;
+
+  if (!result.data) {
+    throw new Error("Data inventaris tidak ditemukan.");
+  }
+
+  const histories = result.data.maintenance_histories;
+
+  if (!Array.isArray(histories)) {
+    throw new Error("Data riwayat maintenance tidak tersedia.");
+  }
+
+  // Urutkan riwayat dari yang terbaru.
+  return [...histories].sort((a, b) => {
+    const dateA = Date.parse(a.executed_at ?? "");
+    const dateB = Date.parse(b.executed_at ?? "");
+
+    return (Number.isFinite(dateB) ? dateB : 0) - (Number.isFinite(dateA) ? dateA : 0);
+  });
 }

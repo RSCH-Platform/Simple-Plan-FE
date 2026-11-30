@@ -17,6 +17,8 @@ export interface FormState {
   status: InventoryStatus;
   condition: InventoryCondition;
   description: string;
+  calibrationDocument?: File | null;
+  invoiceDocument?: File | null;
 }
 
 export interface Inventory extends FormState {

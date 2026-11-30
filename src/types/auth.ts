@@ -12,3 +12,7 @@ export const MAINTENANCE_ROLES: Role[] = [
   "petugas-sarpras",
   "management",
 ];
+
+export const REPORT_ROLES: Role[] = ["super-admin", "koordinator-sarpras", "management"];
+
+export const DESIGN_REPORT_ROLES: Role[] = ["super-admin", "management"];
