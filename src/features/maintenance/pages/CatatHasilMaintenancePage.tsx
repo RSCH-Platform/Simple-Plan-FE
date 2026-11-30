@@ -130,20 +130,12 @@ export default function CatatHasilMaintenancePage() {
 
     setIsSubmitting(true);
     try {
-      // Format timestamps for backend: YYYY-MM-DD HH:mm:ss
-      const formatToSqlDateTime = (val: string) => {
-        const d = new Date(val);
-        if (isNaN(d.getTime())) return val;
-        const pad = (n: number) => String(n).padStart(2, "0");
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
-      };
-
       await maintenanceService.recordMaintenanceLog(id, {
         work_description: uraianPekerjaan,
         maintenance_result: hasilPemeliharaan,
         post_maintenance_condition: kondisiPasca as "Baik" | "Rusak Ringan" | "Rusak Berat",
-        started_at: formatToSqlDateTime(waktuMulai),
-        completed_at: formatToSqlDateTime(waktuSelesai),
+        started_at: waktuMulai,
+        completed_at: waktuSelesai,
         photo: fotoFile,
       });
 

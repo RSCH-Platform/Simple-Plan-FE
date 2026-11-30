@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 
 import { IconFilter, IconFolder } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
+
+import { useAuth } from "@/features/auth-login/context/AuthContext";
+import { cn } from "@/lib/utils";
+
 import { TicketCardMobile } from "../components/TicketCardMobile";
 import { TicketFilterBottomSheet } from "../components/TicketFilterBottomSheet";
 
@@ -86,6 +90,9 @@ export default function HelpdeskSAPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Data pengguna yang sedang login
+  const { user } = useAuth();
+
   const service = location.pathname.includes("/helpdesk/sarpras")
     ? "sarpras"
     : location.pathname.includes("/helpdesk/tik")
@@ -117,6 +124,18 @@ export default function HelpdeskSAPage() {
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   /* =========================
+     CHECK OWN TICKET
+  ========================= */
+
+  const isOwnTicket = (ticket: ApiTicket): boolean => {
+    if (user?.id == null || ticket.reporter?.id == null) {
+      return false;
+    }
+
+    return String(ticket.reporter.id) === String(user.id);
+  };
+
+  /* =========================
      FETCH TICKETS
   ========================= */
 
@@ -141,6 +160,7 @@ export default function HelpdeskSAPage() {
 
           date_from: dateFrom || undefined,
           date_to: dateTo || undefined,
+
           signal: controller.signal,
         });
 
@@ -149,7 +169,9 @@ export default function HelpdeskSAPage() {
         setTickets(response.data);
         setMeta(response.meta);
       } catch (error) {
-        if (!isActive || (error instanceof Error && error.name === "AbortError")) return;
+        if (!isActive || (error instanceof Error && error.name === "AbortError")) {
+          return;
+        }
 
         setError(error instanceof Error ? error.message : "Gagal mengambil data tiket.");
       } finally {
@@ -323,7 +345,16 @@ export default function HelpdeskSAPage() {
     return (
       <div className="space-y-2">
         {tickets.map((ticket) => (
-          <TicketCardMobile key={ticket.id} ticket={ticket} onClick={handleTicketClick} />
+          <div
+            key={ticket.id}
+            className={cn(
+              "rounded-lg",
+
+              isOwnTicket(ticket) && "*:bg-yellow-100/70 dark:*:bg-yellow-950/30",
+            )}
+          >
+            <TicketCardMobile ticket={ticket} onClick={handleTicketClick} />
+          </div>
         ))}
       </div>
     );
@@ -528,11 +559,22 @@ export default function HelpdeskSAPage() {
                   <tr
                     key={ticket.id}
                     onClick={() => handleTicketClick(ticket)}
-                    className="
-                      cursor-pointer transition-colors
-                      hover:bg-slate-50
-                      dark:hover:bg-slate-700
-                    "
+                    className={cn(
+                      "cursor-pointer transition-colors",
+
+                      // Highlight tiket milik pengguna
+                      isOwnTicket(ticket)
+                        ? `
+                          bg-yellow-100/70
+                          hover:bg-yellow-200/40
+                          dark:bg-gray-200/15
+                          dark:hover:bg-gray-200/30
+                        `
+                        : `
+                          hover:bg-slate-50
+                          dark:hover:bg-slate-700
+                        `,
+                    )}
                   >
                     {/* NOMOR TIKET */}
 

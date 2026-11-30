@@ -14,6 +14,7 @@ import LaporanTab from "./LaporanTab";
 import LogoutTab from "./LogoutTab";
 
 import { getUser } from "@/features/auth-login/services/authStorage";
+import { REPORT_ROLES } from "@/types/auth";
 
 interface SidebarProps {
   isDarkMode?: boolean;
@@ -25,6 +26,9 @@ export default function Sidebar({ isDarkMode, toggleDarkMode, onClose }: Sidebar
   const { logout } = useAuth();
   const navigate = useNavigate();
   const user = getUser();
+
+  // Hak akses menu Laporan
+  const canAccessReport = REPORT_ROLES.some((role) => role === user?.role);
 
   const handleLogout = () => {
     logout();
@@ -111,13 +115,22 @@ export default function Sidebar({ isDarkMode, toggleDarkMode, onClose }: Sidebar
       ====================================== */}
       <nav className="flex-1 space-y-1 overflow-y-auto py-3">
         <DashboardTab />
+
         <MasterDataTab />
+
         <InventarisAsetTab />
+
         <HelpdeskTab />
+
         <MaintenanceTab />
+
         <CadanganDataTab />
+
         <DesignGraphicTab />
-        <LaporanTab />
+
+        {/* LAPORAN - ROLE BASED ACCESS */}
+        {canAccessReport && <LaporanTab />}
+
         <LogoutTab onLogout={handleLogout} />
       </nav>
 

@@ -82,9 +82,9 @@ function ItemNameForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="add-item-name-form space-y-6">
       {/* KLASIFIKASI */}
-      <div className="flex flex-col gap-2">
+      <div className="relative z-20 flex flex-col gap-2">
         <label className="text-sm font-semibold text-text-secondary">
           Klasifikasi
           <span className="ml-1 text-red-500">*</span>
@@ -157,23 +157,27 @@ export default function AddItemNameModal({
   defaultClassification,
 }: AddItemNameModalProps) {
   return (
-    <Modal
-      show={show}
-      onClose={() => {
-        onClose();
-      }}
-      title="Tambah Nama Barang Baru"
-      maxWidth="md"
-    >
+    <>
+      {/* Override overflow khusus modal ini */}
       {show && (
-        <ItemNameForm
-          onClose={onClose}
-          onSaved={onSaved}
-          inventoryType={inventoryType}
-          classificationOptions={classificationOptions}
-          defaultClassification={defaultClassification}
-        />
+        <style>{`
+          .overflow-hidden:has(.add-item-name-form) {
+            overflow: visible;
+          }
+        `}</style>
       )}
-    </Modal>
+
+      <Modal show={show} onClose={onClose} title="Tambah Nama Barang Baru" maxWidth="md">
+        {show && (
+          <ItemNameForm
+            onClose={onClose}
+            onSaved={onSaved}
+            inventoryType={inventoryType}
+            classificationOptions={classificationOptions}
+            defaultClassification={defaultClassification}
+          />
+        )}
+      </Modal>
+    </>
   );
 }

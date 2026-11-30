@@ -7,8 +7,14 @@ function resolveTargetUrl(target?: NotificationTarget | null): string | null {
 
   const id = encodeURIComponent(String(target.resource_id));
 
+  // Maintenance
   if (target.feature === "inventory" && target.subfeature === "maintenance") {
     return `/maintenance/${id}`;
+  }
+
+  // Desain Grafis
+  if (target.feature === "design-requests") {
+    return `/design-graphic/${id}`;
   }
 
   return null;
@@ -33,6 +39,13 @@ export function resolveNotificationUrl(notification: NotificationApi): string | 
 
   if (maintenanceMatch) {
     return `/maintenance/${encodeURIComponent(decodeURIComponent(maintenanceMatch[1]))}`;
+  }
+
+  // Fallback untuk URL desain grafis
+  const designMatch = url.match(/^\/design-requests\/([^/?#]+)\/?(?:[?#].*)?$/);
+
+  if (designMatch) {
+    return `/design-graphic/${encodeURIComponent(decodeURIComponent(designMatch[1]))}`;
   }
 
   // Hanya izinkan path internal, bukan URL eksternal

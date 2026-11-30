@@ -7,7 +7,8 @@ import LoginPage from "@/features/auth-login/pages/LoginPage";
 import { useAuth } from "@/features/auth-login/context/AuthContext";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
-import { BACKUP_ROLES, MAINTENANCE_ROLES, MASTER_DATA_ROLES } from "@/types/auth";
+
+import { BACKUP_ROLES, MAINTENANCE_ROLES, MASTER_DATA_ROLES, REPORT_ROLES } from "@/types/auth";
 
 import HelpdeskListPage from "@/features/helpdesk-list-detail/pages/HelpdeskListPage";
 import HelpdeskDetailPage from "@/features/helpdesk-list-detail/pages/HelpdeskDetailPage";
@@ -28,6 +29,7 @@ import CreateInventoryPage from "@/features/inventory-create-change/pages/Create
 import EditInventoryPage from "@/features/inventory-create-change/pages/EditInventoryPage";
 
 import NotificationMobilePage from "@/features/notification/pages/NotificationMobilePage";
+
 import DaftarMaintenancePage from "@/features/maintenance/pages/DaftarMaintenancePage";
 import TambahJadwalMaintenancePage from "@/features/maintenance/pages/TambahJadwalMaintenancePage";
 import DetailJadwalMaintenancePage from "@/features/maintenance/pages/DetailJadwalMaintenancePage";
@@ -41,9 +43,11 @@ import BuatRequestDesainPage from "@/features/design-graphic/pages/BuatRequestDe
 import KelolaRequestPage from "@/features/design-graphic/pages/KelolaRequestPage";
 import TugasDesainPage from "@/features/design-graphic/pages/TugasDesainPage";
 import GraphicDesignDetailPage from "@/features/grapic-design-detail/pages/GraphicDesignDetailPage";
-import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 
+import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import ReportPage from "@/features/report/pages/ReportPage";
+
+import { getPageTitle } from "@/utils/pageTitle";
 
 function ResponsiveNotificationRoute() {
   const navigate = useNavigate();
@@ -113,7 +117,10 @@ function RoleAwareHelpdeskList() {
 
 function App() {
   const location = useLocation();
-  const { user } = useAuth();
+
+  useEffect(() => {
+    document.title = getPageTitle(location.pathname);
+  }, [location.pathname]);
 
   if (location.pathname === "/login") {
     return (
@@ -128,49 +135,65 @@ function App() {
       <MainLayout>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
 
           {/* Helpdesk */}
           <Route path="/helpdesk" element={<RoleAwareHelpdeskList />} />
+
           <Route path="/helpdesk/tik" element={<RoleAwareHelpdeskList />} />
+
           <Route path="/helpdesk/sarpras" element={<RoleAwareHelpdeskList />} />
+
           <Route path="/helpdesk/tik/:ticketId" element={<HelpdeskDetailPage />} />
+
           <Route path="/helpdesk/sarpras/:ticketId" element={<HelpdeskDetailPage />} />
+
           <Route path="/helpdesk/create" element={<HelpdeskCreateTicketPage />} />
 
           <Route path="/helpdesk/scan" element={<ScanBarcodePage />} />
-          <Route path="/helpdesk/create" element={<HelpdeskCreateTicketPage />} />
+
           <Route path="/helpdesk/inventory-detail" element={<HelpdeskInventoryDetailPage />} />
 
           {/* Master Data */}
           <Route element={<ProtectedRoute allowedRoles={MASTER_DATA_ROLES} />}>
             <Route path="/master-data" element={<Navigate to="/master-data/users" replace />} />
+
             <Route path="/master-data/users" element={<UserListPage />} />
+
             <Route path="/master-data/users/:userId" element={<UserDetailPage />} />
           </Route>
 
           {/* Inventaris Aset */}
           <Route path="/inventaris/tik" element={<InventarisTikListPage />} />
+
           <Route path="/inventaris/tik/:id" element={<InventarisTikDetailPage />} />
+
           <Route path="/inventaris/sarpras" element={<InventarisSarprasListPage />} />
+
           <Route path="/inventaris/sarpras/:id" element={<InventarisSarprasDetailPage />} />
+
           <Route
             path="/inventory/tik/create"
             element={<CreateInventoryPage inventoryType="tik" />}
           />
+
           <Route
             path="/inventory/sarpras/create"
             element={<CreateInventoryPage inventoryType="sarpras" />}
           />
+
           <Route
             path="/inventory/tik/:id/edit"
             element={<EditInventoryPage inventoryType="tik" />}
           />
+
           <Route
             path="/inventory/sarpras/:id/edit"
             element={<EditInventoryPage inventoryType="sarpras" />}
           />
 
+          {/* Notification */}
           <Route path="/notification" element={<ResponsiveNotificationRoute />} />
 
           {/* Backup */}
@@ -186,9 +209,13 @@ function App() {
           {/* Maintenance */}
           <Route element={<ProtectedRoute allowedRoles={MAINTENANCE_ROLES} />}>
             <Route path="/maintenance" element={<DaftarMaintenancePage />} />
+
             <Route path="/maintenance/create" element={<TambahJadwalMaintenancePage />} />
+
             <Route path="/maintenance/:id" element={<DetailJadwalMaintenancePage />} />
+
             <Route path="/maintenance/:id/edit" element={<UbahJadwalMaintenancePage />} />
+
             <Route path="/maintenance/:id/catat-hasil" element={<CatatHasilMaintenancePage />} />
           </Route>
 
@@ -197,25 +224,30 @@ function App() {
             path="/design-graphic"
             element={<Navigate to="/design-graphic/my-requests" replace />}
           />
+
           <Route path="/design-graphic/my-requests" element={<RequestSayaPage />} />
+
           <Route path="/design-graphic/create" element={<BuatRequestDesainPage />} />
+
           <Route path="/design-graphic/manage-requests" element={<KelolaRequestPage />} />
+
           <Route path="/design-graphic/assigned-tasks" element={<TugasDesainPage />} />
+
           <Route path="/design-graphic/:designId" element={<GraphicDesignDetailPage />} />
+
           <Route path="/graphic-design/:designId" element={<GraphicDesignDetailPage />} />
 
-          {/* Laporan */}
-          <Route path="/report" element={<ReportPage />} />
+          {/* =====================================
+              LAPORAN - ROLE BASED ACCESS
+          ===================================== */}
+          <Route element={<ProtectedRoute allowedRoles={REPORT_ROLES} />}>
+            <Route path="/report" element={<ReportPage />} />
+          </Route>
 
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
           {/* Fallback */}
-          <Route
-            path="*"
-            element={
-              <Navigate to={user?.role === "super-admin" ? "/helpdesk/tik" : "/helpdesk"} replace />
-            }
-          />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </MainLayout>
     </ProtectedRoute>
