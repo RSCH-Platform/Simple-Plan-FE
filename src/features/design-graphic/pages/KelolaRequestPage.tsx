@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconAdjustmentsHorizontal, IconInfoCircle, IconX } from "@tabler/icons-react";
 import Button from "@/components/ui/ui-template/Button";
 import Dropdown from "@/components/ui/ui-template/Dropdown";
@@ -26,7 +26,9 @@ export default function KelolaRequestPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Semua status");
+  const [searchParams] = useSearchParams();
+  const urlStatus = searchParams.get("status") || "Semua status";
+  const [statusFilter, setStatusFilter] = useState(urlStatus);
 
   // Mobile filter sheet state
   const [showMobileFilter, setShowMobileFilter] = useState(false);

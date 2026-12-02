@@ -17,12 +17,17 @@ export default function InventarisAsetTab() {
   }
 
   // Hak akses per submenu
-  const canAccessTik = role === "super-admin" || role === "petugas-tik" || role === "management";
+  const canAccessTik =
+    role === "super-admin" ||
+    role === "petugas-tik" ||
+    role === "management" ||
+    role === "manajemen";
   const canAccessSarpras =
     role === "super-admin" ||
     role === "petugas-sarpras" ||
     role === "koordinator-sarpras" ||
-    role === "management";
+    role === "management" ||
+    role === "manajemen";
 
   const renderNavLink = (to: string, label: string, Icon: React.ElementType) => (
     <NavLink

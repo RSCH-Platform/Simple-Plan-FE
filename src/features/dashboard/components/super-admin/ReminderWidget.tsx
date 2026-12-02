@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import type { DashboardReminderItem } from "../../types/dashboard.types";
+import { notificationService } from "@/features/notification/services/notificationService";
+import { notifyNotificationUpdated } from "@/features/notification/utils/notificationEvents";
 
 interface ReminderWidgetProps {
   initialReminders: DashboardReminderItem[];
@@ -9,6 +11,7 @@ interface ReminderWidgetProps {
 export default function ReminderWidget({ initialReminders }: ReminderWidgetProps) {
   const navigate = useNavigate();
   const [readItemIds, setReadItemIds] = useState<Set<string>>(new Set());
+  const [isMarking, setIsMarking] = useState<boolean>(false);
 
   const reminders = useMemo(() => {
     return initialReminders.map((r) => ({
@@ -17,12 +20,34 @@ export default function ReminderWidget({ initialReminders }: ReminderWidgetProps
     }));
   }, [initialReminders, readItemIds]);
 
-  const handleMarkAllAsRead = () => {
-    setReadItemIds(new Set(initialReminders.map((r) => r.id)));
+  const handleMarkAllAsRead = async () => {
+    const unreadItems = reminders.filter((r) => !r.isRead);
+    if (unreadItems.length === 0 || isMarking) return;
+
+    setIsMarking(true);
+    setReadItemIds((prev) => new Set([...prev, ...unreadItems.map((r) => r.id)]));
+
+    try {
+      await Promise.allSettled(unreadItems.map((r) => notificationService.markAsRead(r.id)));
+      notifyNotificationUpdated();
+    } catch (err) {
+      console.warn("Gagal menandai notifikasi:", err);
+    } finally {
+      setIsMarking(false);
+    }
   };
 
-  const handleItemClick = (item: DashboardReminderItem) => {
-    setReadItemIds((prev) => new Set([...prev, item.id]));
+  const handleItemClick = async (item: DashboardReminderItem) => {
+    if (!item.isRead && !readItemIds.has(item.id)) {
+      setReadItemIds((prev) => new Set([...prev, item.id]));
+      try {
+        await notificationService.markAsRead(item.id);
+        notifyNotificationUpdated();
+      } catch (err) {
+        console.warn("Gagal menandai notifikasi dibaca:", err);
+      }
+    }
+
     if (item.link) {
       navigate(item.link);
     }
@@ -43,10 +68,11 @@ export default function ReminderWidget({ initialReminders }: ReminderWidgetProps
         {!isEmpty && (
           <button
             type="button"
+            disabled={isMarking}
             onClick={handleMarkAllAsRead}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors disabled:opacity-50"
           >
-            Tandai semua dibaca
+            {isMarking ? "Menandai..." : "Tandai semua dibaca"}
           </button>
         )}
       </div>

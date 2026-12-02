@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   Plus,
@@ -124,14 +124,17 @@ export default function InventarisTikListPage() {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
 
+  const [searchParams] = useSearchParams();
+  const urlStatus = searchParams.get("status") || "Semua status";
+
   const [filterLokasi, setFilterLokasi] = useState("Semua lokasi");
-  const [filterStatus, setFilterStatus] = useState("Semua status");
+  const [filterStatus, setFilterStatus] = useState(urlStatus);
   const [filterKlasifikasi, setFilterKlasifikasi] = useState("Semua jenis");
   const [filterPerpindahan, setFilterPerpindahan] = useState(false);
 
   // Temporary filter states for the popover/sheet
   const [tempLokasi, setTempLokasi] = useState("Semua lokasi");
-  const [tempStatus, setTempStatus] = useState("Semua status");
+  const [tempStatus, setTempStatus] = useState(urlStatus);
   const [tempKlasifikasi, setTempKlasifikasi] = useState("Semua jenis");
   const [tempPerpindahan, setTempPerpindahan] = useState(false);
 

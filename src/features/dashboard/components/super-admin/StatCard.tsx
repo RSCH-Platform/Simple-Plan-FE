@@ -15,6 +15,11 @@ export default function StatCard({ card }: StatCardProps) {
     }
   };
 
+  const displaySubtext =
+    card.value === 0 && card.id.includes("request-desain")
+      ? "Tidak ada request desain"
+      : card.subtext;
+
   if (card.isPrimary) {
     return (
       <div
@@ -34,7 +39,7 @@ export default function StatCard({ card }: StatCardProps) {
 
           <div className="mt-3">
             <p className="text-3xl font-bold tracking-tight text-white">{card.value}</p>
-            <p className="mt-0.5 text-[11px] font-normal text-white/80">{card.subtext}</p>
+            <p className="mt-0.5 text-[11px] font-normal text-white/80">{displaySubtext}</p>
           </div>
         </div>
       </div>
@@ -60,7 +65,7 @@ export default function StatCard({ card }: StatCardProps) {
           {card.value}
         </p>
         <p className="mt-0.5 text-[11px] font-normal text-gray-400 dark:text-slate-500">
-          {card.subtext}
+          {displaySubtext}
         </p>
       </div>
     </div>

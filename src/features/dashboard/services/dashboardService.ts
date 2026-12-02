@@ -116,11 +116,18 @@ export const dashboardService = {
     const baseMock = this.getDefaultMockByRole(role);
 
     try {
-      // Panggil endpoint utama /api/v1/dashboard bersamaan dengan maintenance & notifikasi
+      // Panggil endpoint utama /api/v1/dashboard bersamaan dengan maintenance & notifikasi dengan timeout 6 detik
+      const timeoutSignal = AbortSignal.timeout(6000);
       const [resDashboard, resMaintenances, resNotifications] = await Promise.allSettled([
-        apiFetch("/api/v1/dashboard", { headers: getAuthHeaders() }),
-        apiFetch("/api/v1/asset-maintenances?per_page=10", { headers: getAuthHeaders() }),
-        apiFetch("/api/v1/notifications?per_page=10", { headers: getAuthHeaders() }),
+        apiFetch("/api/v1/dashboard", { headers: getAuthHeaders(), signal: timeoutSignal }),
+        apiFetch("/api/v1/asset-maintenances?per_page=10", {
+          headers: getAuthHeaders(),
+          signal: timeoutSignal,
+        }),
+        apiFetch("/api/v1/notifications?per_page=10", {
+          headers: getAuthHeaders(),
+          signal: timeoutSignal,
+        }),
       ]);
 
       let dashboardData: BackendDashboardApiResponse | null = null;
@@ -271,40 +278,62 @@ export const dashboardService = {
         // Petugas TIK & Petugas Sarpras
         if (
           summary.jumlah_tiket_ditugaskan !== undefined &&
-          (stat.id === "tiket-tik-saya" || stat.id === "tiket-sarpras-saya")
+          (stat.id.includes("tiket-ditugaskan") ||
+            stat.id === "tiket-tik-saya" ||
+            stat.id === "tiket-sarpras-saya")
         ) {
           return { ...stat, value: summary.jumlah_tiket_ditugaskan };
         }
-        if (summary.jumlah_tiket_diproses !== undefined && stat.id.includes("tiket-dikerjakan")) {
+        if (
+          summary.jumlah_tiket_diproses !== undefined &&
+          (stat.id.includes("tiket-diproses") || stat.id.includes("tiket-dikerjakan"))
+        ) {
           return { ...stat, value: summary.jumlah_tiket_diproses };
         }
-        if (summary.jumlah_tugas_desain_aktif !== undefined && stat.id === "tugas-desain-aktif") {
-          return { ...stat, value: summary.jumlah_tugas_desain_aktif };
+        if (
+          summary.jumlah_tugas_desain_aktif !== undefined &&
+          (stat.id.includes("request-desain-aktif") || stat.id.includes("tugas-desain"))
+        ) {
+          const val = summary.jumlah_tugas_desain_aktif;
+          return {
+            ...stat,
+            value: val,
+            subtext: val === 0 ? "Tidak ada request desain" : stat.subtext,
+          };
         }
         if (
           summary.jumlah_jadwal_maintenance_mendatang !== undefined &&
-          stat.id.includes("jadwal-maintenance")
+          (stat.id.includes("maintenance-mendatang") || stat.id.includes("jadwal-maintenance"))
         ) {
           return { ...stat, value: summary.jumlah_jadwal_maintenance_mendatang };
         }
 
         // Role User
-        if (summary.jumlah_tiket_aktif !== undefined && stat.id === "tiket-saya-aktif") {
+        if (
+          summary.jumlah_tiket_aktif !== undefined &&
+          (stat.id.includes("tiket-saya-aktif") || stat.id === "tiket-saya-aktif")
+        ) {
           return { ...stat, value: summary.jumlah_tiket_aktif };
         }
         if (
           summary.jumlah_tiket_menunggu_verifikasi !== undefined &&
-          stat.id === "tiket-menunggu-verifikasi"
+          (stat.id.includes("tiket-menunggu-verifikasi") || stat.id === "tiket-menunggu-verifikasi")
         ) {
           return { ...stat, value: summary.jumlah_tiket_menunggu_verifikasi };
         }
         if (
           summary.jumlah_request_menunggu_persetujuan !== undefined &&
-          stat.id === "request-desain-menunggu"
+          (stat.id.includes("request-desain-persetujuan") ||
+            stat.id.includes("request-desain-menunggu"))
         ) {
-          return { ...stat, value: summary.jumlah_request_menunggu_persetujuan };
+          const val = summary.jumlah_request_menunggu_persetujuan;
+          return {
+            ...stat,
+            value: val,
+            subtext: val === 0 ? "Tidak ada request desain" : stat.subtext,
+          };
         }
-        if (stat.id === "notifikasi-belum-dibaca") {
+        if (stat.id.includes("notifikasi-belum-dibaca")) {
           return { ...stat, value: unreadNotifCount };
         }
 
