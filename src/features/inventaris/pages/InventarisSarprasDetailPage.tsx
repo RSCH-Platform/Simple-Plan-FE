@@ -26,8 +26,16 @@ import {
   downloadSingleAssetLabel,
   printSingleAssetLabel,
   getAssetQrCodeSvg,
+  downloadAssetDocument,
+  previewAssetDocument,
+  type AssetDocumentType,
 } from "../services/inventarisApi";
-import type { ApiAsset, InventarisStatus, InventarisCondition } from "../types/inventaris";
+import type {
+  ApiAsset,
+  AssetFileInfo,
+  InventarisStatus,
+  InventarisCondition,
+} from "../types/inventaris";
 
 function formatFileSize(bytes?: number): string {
   if (!bytes || bytes === 0) return "0 B";
@@ -81,6 +89,7 @@ export default function InventarisSarprasDetailPage() {
   const [qrSvg, setQrSvg] = useState<string | null>(null);
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadingDoc, setDownloadingDoc] = useState<AssetDocumentType | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
   const [toast, setToast] = useState<{
     show: boolean;
@@ -249,19 +258,43 @@ export default function InventarisSarprasDetailPage() {
   const keterangan = asset.notes || "Tidak ada keterangan tambahan.";
   const conditionBadgeInfo = getConditionBadge(asset.condition);
 
-  const handleDownloadKalibrasi = () => {
-    if (asset.calibration_document?.url) {
-      window.open(asset.calibration_document.url, "_blank");
-    } else {
-      alert(`Mengunduh ${asset.calibration_document?.original_name || "dokumen"}`);
+  const handlePreviewDocument = async (
+    docType: AssetDocumentType,
+    fileInfo?: AssetFileInfo | null,
+  ) => {
+    if (!asset || !fileInfo) return;
+    try {
+      await previewAssetDocument(asset.id, docType, fileInfo);
+    } catch (err) {
+      setToast({
+        show: true,
+        message: err instanceof Error ? err.message : "Gagal membuka pratinjau dokumen.",
+        variant: "danger",
+      });
     }
   };
 
-  const handleDownloadPhoto = () => {
-    if (asset.photo?.url) {
-      window.open(asset.photo.url, "_blank");
-    } else {
-      alert(`Mengunduh ${asset.photo?.original_name || "foto aset"}`);
+  const handleDownloadDocument = async (
+    docType: AssetDocumentType,
+    fileInfo?: AssetFileInfo | null,
+  ) => {
+    if (!asset || !fileInfo) return;
+    setDownloadingDoc(docType);
+    try {
+      await downloadAssetDocument(asset.id, docType, fileInfo);
+      setToast({
+        show: true,
+        message: `${fileInfo.original_name || "Dokumen"} berhasil diunduh!`,
+        variant: "success",
+      });
+    } catch (err) {
+      setToast({
+        show: true,
+        message: err instanceof Error ? err.message : "Gagal mengunduh dokumen.",
+        variant: "danger",
+      });
+    } finally {
+      setDownloadingDoc(null);
     }
   };
 
@@ -599,7 +632,31 @@ export default function InventarisSarprasDetailPage() {
               <AttachmentCard
                 name={asset.calibration_document.original_name}
                 size={formatFileSize(asset.calibration_document.size)}
-                onDownload={handleDownloadKalibrasi}
+                icon="document"
+                isLoading={downloadingDoc === "calibration"}
+                onPreview={() =>
+                  void handlePreviewDocument("calibration", asset.calibration_document)
+                }
+                onDownload={() =>
+                  void handleDownloadDocument("calibration", asset.calibration_document)
+                }
+              />
+            </div>
+          )}
+
+          {/* Dokumen Invoice */}
+          {asset.invoice_document && (
+            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 lg:p-6 space-y-3">
+              <div className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-2">
+                <FileText className="h-4 w-4 text-blue-600" /> Dokumen Invoice
+              </div>
+              <AttachmentCard
+                name={asset.invoice_document.original_name}
+                size={formatFileSize(asset.invoice_document.size)}
+                icon="document"
+                isLoading={downloadingDoc === "invoice"}
+                onPreview={() => void handlePreviewDocument("invoice", asset.invoice_document)}
+                onDownload={() => void handleDownloadDocument("invoice", asset.invoice_document)}
               />
             </div>
           )}
@@ -622,7 +679,10 @@ export default function InventarisSarprasDetailPage() {
               <AttachmentCard
                 name={asset.photo.original_name}
                 size={formatFileSize(asset.photo.size)}
-                onDownload={handleDownloadPhoto}
+                icon="image"
+                isLoading={downloadingDoc === "photo"}
+                onPreview={() => void handlePreviewDocument("photo", asset.photo)}
+                onDownload={() => void handleDownloadDocument("photo", asset.photo)}
               />
             </div>
           )}
