@@ -17,6 +17,7 @@ interface BackupFilterMobileProps {
   filters: BackupFilters;
   onClose: () => void;
   onApply: (filters: BackupFilters) => void;
+  mode?: "backup" | "restore";
 }
 
 type FilterContentProps = Omit<BackupFilterMobileProps, "show">;
@@ -29,7 +30,25 @@ const statusOptions: {
   { label: "Berhasil", value: "success" },
 ];
 
-function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) {
+const restoreStatusOptions: {
+  label: string;
+  value: BackupStatus;
+}[] = [
+  { label: "Menunggu", value: "pending" },
+  { label: "Diproses", value: "processing" },
+  { label: "Gagal", value: "failed" },
+  { label: "Berhasil", value: "success" },
+];
+
+const restoreSourceOptions = [
+  { label: "Back Up Sumber", value: "all" },
+  { label: "Manual", value: "manual" },
+  { label: "Otomatis", value: "automatic" },
+];
+
+function BackupFilterContent({ filters, onClose, onApply, mode = "backup" }: FilterContentProps) {
+  const isRestore = mode === "restore";
+
   const [draft, setDraft] = useState<BackupFilters>(() => ({
     ...filters,
   }));
@@ -37,6 +56,7 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
   // ==========================================
   // LOCK BODY SCROLL
   // ==========================================
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
 
@@ -50,6 +70,7 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
   // ==========================================
   // CLOSE ON ESCAPE
   // ==========================================
+
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -67,6 +88,7 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
   // ==========================================
   // HANDLERS
   // ==========================================
+
   const handleStatusChange = (value: BackupStatus) => {
     setDraft((previous) => ({
       ...previous,
@@ -93,9 +115,14 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
     onClose();
   };
 
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return createPortal(
     <div className="fixed inset-0 z-100 md:hidden">
       {/* BACKDROP */}
+
       <button
         type="button"
         aria-label="Tutup filter"
@@ -104,10 +131,11 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
       />
 
       {/* BOTTOM SHEET */}
+
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="backup-filter-title"
+        aria-labelledby={`${mode}-filter-title`}
         className="
           absolute inset-x-0 bottom-0
           flex max-h-[90dvh] flex-col
@@ -117,13 +145,15 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
         "
       >
         {/* DRAG HANDLE */}
+
         <div className="flex shrink-0 justify-center pt-2.5">
           <div className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-600" />
         </div>
 
         {/* HEADER */}
+
         <div className="flex shrink-0 items-center justify-between px-5 py-4">
-          <h2 id="backup-filter-title" className="text-base font-semibold text-text-title">
+          <h2 id={`${mode}-filter-title`} className="text-base font-semibold text-text-title">
             Filter
           </h2>
 
@@ -142,6 +172,7 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
         </div>
 
         {/* FILTER CONTENT */}
+
         <div
           className="
             min-h-0 flex-1 space-y-5
@@ -149,25 +180,29 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
             px-5 pb-5
           "
         >
-          {/* JENIS BACKUP */}
+          {/* JENIS / SUMBER BACKUP */}
+
           <section className="space-y-2">
-            <h3 className="text-xs font-medium text-text-title">Jenis Back Up</h3>
+            <h3 className="text-xs font-medium text-text-title">
+              {isRestore ? "Back Up Sumber" : "Jenis Back Up"}
+            </h3>
 
             <Dropdown
               value={draft.type}
-              options={backupTypeOptions}
+              options={isRestore ? restoreSourceOptions : backupTypeOptions}
               onChange={(value) =>
                 setDraft((previous) => ({
                   ...previous,
                   type: value as BackupType | "all",
                 }))
               }
-              placeholder="Semua jenis"
+              placeholder={isRestore ? "Back Up Sumber" : "Semua jenis"}
               className="w-full"
             />
           </section>
 
           {/* TANGGAL */}
+
           <section className="space-y-2">
             <h3 className="text-xs font-medium text-text-title">Tanggal</h3>
 
@@ -188,13 +223,16 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
           </section>
 
           {/* STATUS */}
+
           <section className="space-y-2">
-            <h3 className="text-xs font-medium text-text-title">Status</h3>
+            <h3 className="text-xs font-medium text-text-title">
+              {isRestore ? "Status Pemulihan" : "Status"}
+            </h3>
 
             <CategorySelector<BackupStatus>
-              name="backup-status-mobile"
+              name={`${mode}-status-mobile`}
               value={draft.status === "all" ? ("" as BackupStatus) : draft.status}
-              options={statusOptions}
+              options={isRestore ? restoreStatusOptions : statusOptions}
               onChange={handleStatusChange}
               className="
                 [&>div]:flex!
@@ -220,6 +258,7 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
         </div>
 
         {/* FOOTER */}
+
         <div
           className="
             shrink-0 bg-table-card
@@ -248,13 +287,23 @@ function BackupFilterContent({ filters, onClose, onApply }: FilterContentProps) 
 // ==========================================
 // WRAPPER
 // ==========================================
+
 export default function BackupFilterMobile({
   show,
   filters,
   onClose,
   onApply,
+  mode = "backup",
 }: BackupFilterMobileProps) {
   if (!show) return null;
 
-  return <BackupFilterContent filters={filters} onClose={onClose} onApply={onApply} />;
+  return (
+    <BackupFilterContent
+      key={mode}
+      filters={filters}
+      onClose={onClose}
+      onApply={onApply}
+      mode={mode}
+    />
+  );
 }
