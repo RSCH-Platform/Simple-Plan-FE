@@ -271,149 +271,46 @@ export default function MainLayout({
     setShowNotificationDrawer(false);
   };
 
+  // ==========================================
+  // BREADCRUMB
+  // ==========================================
+
   const getCurrentBreadcrumbs = (): BreadcrumbItem[] => {
+    // Gunakan breadcrumb custom apabila tersedia.
     if (breadcrumbs.length > 0) {
       return breadcrumbs;
     }
 
     const path = location.pathname;
+    const params = new URLSearchParams(location.search);
+
+    const user = getUser();
+    const role = user?.role;
 
     // ======================================
-    // HELPDESK SARPRAS
+    // ROLE LABEL
     // ======================================
+
+    const roleLabels: Record<string, string> = {
+      "super-admin": "Super Admin",
+      "koordinator-sarpras": "Koordinator Sarpras",
+      "petugas-tik": "Petugas TIK",
+      "petugas-sarpras": "Petugas Sarpras",
+      manajemen: "Manajemen",
+      management: "Manajemen",
+      user: user?.jabatan || "User",
+    };
+
+    const roleLabel = roleLabels[role ?? ""] ?? "Pengguna";
+
+    const base: BreadcrumbItem[] = [{ label: roleLabel }];
+
+    // ======================================
+    // DASHBOARD
+    // ======================================
+
     if (path === "/" || path === "/dashboard") {
-      const user = getUser();
-      const role = user?.role;
-      let label = "Super Admin";
-      if (role === "koordinator-sarpras") label = "Koordinator Sarpras";
-      if (role === "petugas-tik") label = "Petugas TIK";
-      if (role === "petugas-sarpras") label = "Petugas Sarpras";
-      if (role === "manajemen" || role === "management") label = "Manajemen";
-      if (role === "user") label = user?.jabatan || "User";
-
-      return [{ label }, { label: "Dashboard" }];
-    }
-
-    if (path.startsWith("/helpdesk/sarpras")) {
-      const user = getUser();
-      const role = user?.role;
-
-      let label = "Koordinator Sarpras";
-
-      if (role === "petugas-sarpras") {
-        label = "Petugas Sarpras";
-      }
-
-      if (role === "manajemen" || role === "management") {
-        label = "Manajemen";
-      }
-
-      if (role === "petugas-tik") {
-        label = "Petugas TIK";
-      }
-
-      if (role === "super-admin") {
-        label = "Super Admin";
-      }
-
-      const base = [{ label }, { label: "Helpdesk" }];
-
-      if (path === "/helpdesk/sarpras") {
-        return [...base, { label: "Helpdesk Sarpras" }];
-      }
-
-      return [...base, { label: "Detail Tiket" }];
-    }
-
-    // ======================================
-    // HELPDESK TIK
-    // ======================================
-
-    if (path.startsWith("/helpdesk/tik")) {
-      const user = getUser();
-      const role = user?.role;
-
-      let label = "Super Admin";
-
-      if (role === "petugas-tik") {
-        label = "Petugas TIK";
-      }
-
-      if (role === "petugas-sarpras") {
-        label = "Petugas Sarpras";
-      }
-
-      const base = [{ label }, { label: "Helpdesk" }];
-
-      if (path === "/helpdesk/tik") {
-        return [...base, { label: "Helpdesk TIK" }];
-      }
-
-      return [...base, { label: "Detail Tiket" }];
-    }
-
-    // ======================================
-    // MANAJEMEN HELPDESK TIK
-    // ======================================
-
-    if (path.startsWith("/manajemen/helpdesk/tik")) {
-      const base = [{ label: "Manajemen" }, { label: "Helpdesk" }];
-
-      if (path === "/manajemen/helpdesk/tik") {
-        return [...base, { label: "Helpdesk TIK" }];
-      }
-
-      return [...base, { label: "Detail Tiket" }];
-    }
-
-    // ======================================
-    // MANAJEMEN HELPDESK SARPRAS
-    // ======================================
-
-    if (path.startsWith("/manajemen/helpdesk/sarpras")) {
-      const base = [{ label: "Manajemen" }, { label: "Helpdesk" }];
-
-      if (path === "/manajemen/helpdesk/sarpras") {
-        return [...base, { label: "Helpdesk Sarpras" }];
-      }
-
-      return [...base, { label: "Detail Tiket" }];
-    }
-
-    // ======================================
-    // CREATE HELPDESK
-    // ======================================
-
-    if (path === "/helpdesk/create") {
-      return [{ label: "Helpdesk" }, { label: "Buat Tiket" }];
-    }
-
-    // ======================================
-    // INVENTARIS TIK
-    // ======================================
-
-    if (path.startsWith("/inventaris/tik")) {
-      const base = [{ label: "Super Admin" }, { label: "Inventaris Aset" }];
-
-      if (path === "/inventaris/tik") {
-        return [...base, { label: "Inventaris TIK" }];
-      }
-
-      return [...base, { label: "Detail Inventaris TIK" }];
-    }
-
-    // ======================================
-    // INVENTARIS SARPRAS
-    // ======================================
-
-    if (path.startsWith("/inventaris/sarpras")) {
-      const base = [{ label: "Super Admin" }, { label: "Inventaris Aset" }];
-
-      if (path === "/inventaris/sarpras") {
-        return [...base, { label: "Inventaris Sarpras" }];
-      }
-
-      return [...base, { label: "Detail Inventaris Sarpras" }];
+      return [...base, { label: "Dashboard" }];
     }
 
     // ======================================
@@ -421,7 +318,101 @@ export default function MainLayout({
     // ======================================
 
     if (path.startsWith("/master-data")) {
-      return [{ label: "Super Admin" }, { label: "Master Data" }];
+      const masterDataBase = [...base, { label: "Master Data" }];
+
+      if (path === "/master-data" || path === "/master-data/users") {
+        return masterDataBase;
+      }
+
+      return [...masterDataBase, { label: "Detail Pengguna" }];
+    }
+
+    // ======================================
+    // HELPDESK
+    // ======================================
+
+    if (path.startsWith("/helpdesk") || path.startsWith("/manajemen/helpdesk")) {
+      const helpdeskBase = [...base, { label: "Helpdesk" }];
+
+      if (path === "/helpdesk/create") {
+        return [...helpdeskBase, { label: "Buat Tiket" }];
+      }
+
+      if (path === "/helpdesk/scan") {
+        return [...helpdeskBase, { label: "Buat Tiket" }, { label: "Scan Barcode" }];
+      }
+
+      if (path === "/helpdesk/inventory-detail") {
+        return [...helpdeskBase, { label: "Detail Inventaris" }];
+      }
+
+      const helpdeskPath = path.replace(/^\/manajemen/, "");
+
+      if (helpdeskPath.startsWith("/helpdesk/tik")) {
+        const tikBase = [...helpdeskBase, { label: "Helpdesk TIK" }];
+
+        if (helpdeskPath === "/helpdesk/tik") {
+          return tikBase;
+        }
+
+        return [...tikBase, { label: "Detail Tiket" }];
+      }
+
+      if (helpdeskPath.startsWith("/helpdesk/sarpras")) {
+        const sarprasBase = [...helpdeskBase, { label: "Helpdesk Sarpras" }];
+
+        if (helpdeskPath === "/helpdesk/sarpras") {
+          return sarprasBase;
+        }
+
+        return [...sarprasBase, { label: "Detail Tiket" }];
+      }
+
+      return helpdeskBase;
+    }
+
+    // ======================================
+    // INVENTARIS ASET
+    // ======================================
+
+    if (path.startsWith("/inventaris") || path.startsWith("/inventory")) {
+      const inventoryPath = path.replace(/^\/inventory(?=\/|$)/, "/inventaris");
+
+      const inventoryBase = [...base, { label: "Inventaris Aset" }];
+
+      const isTik = inventoryPath.startsWith("/inventaris/tik");
+
+      const isSarpras = inventoryPath.startsWith("/inventaris/sarpras");
+
+      if (!isTik && !isSarpras) {
+        return inventoryBase;
+      }
+
+      const inventoryLabel = isTik ? "Inventaris TIK" : "Inventaris Sarpras";
+
+      const inventoryTypeBase = [...inventoryBase, { label: inventoryLabel }];
+
+      // TAMBAH INVENTARIS
+
+      if (inventoryPath.endsWith("/create")) {
+        return [...inventoryTypeBase, { label: "Tambah Inventaris" }];
+      }
+
+      // UBAH INVENTARIS
+
+      if (inventoryPath.endsWith("/edit")) {
+        return [...inventoryTypeBase, { label: "Ubah Inventaris" }];
+      }
+
+      // DAFTAR INVENTARIS
+
+      if (inventoryPath === "/inventaris/tik" || inventoryPath === "/inventaris/sarpras") {
+        return inventoryTypeBase;
+      }
+
+      // DETAIL INVENTARIS
+
+      return [...inventoryTypeBase, { label: "Detail Inventaris" }];
     }
 
     // ======================================
@@ -429,140 +420,122 @@ export default function MainLayout({
     // ======================================
 
     if (path.startsWith("/maintenance")) {
-      const user = getUser();
-      const role = user?.role;
+      const maintenanceBase = [...base, { label: "Maintenance" }];
 
-      let label = "Super Admin";
-
-      if (role === "koordinator-sarpras") {
-        label = "Koordinator Sarpras";
+      if (path === "/maintenance") {
+        return maintenanceBase;
       }
 
-      if (role === "petugas-tik") {
-        label = "Petugas TIK";
+      if (path === "/maintenance/create") {
+        return [...maintenanceBase, { label: "Tambah Jadwal" }];
       }
 
-      if (role === "petugas-sarpras") {
-        label = "Petugas Sarpras";
+      if (path.endsWith("/edit")) {
+        return [...maintenanceBase, { label: "Ubah Jadwal" }];
       }
 
-      return [{ label }, { label: "Maintenance" }];
+      if (path.endsWith("/catat-hasil")) {
+        return [...maintenanceBase, { label: "Catat Hasil Maintenance" }];
+      }
+
+      return [...maintenanceBase, { label: "Detail Jadwal Maintenance" }];
     }
 
     // ======================================
-    // DESIGN GRAPHIC
+    // BACK UP DATA
     // ======================================
 
-    if (path.startsWith("/design-graphic")) {
-      const user = getUser();
-      const role = user?.role;
+    if (path.startsWith("/back-up-data")) {
+      const backupBase = [...base, { label: "Back Up Data" }];
 
-      let label = "Super Admin";
+      const activeTab = params.get("tab");
+      const restoreId = params.get("restoreId");
 
-      if (role === "koordinator-sarpras") {
-        label = "Koordinator Sarpras";
+      // DETAIL PEMULIHAN
+
+      if (activeTab === "restore" && restoreId) {
+        return [...backupBase, { label: "Histori Pemulihan" }, { label: "Detail Pemulihan" }];
       }
 
-      if (role === "petugas-tik") {
-        label = "Petugas TIK";
+      // HISTORI PEMULIHAN
+
+      if (activeTab === "restore") {
+        return [...backupBase, { label: "Histori Pemulihan" }];
       }
 
-      if (role === "petugas-sarpras") {
-        label = "Petugas Sarpras";
-      }
+      // HISTORI BACK UP
 
-      if (role === "manajemen" || role === "management") {
-        label = "Manajemen";
-      }
-
-      if (role === "user") {
-        label = user?.jabatan || "User";
-      }
-
-      if (path.startsWith("/design-graphic/manage-requests")) {
-        const subLabel =
-          role === "manajemen" || role === "management" ? "Rekap Desain" : "Kelola Request";
-        return [{ label }, { label: "Desain Grafis" }, { label: subLabel }];
-      }
-
-      return [{ label }, { label: "Desain Grafis" }, { label: "Request Saya" }];
+      return [...backupBase, { label: "Histori Back Up" }];
     }
 
     // ======================================
-    // GRAPHIC DESIGN DETAIL / FALLBACK
+    // DESAIN GRAFIS
     // ======================================
 
     if (path.startsWith("/design-graphic") || path.startsWith("/graphic-design")) {
-      const user = getUser();
-      const role = user?.role;
+      const designBase = [...base, { label: "Desain Grafis" }];
 
-      let label = "Super Admin";
+      // REQUEST SAYA
 
-      if (role === "koordinator-sarpras") {
-        label = "Koordinator Sarpras";
+      if (path === "/design-graphic" || path === "/design-graphic/my-requests") {
+        return [...designBase, { label: "Request Saya" }];
       }
 
-      if (role === "petugas-tik") {
-        label = "Petugas TIK";
+      // BUAT REQUEST
+
+      if (path === "/design-graphic/create") {
+        return [...designBase, { label: "Buat Request" }];
       }
 
-      if (role === "petugas-sarpras") {
-        label = "Petugas Sarpras";
-      }
+      // KELOLA REQUEST
 
-      if (role === "manajemen" || role === "management") {
-        label = "Manajemen";
-      }
-
-      if (role === "user") {
-        label = user?.jabatan || "User";
-      }
-
-      if (
-        path.startsWith("/graphic-design/") ||
-        (path.startsWith("/design-graphic/") &&
-          path !== "/design-graphic/my-requests" &&
-          path !== "/design-graphic/manage-requests" &&
-          path !== "/design-graphic/assigned-tasks" &&
-          path !== "/design-graphic/create")
-      ) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Detail Request Desain" }];
-      }
-
-      if (path.startsWith("/design-graphic/manage-requests")) {
+      if (path === "/design-graphic/manage-requests") {
         const subLabel =
           role === "manajemen" || role === "management" ? "Rekap Desain" : "Kelola Request";
-        return [{ label }, { label: "Desain Grafis" }, { label: subLabel }];
+
+        return [...designBase, { label: subLabel }];
       }
 
-      if (path.startsWith("/design-graphic/assigned-tasks")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Tugas Desain" }];
+      // TUGAS DESAIN
+
+      if (path === "/design-graphic/assigned-tasks") {
+        return [...designBase, { label: "Tugas Desain" }];
       }
 
-      if (path.startsWith("/design-graphic/create")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Buat Request" }];
-      }
+      // DETAIL REQUEST
 
-      if (path.startsWith("/design-graphic/assigned-tasks")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Tugas Desain" }];
-      }
-
-      if (path.startsWith("/design-graphic/create")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Buat Request" }];
-      }
-
-      if (path.startsWith("/design-graphic/assigned-tasks")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Tugas Desain" }];
-      }
-
-      if (path.startsWith("/design-graphic/create")) {
-        return [{ label }, { label: "Desain Grafis" }, { label: "Buat Request" }];
-      }
-
-      return [{ label }, { label: "Desain Grafis" }, { label: "Request Saya" }];
+      return [...designBase, { label: "Detail Request Desain" }];
     }
 
-    return [];
+    // ======================================
+    // LAPORAN
+    // ======================================
+
+    if (path.startsWith("/report")) {
+      return [...base, { label: "Laporan" }];
+    }
+
+    // ======================================
+    // NOTIFIKASI
+    // ======================================
+
+    if (path.startsWith("/notification")) {
+      return [...base, { label: "Notifikasi" }];
+    }
+
+    // ======================================
+    // UNAUTHORIZED
+    // ======================================
+
+    if (path === "/unauthorized") {
+      return [...base, { label: "Akses Ditolak" }];
+    }
+
+    // ======================================
+    // FALLBACK
+    // ======================================
+
+    return base;
   };
 
   const currentBreadcrumbs = getCurrentBreadcrumbs();

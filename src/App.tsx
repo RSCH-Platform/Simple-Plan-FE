@@ -3,10 +3,16 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { useEffect, useState } from "react";
 
 import MainLayout from "@/layouts/MainLayout";
+
 import LoginPage from "@/features/auth-login/pages/LoginPage";
+
 import { useAuth } from "@/features/auth-login/context/AuthContext";
+
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
+
+import GlobalMaintenanceModal from "@/components/common/GlobalMaintenanceModal";
 
 import { BACKUP_ROLES, MAINTENANCE_ROLES, MASTER_DATA_ROLES, REPORT_ROLES } from "@/types/auth";
 
@@ -24,7 +30,6 @@ import InventarisTikListPage from "@/features/inventaris/pages/InventarisTikList
 import InventarisTikDetailPage from "@/features/inventaris/pages/InventarisTikDetailPage";
 import InventarisSarprasListPage from "@/features/inventaris/pages/InventarisSarprasListPage";
 import InventarisSarprasDetailPage from "@/features/inventaris/pages/InventarisSarprasDetailPage";
-
 import CreateInventoryPage from "@/features/inventory-create-change/pages/CreateInventoryPage";
 import EditInventoryPage from "@/features/inventory-create-change/pages/EditInventoryPage";
 
@@ -49,8 +54,13 @@ import ReportPage from "@/features/report/pages/ReportPage";
 
 import { getPageTitle } from "@/utils/pageTitle";
 
+// ==========================================
+// RESPONSIVE NOTIFICATION ROUTE
+// ==========================================
+
 function ResponsiveNotificationRoute() {
   const navigate = useNavigate();
+
   const location = useLocation();
 
   const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
@@ -82,7 +92,9 @@ function ResponsiveNotificationRoute() {
           ? previousPath
           : "/";
 
-      navigate(destination, { replace: true });
+      navigate(destination, {
+        replace: true,
+      });
     }
   }, [isMobile, navigate, location.state]);
 
@@ -93,11 +105,17 @@ function ResponsiveNotificationRoute() {
   return <NotificationMobilePage />;
 }
 
+// ==========================================
+// ROLE AWARE HELPDESK
+// ==========================================
+
 function RoleAwareHelpdeskList() {
   const location = useLocation();
+
   const { user } = useAuth();
 
   const isSuperAdmin = user?.role === "super-admin";
+
   const pathname = location.pathname;
 
   if (isSuperAdmin) {
@@ -127,12 +145,24 @@ function RoleAwareHelpdeskList() {
   return <HelpdeskListPage />;
 }
 
-function App() {
+// ==========================================
+// APPLICATION ROUTES
+// ==========================================
+
+function AppRoutes() {
   const location = useLocation();
+
+  // ==========================================
+  // PAGE TITLE
+  // ==========================================
 
   useEffect(() => {
     document.title = getPageTitle(location.pathname);
   }, [location.pathname]);
+
+  // ==========================================
+  // LOGIN ROUTE
+  // ==========================================
 
   if (location.pathname === "/login") {
     return (
@@ -142,15 +172,26 @@ function App() {
     );
   }
 
+  // ==========================================
+  // PROTECTED ROUTES
+  // ==========================================
+
   return (
     <ProtectedRoute>
       <MainLayout>
         <Routes>
+          {/* ======================================
+              DASHBOARD
+          ====================================== */}
+
           <Route path="/" element={<DashboardPage />} />
 
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
 
-          {/* Helpdesk */}
+          {/* ======================================
+              HELPDESK
+          ====================================== */}
+
           <Route path="/helpdesk" element={<RoleAwareHelpdeskList />} />
 
           <Route path="/helpdesk/tik" element={<RoleAwareHelpdeskList />} />
@@ -167,7 +208,10 @@ function App() {
 
           <Route path="/helpdesk/inventory-detail" element={<HelpdeskInventoryDetailPage />} />
 
-          {/* Master Data */}
+          {/* ======================================
+              MASTER DATA
+          ====================================== */}
+
           <Route element={<ProtectedRoute allowedRoles={MASTER_DATA_ROLES} />}>
             <Route path="/master-data" element={<Navigate to="/master-data/users" replace />} />
 
@@ -176,14 +220,25 @@ function App() {
             <Route path="/master-data/users/:userId" element={<UserDetailPage />} />
           </Route>
 
-          {/* Inventaris Aset */}
+          {/* ======================================
+              INVENTARIS TIK
+          ====================================== */}
+
           <Route path="/inventaris/tik" element={<InventarisTikListPage />} />
 
           <Route path="/inventaris/tik/:id" element={<InventarisTikDetailPage />} />
 
+          {/* ======================================
+              INVENTARIS SARPRAS
+          ====================================== */}
+
           <Route path="/inventaris/sarpras" element={<InventarisSarprasListPage />} />
 
           <Route path="/inventaris/sarpras/:id" element={<InventarisSarprasDetailPage />} />
+
+          {/* ======================================
+              CREATE INVENTORY
+          ====================================== */}
 
           <Route
             path="/inventory/tik/create"
@@ -195,6 +250,10 @@ function App() {
             element={<CreateInventoryPage inventoryType="sarpras" />}
           />
 
+          {/* ======================================
+              EDIT INVENTORY
+          ====================================== */}
+
           <Route
             path="/inventory/tik/:id/edit"
             element={<EditInventoryPage inventoryType="tik" />}
@@ -205,10 +264,16 @@ function App() {
             element={<EditInventoryPage inventoryType="sarpras" />}
           />
 
-          {/* Notification */}
+          {/* ======================================
+              NOTIFICATION
+          ====================================== */}
+
           <Route path="/notification" element={<ResponsiveNotificationRoute />} />
 
-          {/* Backup */}
+          {/* ======================================
+              BACK UP DATA
+          ====================================== */}
+
           <Route
             path="/back-up-data"
             element={
@@ -218,7 +283,10 @@ function App() {
             }
           />
 
-          {/* Maintenance */}
+          {/* ======================================
+              MAINTENANCE
+          ====================================== */}
+
           <Route element={<ProtectedRoute allowedRoles={MAINTENANCE_ROLES} />}>
             <Route path="/maintenance" element={<DaftarMaintenancePage />} />
 
@@ -231,7 +299,10 @@ function App() {
             <Route path="/maintenance/:id/catat-hasil" element={<CatatHasilMaintenancePage />} />
           </Route>
 
-          {/* Desain Grafis */}
+          {/* ======================================
+              DESAIN GRAFIS
+          ====================================== */}
+
           <Route
             path="/design-graphic"
             element={<Navigate to="/design-graphic/my-requests" replace />}
@@ -249,20 +320,46 @@ function App() {
 
           <Route path="/graphic-design/:designId" element={<GraphicDesignDetailPage />} />
 
-          {/* =====================================
-              LAPORAN - ROLE BASED ACCESS
-          ===================================== */}
+          {/* ======================================
+              LAPORAN
+          ====================================== */}
+
           <Route element={<ProtectedRoute allowedRoles={REPORT_ROLES} />}>
             <Route path="/report" element={<ReportPage />} />
           </Route>
 
+          {/* ======================================
+              UNAUTHORIZED
+          ====================================== */}
+
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-          {/* Fallback */}
+          {/* ======================================
+              FALLBACK
+          ====================================== */}
+
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </MainLayout>
     </ProtectedRoute>
+  );
+}
+
+// ==========================================
+// MAIN APP
+// ==========================================
+
+function App() {
+  return (
+    <>
+      {/* APPLICATION ROUTES */}
+
+      <AppRoutes />
+
+      {/* GLOBAL MAINTENANCE MODAL */}
+
+      <GlobalMaintenanceModal />
+    </>
   );
 }
 

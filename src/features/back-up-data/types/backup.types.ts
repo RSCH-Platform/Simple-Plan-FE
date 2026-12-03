@@ -120,7 +120,7 @@ export interface RestoreFilters {
 
 export interface CreateRestorePayload {
   backup_history_id: number;
-  confirmation: "PULIHKAN";
+  confirmation: "RESTORE";
 }
 
 export interface CreateRestoreResult {

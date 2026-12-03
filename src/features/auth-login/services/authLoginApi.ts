@@ -13,12 +13,47 @@ export async function login(data: LoginFormData): Promise<LoginResponse> {
     }),
   });
 
-  const result = await response.json();
+  if (response.status === 503) {
+    throw {
+      status: 503,
+      data: {
+        message: "Sistem sedang dalam pemeliharaan. Silakan coba kembali secara berkala.",
+      },
+    };
+  }
+
+  // ==========================================
+  // PARSE RESPONSE
+  // ==========================================
+
+  const result = await response.json().catch(() => null);
+
+  // ==========================================
+  // ERROR RESPONSE
+  // ==========================================
 
   if (!response.ok) {
     throw {
       status: response.status,
-      data: result,
+      data: result ?? {
+        message:
+          response.status === 401
+            ? "NIP atau password tidak valid."
+            : "Gagal masuk ke sistem. Silakan coba kembali.",
+      },
+    };
+  }
+
+  // ==========================================
+  // VALIDATE RESPONSE
+  // ==========================================
+
+  if (!result?.token || !result?.user) {
+    throw {
+      status: response.status,
+      data: {
+        message: "Response login tidak valid.",
+      },
     };
   }
 

@@ -241,19 +241,25 @@ export const backupService = {
   // ========================================
 
   async createRestore(id: string, confirmation: string): Promise<CreateRestoreResult> {
+    // Validasi konfirmasi yang diketik pengguna.
     if (confirmation !== "PULIHKAN") {
       throw new Error("Ketik PULIHKAN untuk melanjutkan pemulihan.");
     }
 
+    // Validasi ID backup.
     const backupId = Number(id);
 
     if (!Number.isSafeInteger(backupId) || backupId <= 0) {
       throw new Error("ID file backup tidak valid.");
     }
 
+    // Konfirmasi API mengikuti kontrak backend.
+    // Input pengguna: PULIHKAN
+    // Payload backend: RESTORE
+
     const payload: CreateRestorePayload = {
       backup_history_id: backupId,
-      confirmation,
+      confirmation: "RESTORE",
     };
 
     const response = await request("/restores", {
