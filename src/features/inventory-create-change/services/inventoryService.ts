@@ -1,4 +1,5 @@
 import { apiGet, apiPost, apiPostJson } from "./api";
+
 import type { FormState, InventoryStatus, InventoryCondition } from "../types/inventory.types";
 
 export interface AssetClassification {
@@ -24,6 +25,10 @@ export interface AssetItem {
   created_at: string;
   updated_at: string;
 }
+
+// Struktur sementara dokumen dari backend.
+// Disesuaikan kembali setelah struktur response diketahui.
+export type AssetDocument = Record<string, unknown> | string | null;
 
 interface PaginatedResponse<T> {
   current_page: number;
@@ -61,7 +66,10 @@ export interface AssetDetail {
   warranty_until: string | null;
   notes: string | null;
   photo: string | null;
-  calibration_document: string | null;
+
+  // Dokumen pendukung
+  calibration_document: AssetDocument;
+  invoice_document: AssetDocument;
 
   created_at: string;
   updated_at: string;
@@ -72,38 +80,59 @@ interface AssetDetailResponse {
 }
 
 export const inventoryService = {
+  // ==============================
+  // GET CLASSIFICATIONS
+  // ==============================
   getClassifications: async (): Promise<AssetClassification[]> => {
     const response = await apiGet<PaginatedResponse<AssetClassification>>("/asset-classifications");
 
     return response.data;
   },
 
+  // ==============================
+  // GET LOCATIONS
+  // ==============================
   getLocations: async (): Promise<AssetLocation[]> => {
     const response = await apiGet<PaginatedResponse<AssetLocation>>("/asset-locations");
 
     return response.data;
   },
 
+  // ==============================
+  // GET ITEMS
+  // ==============================
   getItems: async (): Promise<AssetItem[]> => {
     const response = await apiGet<PaginatedResponse<AssetItem>>("/asset-items");
 
     return response.data;
   },
 
+  // ==============================
+  // CREATE ASSET
+  // ==============================
   createAsset: async (data: FormData) => {
     return apiPost<unknown>("/assets", data);
   },
 
+  // ==============================
+  // GET ASSET DETAIL
+  // ==============================
   getAssetById: async (id: string): Promise<AssetDetail> => {
     const response = await apiGet<AssetDetailResponse>(`/assets/${encodeURIComponent(id)}`);
 
     return response.data;
   },
 
+  // ==============================
+  // UPDATE ASSET
+  // ==============================
   updateAsset: async (id: string, data: FormData) => {
     return apiPost<AssetDetailResponse>(`/assets/${encodeURIComponent(id)}`, data);
   },
 
+  // ==============================
+  // CREATE LOCATION
+  // ==============================
   createLocation: async (name: string): Promise<AssetLocation> => {
     const response = await apiPostJson<{
       data: AssetLocation;
@@ -114,6 +143,9 @@ export const inventoryService = {
     return response.data;
   },
 
+  // ==============================
+  // CREATE ITEM
+  // ==============================
   createItem: async (classificationId: number, name: string): Promise<AssetItem> => {
     const response = await apiPostJson<{
       data: AssetItem;
@@ -126,6 +158,9 @@ export const inventoryService = {
   },
 };
 
+// ==============================
+// MAPPING API TO FORM
+// ==============================
 const statusMap: Record<string, InventoryStatus> = {
   Digunakan: "digunakan",
   "Tidak Digunakan": "tidak-digunakan",
@@ -149,8 +184,11 @@ export function mapAssetToForm(asset: AssetDetail): FormState {
 
   return {
     classification: String(asset.asset_code.classification.id),
+
     roomLocation: String(asset.asset_code.location.id),
+
     itemName: String(asset.asset_code.item.id),
+
     detailItem: asset.detail_item ?? "",
     location: asset.location_detail ?? "",
     model: asset.model_specification ?? "",
@@ -160,9 +198,17 @@ export function mapAssetToForm(asset: AssetDetail): FormState {
     description: asset.notes ?? "",
     status,
     condition,
+
+    // File baru untuk mengganti dokumen lama.
+    // Jangan memasukkan response backend ke input File.
+    calibrationDocument: null,
+    invoiceDocument: null,
   };
 }
 
+// ==============================
+// MAPPING FORM TO API
+// ==============================
 const statusApiMap: Record<InventoryStatus, string> = {
   digunakan: "Digunakan",
   "tidak-digunakan": "Tidak Digunakan",
@@ -179,30 +225,52 @@ const conditionApiMap: Record<InventoryCondition, string> = {
 export function mapFormToUpdateAsset(form: FormState, classificationId?: string): FormData {
   const formData = new FormData();
 
+  const effectiveClassification = classificationId || form.classification;
+
   // Laravel method spoofing
   formData.append("_method", "PUT");
 
   // Relasi aset
-  formData.append("asset_classification_id", classificationId || form.classification);
+  formData.append("asset_classification_id", effectiveClassification);
+
   formData.append("asset_location_id", form.roomLocation);
+
   formData.append("asset_item_id", form.itemName);
 
   // Detail aset
   formData.append("purchase_year", form.purchaseYear);
+
   formData.append("serial_number", form.serialNumber.trim());
+
   formData.append("model_specification", form.model.trim());
+
   formData.append("location_detail", form.location.trim());
+
   if (form.detailItem?.trim()) {
     formData.append("detail_item", form.detailItem.trim());
   }
 
   // Status dan kondisi
   formData.append("status", statusApiMap[form.status]);
+
   formData.append("condition", conditionApiMap[form.condition]);
 
   // Field opsional
   formData.append("warranty_until", form.warrantyUntil || "");
+
   formData.append("notes", form.description.trim());
+
+  // Dokumen kalibrasi - khusus Alat Medis
+  // Hanya dikirim jika pengguna memilih file baru.
+  if (effectiveClassification === "4" && form.calibrationDocument) {
+    formData.append("calibration_document", form.calibrationDocument);
+  }
+
+  // Invoice - khusus Alat IT
+  // Hanya dikirim jika pengguna memilih file baru.
+  if (effectiveClassification === "6" && form.invoiceDocument) {
+    formData.append("invoice_document", form.invoiceDocument);
+  }
 
   return formData;
 }

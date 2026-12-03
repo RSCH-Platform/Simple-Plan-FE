@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
     },
 
     server: {
-      allowedHosts: ["useable-celibacy-underrate.ngrok-free.dev"],
+      allowedHosts: ["mens-latex-dover-database.trycloudflare.com"],
       proxy: {
         "/api": {
           target: BACKEND_BASE_URL,

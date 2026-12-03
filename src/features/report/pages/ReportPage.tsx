@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+
+import { useAuth } from "@/features/auth-login/context/AuthContext";
+
+import { REPORT_ROLES, DESIGN_REPORT_ROLES } from "@/types/auth";
 
 import ReportFilters from "../components/ReportFilters";
 
@@ -30,9 +35,12 @@ import type {
 // =====================================
 
 const now = new Date();
+
 const start = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
 const month = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
 const initialFilters: Filters = {
   startDate: month(start),
   endDate: month(now),
@@ -97,9 +105,14 @@ function MetricCard({ label, value, suffix }: MetricCardProps) {
   );
 }
 
+// =====================================
+// HELPDESK SUMMARY
+// =====================================
+
 function helpdeskSummary(data: ReportData | null): ReportSummary {
   const summary = data?.summary ?? {};
   const charts = data?.charts ?? {};
+
   const statusKeys: [string, TicketStatus, string][] = [
     ["baru", "Baru", "#D0D1D3"],
     ["diklasifikasi", "Diklasisfikasikan", "#F59E0B"],
@@ -109,40 +122,113 @@ function helpdeskSummary(data: ReportData | null): ReportSummary {
     ["ditutup", "Selesai", "#747782"],
     ["ditolak", "Ditolak", "#DC2626"],
   ];
+
   const statuses = (charts.status_tiket ?? {}) as Record<string, number>;
+
   const sla = (charts.sla ?? {}) as Record<string, number>;
+
   const categories = (charts.tiket_per_kategori ?? {}) as Record<
     string,
     { kategori: string; jumlah: number }[]
   >;
+
   return {
     total: summary.jumlah_tiket_masuk ?? 0,
+
     resolved: summary.jumlah_tiket_selesai ?? 0,
+
     rejected: summary.jumlah_tiket_ditolak ?? 0,
+
     averageResolutionHours: summary.rata_rata_waktu_penyelesaian ?? 0,
+
     slaPercent: summary.persentase_sla_tercapai ?? 0,
+
     slaMet: sla.tercapai ?? 0,
+
     slaLate: sla.terlambat ?? 0,
-    monthly: ((charts.tiket_per_bulan ?? []) as { bulan: string; jumlah: number }[]).map(
-      (item) => ({ label: item.bulan, count: item.jumlah }),
-    ),
+
+    monthly: (
+      (charts.tiket_per_bulan ?? []) as {
+        bulan: string;
+        jumlah: number;
+      }[]
+    ).map((item) => ({
+      label: item.bulan,
+      count: item.jumlah,
+    })),
+
     statuses: statusKeys.map(([key, label, color]) => ({
       label,
       color,
       count: statuses[key] ?? 0,
     })),
+
     categories: ["sarpras", "tik"].map((key) => ({
       group: `Kategori ${key === "tik" ? "TIK" : "Sarpras"}`,
-      items: (categories[key] ?? []).map((item) => ({ label: item.kategori, count: item.jumlah })),
+
+      items: (categories[key] ?? []).map((item) => ({
+        label: item.kategori,
+        count: item.jumlah,
+      })),
     })),
   };
 }
 
 // =====================================
-// MAIN REPORT PAGE
+// MAIN REPORT PAGE - ROLE BASED ACCESS
 // =====================================
 
 export default function ReportPage() {
+  const { user } = useAuth();
+
+  const canAccessReport = REPORT_ROLES.some((role) => role === user?.role);
+
+  const canAccessDesignReport = DESIGN_REPORT_ROLES.some((role) => role === user?.role);
+
+  // =====================================
+  // PROTECT PAGE
+  // =====================================
+
+  if (!canAccessReport) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  // State laporan otomatis direset ketika role
+  // pengguna berubah tanpa menggunakan useEffect.
+  return (
+    <ReportPageContent key={String(user?.role)} canAccessDesignReport={canAccessDesignReport} />
+  );
+}
+
+// =====================================
+// REPORT PAGE CONTENT PROPS
+// =====================================
+
+interface ReportPageContentProps {
+  canAccessDesignReport: boolean;
+}
+
+// =====================================
+// REPORT PAGE CONTENT
+// =====================================
+
+function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
+  // =====================================
+  // ROLE BASED MODULE ACCESS
+  // =====================================
+
+  const visibleTabs = reportTabs.filter((tab) => {
+    if (tab.value === "desain-grafis") {
+      return canAccessDesignReport;
+    }
+
+    return true;
+  });
+
+  function canAccessModule(module: ReportModule): boolean {
+    return visibleTabs.some((tab) => tab.value === module);
+  }
+
   // =====================================
   // STATES
   // =====================================
@@ -155,33 +241,59 @@ export default function ReportPage() {
 
   const [showAllCategories, setShowAllCategories] = useState(false);
 
+  const [data, setData] = useState<ReportData | null>(null);
+
+  const [loading, setLoading] = useState(true);
+
+  const canAccessAppliedModule = canAccessModule(applied.module);
+
   // =====================================
-  // GET HELPDESK DATA
+  // GET REPORT DATA
   // =====================================
 
-  const [data, setData] = useState<ReportData | null>(null);
-  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (!canAccessAppliedModule) {
+      return;
+    }
+
     const controller = new AbortController();
+
     getReport(applied, controller.signal)
-      .then(setData)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setData(result);
+        }
+      })
       .catch((err) => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : "Gagal memuat laporan.");
+        }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
-    return () => controller.abort();
-  }, [applied]);
+
+    return () => {
+      controller.abort();
+    };
+  }, [applied, canAccessAppliedModule]);
+
+  // =====================================
+  // REPORT SUMMARY
+  // =====================================
+
   const summary = helpdeskSummary(data);
+
   const totalKey = {
     helpdesk: "jumlah_tiket_masuk",
     inventaris: "total_aset",
     maintenance: "jumlah_jadwal",
     "desain-grafis": "jumlah_request_masuk",
   }[applied.module];
-  const hasData = !!data && (data.summary[totalKey] ?? 0) > 0;
+
+  const hasData = canAccessAppliedModule && !!data && (data.summary[totalKey] ?? 0) > 0;
 
   // =====================================
   // FORMAT NUMBER
@@ -209,6 +321,13 @@ export default function ReportPage() {
   // =====================================
 
   function handleApply() {
+    // Validasi hak akses modul
+    if (!canAccessModule(draft.module)) {
+      setError("Anda tidak memiliki akses ke laporan ini.");
+
+      return;
+    }
+
     if (isInvalidPeriod) {
       setError("Periode akhir tidak boleh lebih awal dari periode awal.");
 
@@ -220,8 +339,10 @@ export default function ReportPage() {
       (!draft.startDate || !draft.endDate)
     ) {
       setError("Periode awal dan akhir wajib diisi.");
+
       return;
     }
+
     setError("");
     setLoading(true);
     setData(null);
@@ -234,13 +355,23 @@ export default function ReportPage() {
   // =====================================
 
   function handleTabChange(module: ReportModule) {
+    // Cegah perpindahan ke modul tanpa akses
+    if (!canAccessModule(module)) {
+      setError("Anda tidak memiliki akses ke laporan ini.");
+
+      return;
+    }
+
     setError("");
 
-    const nextFilters = {
+    const nextFilters: Filters = {
       ...applied,
       module,
+
       startDate: applied.startDate || initialFilters.startDate,
+
       endDate: applied.endDate || initialFilters.endDate,
+
       classification: "all",
       status: "all",
       location: "all",
@@ -250,15 +381,21 @@ export default function ReportPage() {
     setLoading(true);
     setData(null);
     setApplied(nextFilters);
-
     setShowAllCategories(false);
   }
 
   // =====================================
-  // DOWNLOAD CSV
+  // DOWNLOAD REPORT
   // =====================================
 
   async function handleDownload(format: "pdf" | "excel") {
+    // Validasi hak akses sebelum download
+    if (!canAccessModule(applied.module)) {
+      setError("Anda tidak memiliki akses untuk mengunduh laporan ini.");
+
+      return;
+    }
+
     try {
       await downloadReport(applied, format === "excel" ? "xlsx" : "pdf");
     } catch (err) {
@@ -300,7 +437,7 @@ export default function ReportPage() {
     >
       <div className="mx-auto max-w-7xl space-y-4">
         {/* ========================== */}
-        {/* TABS */}
+        {/* TABS - ROLE BASED */}
         {/* ========================== */}
 
         <nav
@@ -311,7 +448,7 @@ export default function ReportPage() {
             dark:border-slate-800
           "
         >
-          {reportTabs.map((tab) => {
+          {visibleTabs.map((tab) => {
             const isActive = applied.module === tab.value;
 
             return (
@@ -350,34 +487,44 @@ export default function ReportPage() {
         {/* FILTERS */}
         {/* ========================== */}
 
-        <ReportFilters
-          value={draft}
-          onChange={(next) => {
-            setDraft(next);
-            setError("");
-          }}
-          onApply={handleApply}
-          onDownload={handleDownload}
-          hasData={hasData}
-          error={error}
-        />
+        {canAccessAppliedModule && (
+          <ReportFilters
+            value={draft}
+            onChange={(next) => {
+              if (!canAccessModule(next.module)) {
+                return;
+              }
+
+              setDraft(next);
+              setError("");
+            }}
+            onApply={handleApply}
+            onDownload={handleDownload}
+            hasData={hasData}
+            error={error}
+          />
+        )}
+
+        {/* ========================== */}
+        {/* LOADING */}
+        {/* ========================== */}
+
+        {loading && <p className="text-sm text-slate-500">Memuat laporan...</p>}
 
         {/* ========================== */}
         {/* HELPDESK DASHBOARD */}
         {/* ========================== */}
 
-        {loading && <p className="text-sm text-slate-500">Memuat laporan...</p>}
-
-        {data && applied.module === "helpdesk" && (
+        {data && canAccessAppliedModule && applied.module === "helpdesk" && (
           <>
             {/* SUMMARY CARDS */}
 
             <div
               className="
-                grid grid-cols-2 gap-3
-                md:grid-cols-3
-                xl:grid-cols-5
-              "
+                  grid grid-cols-2 gap-3
+                  md:grid-cols-3
+                  xl:grid-cols-5
+                "
             >
               <MetricCard label="Tiket Masuk" value={formatNumber(summary.total)} />
 
@@ -458,14 +605,14 @@ export default function ReportPage() {
                     <button
                       type="button"
                       className="
-                        mt-5 w-full rounded-md
-                        border border-slate-200
-                        py-2 text-xs
-                        text-slate-500
-                        hover:bg-slate-50
-                        dark:border-slate-700
-                        dark:hover:bg-slate-800
-                      "
+                          mt-5 w-full rounded-md
+                          border border-slate-200
+                          py-2 text-xs
+                          text-slate-500
+                          hover:bg-slate-50
+                          dark:border-slate-700
+                          dark:hover:bg-slate-800
+                        "
                       onClick={handleToggleCategories}
                     >
                       {showAllCategories ? "Show less ⌃" : "Show more ⌄"}
@@ -483,7 +630,7 @@ export default function ReportPage() {
         {/* INVENTORY DASHBOARD */}
         {/* ========================== */}
 
-        {data && applied.module === "inventaris" && (
+        {data && canAccessAppliedModule && applied.module === "inventaris" && (
           <InventoryDashboard
             data={data}
             showAll={showAllCategories}
@@ -495,7 +642,7 @@ export default function ReportPage() {
         {/* MAINTENANCE DASHBOARD */}
         {/* ========================== */}
 
-        {data && applied.module === "maintenance" && (
+        {data && canAccessAppliedModule && applied.module === "maintenance" && (
           <MaintenanceDashboard
             data={data}
             showAll={showAllCategories}
@@ -507,13 +654,16 @@ export default function ReportPage() {
         {/* DESIGN DASHBOARD */}
         {/* ========================== */}
 
-        {data && applied.module === "desain-grafis" && (
-          <DesignDashboard
-            data={data}
-            showAll={showAllCategories}
-            onToggle={handleToggleCategories}
-          />
-        )}
+        {data &&
+          canAccessAppliedModule &&
+          canAccessDesignReport &&
+          applied.module === "desain-grafis" && (
+            <DesignDashboard
+              data={data}
+              showAll={showAllCategories}
+              onToggle={handleToggleCategories}
+            />
+          )}
       </div>
     </main>
   );

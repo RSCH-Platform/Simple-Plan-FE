@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { IconArrowLeft, IconMapPin, IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
 
+import MaintenanceHistorySection from "../components/MaintenanceHistorySection";
+
 import { getAssetByUid, type AssetByUid } from "../services/searchApi";
 
 export default function HelpdeskInventoryDetailPage() {
@@ -74,7 +76,7 @@ export default function HelpdeskInventoryDetailPage() {
   };
 
   // ==========================================
-  // UI - TETAP
+  // RENDER
   // ==========================================
 
   return (
@@ -91,7 +93,7 @@ export default function HelpdeskInventoryDetailPage() {
             <IconArrowLeft size={20} strokeWidth={1.7} />
           </button>
 
-          <h1 className="text-sm font-semibold text-text">Buat Tiket</h1>
+          <h1 className="text-sm font-semibold text-text">Detail Inventaris</h1>
         </div>
 
         {/* DETAIL CARD */}
@@ -159,7 +161,7 @@ export default function HelpdeskInventoryDetailPage() {
                   Nama Inventaris
                 </p>
 
-                <p className="text-sm font-medium text-text-title">{asset.name || "—"}</p>
+                <p className="text-sm font-medium text-text-title">{asset.fullName || "—"}</p>
               </div>
 
               {/* MEREK INVENTARIS */}
@@ -180,12 +182,19 @@ export default function HelpdeskInventoryDetailPage() {
                 <div className="flex items-start gap-2">
                   <IconMapPin size={17} className="mt-0.5 shrink-0 text-text-secondary" />
 
-                  <p className="text-sm leading-5 text-text-title">{asset.location || "—"}</p>
+                  <p className="text-sm leading-5 text-text-title">{asset.fullLocation || "—"}</p>
                 </div>
               </div>
             </div>
           )}
         </div>
+
+        {/* RIWAYAT MAINTENANCE */}
+        {!isLoading && !error && asset && (
+          <div className="mt-5">
+            <MaintenanceHistorySection key={asset.id} assetId={asset.id} />
+          </div>
+        )}
 
         {/* BUAT TIKET */}
         <div className="mt-5">
