@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconInfoCircle, IconPlus } from "@tabler/icons-react";
 import Button from "@/components/ui/ui-template/Button";
 import Search from "@/components/ui/ui-template/Search";
@@ -18,14 +18,16 @@ export default function RequestSayaPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchParams] = useSearchParams();
+  const urlStatus = searchParams.get("status") || "Semua status";
 
-  const loadData = async (query = searchTerm, page = currentPage) => {
+  const loadData = async (query = searchTerm, page = currentPage, currentStatus = urlStatus) => {
     setIsLoading(true);
     try {
       const res = await designGraphicService.getRequests({
         scope: "mine",
         search: query,
-        statusFilter: "Semua status",
+        statusFilter: currentStatus,
         page,
         per_page: ITEMS_PER_PAGE,
       });
@@ -40,9 +42,9 @@ export default function RequestSayaPage() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadData(searchTerm, currentPage);
+    void loadData(searchTerm, currentPage, urlStatus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage]);
+  }, [currentPage, searchParams]);
 
   const handleSearchChange = (val: string) => {
     setSearchTerm(val);

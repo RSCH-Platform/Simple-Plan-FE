@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import type { DashboardReminderItem } from "../../types/dashboard.types";
+import { notificationService } from "@/features/notification/services/notificationService";
+import { notifyNotificationUpdated } from "@/features/notification/utils/notificationEvents";
 
 interface ReminderWidgetProps {
   initialReminders: DashboardReminderItem[];
@@ -9,6 +11,7 @@ interface ReminderWidgetProps {
 export default function ReminderWidget({ initialReminders }: ReminderWidgetProps) {
   const navigate = useNavigate();
   const [readItemIds, setReadItemIds] = useState<Set<string>>(new Set());
+  const [isMarking, setIsMarking] = useState<boolean>(false);
 
   const reminders = useMemo(() => {
     return initialReminders.map((r) => ({
@@ -17,12 +20,38 @@ export default function ReminderWidget({ initialReminders }: ReminderWidgetProps
     }));
   }, [initialReminders, readItemIds]);
 
-  const handleMarkAllAsRead = () => {
-    setReadItemIds(new Set(initialReminders.map((r) => r.id)));
+  const hasUnread = reminders.some((r) => !r.isRead);
+
+  const handleMarkAllAsRead = async () => {
+    const unreadItems = reminders.filter((r) => !r.isRead);
+    if (unreadItems.length === 0 || isMarking) return;
+
+    setIsMarking(true);
+    setReadItemIds((prev) => new Set([...prev, ...unreadItems.map((r) => r.id)]));
+
+    try {
+      await notificationService.markAllAsRead();
+      notifyNotificationUpdated();
+    } catch {
+      // Fallback jika endpoint read-all tidak tersedia
+      await Promise.allSettled(unreadItems.map((r) => notificationService.markAsRead(r.id)));
+      notifyNotificationUpdated();
+    } finally {
+      setIsMarking(false);
+    }
   };
 
-  const handleItemClick = (item: DashboardReminderItem) => {
-    setReadItemIds((prev) => new Set([...prev, item.id]));
+  const handleItemClick = async (item: DashboardReminderItem) => {
+    if (!item.isRead && !readItemIds.has(item.id)) {
+      setReadItemIds((prev) => new Set([...prev, item.id]));
+      try {
+        await notificationService.markAsRead(item.id);
+        notifyNotificationUpdated();
+      } catch (err) {
+        console.warn("Gagal menandai notifikasi dibaca:", err);
+      }
+    }
+
     if (item.link) {
       navigate(item.link);
     }
@@ -40,13 +69,14 @@ export default function ReminderWidget({ initialReminders }: ReminderWidgetProps
           </p>
         </div>
 
-        {!isEmpty && (
+        {!isEmpty && hasUnread && (
           <button
             type="button"
+            disabled={isMarking}
             onClick={handleMarkAllAsRead}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            Tandai semua dibaca
+            {isMarking ? "Menandai..." : "Tandai semua dibaca"}
           </button>
         )}
       </div>
@@ -67,14 +97,31 @@ export default function ReminderWidget({ initialReminders }: ReminderWidgetProps
                 className={`flex flex-col justify-between rounded-xl border p-3.5 transition-colors cursor-pointer ${
                   item.isRead
                     ? "border-gray-100 bg-white opacity-70 dark:border-slate-800 dark:bg-slate-900"
-                    : "border-gray-100 bg-white hover:border-blue-200 dark:border-slate-800 dark:bg-slate-800/40"
+                    : "border-blue-100 bg-blue-50/30 hover:border-blue-200 dark:border-blue-900/40 dark:bg-slate-800/60"
                 }`}
               >
                 <div className="flex items-start gap-2">
-                  <span className="text-xs font-semibold text-gray-800 dark:text-slate-200">•</span>
-                  <p className="text-xs font-medium text-gray-800 dark:text-slate-200 leading-snug">
-                    {item.title}
-                  </p>
+                  <span
+                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                      item.isRead ? "bg-gray-300 dark:bg-slate-600" : "bg-blue-600 dark:bg-blue-400"
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <p
+                      className={`text-xs leading-snug ${
+                        item.isRead
+                          ? "font-medium text-gray-600 dark:text-slate-300"
+                          : "font-semibold text-gray-900 dark:text-slate-100"
+                      }`}
+                    >
+                      {item.title}
+                    </p>
+                    {item.subtitle && (
+                      <p className="mt-0.5 text-[11px] text-gray-500 dark:text-slate-400 line-clamp-1">
+                        {item.subtitle}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <p className="mt-1 pl-3.5 text-[11px] text-gray-400 dark:text-slate-400">

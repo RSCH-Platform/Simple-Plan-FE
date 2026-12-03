@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { IconFilter, IconFolder } from "@tabler/icons-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/features/auth-login/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -111,7 +111,10 @@ export default function HelpdeskSAPage() {
 
   const [search, setSearch] = useState("");
 
-  const [status, setStatus] = useState<ApiTicketStatus | "">("");
+  const [searchParams] = useSearchParams();
+  const urlStatus = (searchParams.get("status") as ApiTicketStatus) || "";
+  const [overrideStatus, setOverrideStatus] = useState<ApiTicketStatus | "" | null>(null);
+  const status = overrideStatus !== null ? overrideStatus : urlStatus;
 
   const [priority, setPriority] = useState<ApiTicketPriority | "">("");
 
@@ -210,7 +213,7 @@ export default function HelpdeskSAPage() {
       Ditutup: "ditutup",
     };
 
-    setStatus(statusValueMap[value] ?? "");
+    setOverrideStatus(statusValueMap[value] ?? "");
     setCurrentPage(1);
   };
 
@@ -253,7 +256,7 @@ export default function HelpdeskSAPage() {
   ========================= */
 
   const handleApplyMobileFilters = (filters: FilterState) => {
-    setStatus(filters.status ?? "");
+    setOverrideStatus(filters.status ?? "");
     setPriority(filters.priority ?? "");
     setDateFrom(filters.dateFrom);
     setDateTo(filters.dateTo);
