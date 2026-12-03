@@ -10,19 +10,39 @@ interface BackupTableProps {
   backups: Backup[];
   onDownload: (backup: Backup) => void;
   onDelete: (backup: Backup) => void;
+  onRestore: (backup: Backup) => void;
 }
 
-const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-  timeZone: "Asia/Jakarta",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
+const formatBackupDate = (value: string): string => {
+  const date = new Date(value);
 
-export default function BackupTable({ backups, onDownload, onDelete }: BackupTableProps) {
+  if (Number.isNaN(date.getTime())) return "-";
+
+  const formattedDate = date.toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const formattedTime = date
+    .toLocaleTimeString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+    .replace(/\./g, ":");
+
+  return `${formattedDate} ${formattedTime}`;
+};
+
+export default function BackupTable({
+  backups,
+  onDownload,
+  onDelete,
+  onRestore,
+}: BackupTableProps) {
   return (
     <Table className="min-w-262.5 table-auto">
       <Table.Thead>
@@ -68,7 +88,7 @@ export default function BackupTable({ backups, onDownload, onDelete }: BackupTab
 
                 {/* WAKTU BACK UP */}
                 <Table.Td className={`whitespace-nowrap ${textClass}`}>
-                  {dateFormatter.format(new Date(backup.backupDate))}
+                  {formatBackupDate(backup.backupDate)}
                 </Table.Td>
 
                 {/* JENIS BACK UP */}
@@ -93,7 +113,12 @@ export default function BackupTable({ backups, onDownload, onDelete }: BackupTab
 
                 {/* AKSI */}
                 <Table.Td className="whitespace-nowrap text-center">
-                  <BackupActionMenu backup={backup} onDownload={onDownload} onDelete={onDelete} />
+                  <BackupActionMenu
+                    backup={backup}
+                    onDownload={onDownload}
+                    onDelete={onDelete}
+                    onRestore={onRestore}
+                  />
                 </Table.Td>
               </tr>
             );

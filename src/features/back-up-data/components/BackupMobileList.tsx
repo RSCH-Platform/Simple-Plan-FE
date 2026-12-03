@@ -8,9 +8,15 @@ interface BackupMobileListProps {
   backups: Backup[];
   onDownload: (backup: Backup) => void;
   onDelete: (backup: Backup) => void;
+  onRestore: (backup: Backup) => void;
 }
 
-export default function BackupMobileList({ backups, onDownload, onDelete }: BackupMobileListProps) {
+export default function BackupMobileList({
+  backups,
+  onDownload,
+  onDelete,
+  onRestore,
+}: BackupMobileListProps) {
   if (backups.length === 0) {
     return (
       <div className="flex min-h-[65dvh] items-center justify-center px-4">
@@ -31,6 +37,7 @@ export default function BackupMobileList({ backups, onDownload, onDelete }: Back
           backup={backup}
           onDownload={onDownload}
           onDelete={onDelete}
+          onRestore={onRestore}
         />
       ))}
     </div>

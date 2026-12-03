@@ -9,9 +9,26 @@ import type { BackupFilters, BackupType, BackupStatus } from "../types/backup.ty
 interface BackupFilterProps {
   filters: BackupFilters;
   onChange: (filters: BackupFilters) => void;
+  mode?: "backup" | "restore";
 }
 
-export default function BackupFilter({ filters, onChange }: BackupFilterProps) {
+const restoreSourceOptions = [
+  { label: "Back Up Sumber", value: "all" },
+  { label: "Manual", value: "manual" },
+  { label: "Otomatis", value: "automatic" },
+];
+
+const restoreStatusOptions = [
+  { label: "Semua status", value: "all" },
+  { label: "Menunggu", value: "pending" },
+  { label: "Diproses", value: "processing" },
+  { label: "Berhasil", value: "success" },
+  { label: "Gagal", value: "failed" },
+];
+
+export default function BackupFilter({ filters, onChange, mode = "backup" }: BackupFilterProps) {
+  const isRestore = mode === "restore";
+
   const updateFilter = <K extends keyof BackupFilters>(key: K, value: BackupFilters[K]) => {
     onChange({
       ...filters,
@@ -19,27 +36,67 @@ export default function BackupFilter({ filters, onChange }: BackupFilterProps) {
     });
   };
 
+  // ==========================================
+  // TYPE / SOURCE FILTER
+  // ==========================================
+
+  const typeFilter = (
+    <Dropdown
+      value={filters.type}
+      options={isRestore ? restoreSourceOptions : backupTypeOptions}
+      onChange={(value) => updateFilter("type", value as BackupType | "all")}
+      className="w-full"
+    />
+  );
+
+  // ==========================================
+  // STATUS FILTER
+  // ==========================================
+
+  const statusFilter = (
+    <Dropdown
+      value={filters.status}
+      options={isRestore ? restoreStatusOptions : backupStatusOptions}
+      onChange={(value) => updateFilter("status", value as BackupStatus | "all")}
+      className="w-full"
+    />
+  );
+
+  // ==========================================
+  // RENDER
+  // ==========================================
+
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_160px_160px_256px]">
+    <div
+      className="
+        grid grid-cols-1 gap-3
+        md:grid-cols-2
+        xl:grid-cols-[minmax(0,1fr)_160px_160px_256px]
+      "
+    >
+      {/* SEARCH */}
+
       <Search
         value={filters.search}
         onChange={(value) => updateFilter("search", value)}
-        placeholder="Cari di halaman ini..."
+        placeholder={"Cari data..."}
       />
 
-      <Dropdown
-        value={filters.type}
-        options={backupTypeOptions}
-        onChange={(value) => updateFilter("type", value as BackupType | "all")}
-        className="w-full"
-      />
+      {/* FILTER ORDER */}
 
-      <Dropdown
-        value={filters.status}
-        options={backupStatusOptions}
-        onChange={(value) => updateFilter("status", value as BackupStatus | "all")}
-        className="w-full"
-      />
+      {isRestore ? (
+        <>
+          {statusFilter}
+          {typeFilter}
+        </>
+      ) : (
+        <>
+          {typeFilter}
+          {statusFilter}
+        </>
+      )}
+
+      {/* DATE FILTER */}
 
       <div className="min-w-0">
         <DateInput

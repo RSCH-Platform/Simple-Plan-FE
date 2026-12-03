@@ -8,9 +8,15 @@ interface BackupActionMenuProps {
   backup: Backup;
   onDownload: (backup: Backup) => void;
   onDelete: (backup: Backup) => void;
+  onRestore: (backup: Backup) => void;
 }
 
-export default function BackupActionMenu({ backup, onDownload, onDelete }: BackupActionMenuProps) {
+export default function BackupActionMenu({
+  backup,
+  onDownload,
+  onDelete,
+  onRestore,
+}: BackupActionMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -25,7 +31,7 @@ export default function BackupActionMenu({ backup, onDownload, onDelete }: Backu
 
       const rect = button.getBoundingClientRect();
       const menuWidth = 160;
-      const menuHeight = 88;
+      const menuHeight = 120;
       const gap = 4;
 
       const showAbove =
@@ -94,6 +100,18 @@ export default function BackupActionMenu({ backup, onDownload, onDelete }: Backu
             }}
             className="z-9999 w-40 rounded-lg border border-med-border bg-table-card py-1 shadow-lg"
           >
+            <button
+              type="button"
+              role="menuitem"
+              disabled={disabled}
+              onClick={() => {
+                setOpen(false);
+                onRestore(backup);
+              }}
+              className="flex w-full px-3 py-2 text-left text-xs text-text-secondary hover:bg-button disabled:opacity-40"
+            >
+              Pulihkan
+            </button>
             <button
               type="button"
               role="menuitem"
