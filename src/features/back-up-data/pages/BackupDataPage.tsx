@@ -494,6 +494,8 @@ export default function BackupDataPage() {
     setRestoreTarget(null);
     setIsRestoring(true);
 
+    showToast("Mengirim permintaan pemulihan...", "info");
+
     try {
       // KIRIM PERINTAH PEMULIHAN
 
@@ -805,25 +807,6 @@ export default function BackupDataPage() {
                 sm:gap-7
               "
             >
-              {isRestoring && (
-                <div
-                  role="status"
-                  className="
-                    mb-4 flex items-center gap-3
-                    rounded-lg border border-med-border
-                    bg-table-card px-4 py-3
-                    text-sm text-text-secondary
-                  "
-                >
-                  <IconRefresh
-                    size={18}
-                    strokeWidth={1.7}
-                    className="shrink-0 animate-spin text-primary-600"
-                  />
-                  Mengirim permintaan pemulihan...
-                </div>
-              )}
-
               {/* HISTORI BACK UP */}
 
               <button

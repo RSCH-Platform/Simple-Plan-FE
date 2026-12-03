@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+
 import { useLocation } from "react-router-dom";
 
 import { DialogTitle } from "@headlessui/react";
@@ -31,19 +32,24 @@ export default function GlobalMaintenanceModal() {
   );
 
   // ==========================================
-  // RESTORE DETAIL EXCEPTION
+  // ROUTE EXCEPTIONS
   // ==========================================
 
   const params = new URLSearchParams(location.search);
 
   const isSuperAdmin = user?.role === "super-admin";
 
+  const isLoginPage = location.pathname === "/login";
+
   const isRestoreDetail =
     location.pathname === "/back-up-data" &&
     params.get("tab") === "restore" &&
     Boolean(params.get("restoreId"));
 
-  const show = isMaintenance && !(isSuperAdmin && isRestoreDetail);
+  // Jangan tampilkan popup pada halaman login
+  // dan detail pemulihan milik Super Admin.
+
+  const show = isMaintenance && !isLoginPage && !(isSuperAdmin && isRestoreDetail);
 
   // ==========================================
   // RETRY
@@ -98,11 +104,9 @@ export default function GlobalMaintenanceModal() {
 
         <div
           className="
-            mt-3 space-y-3
-            text-center text-sm
-            leading-relaxed
-            text-slate-500
-            dark:text-slate-400
+            mt-3 space-y-3 text-center
+            text-sm leading-relaxed
+            text-slate-500 dark:text-slate-400
           "
         >
           <p>
