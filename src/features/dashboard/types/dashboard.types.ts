@@ -1,3 +1,6 @@
+export type DashboardVariant =
+  "super-admin" | "management" | "koordinator-sarpras" | "petugas-tik" | "petugas-sarpras" | "user";
+
 export interface DashboardStatCard {
   id: string;
   title: string;
@@ -5,6 +8,7 @@ export interface DashboardStatCard {
   subtext: string;
   link: string;
   isPrimary?: boolean;
+  onAction?: "open-notifications";
 }
 
 export interface MonthlyTicketTrend {
@@ -32,6 +36,7 @@ export interface DashboardMaintenanceItem {
 export interface DashboardReminderItem {
   id: string;
   title: string;
+  subtitle?: string;
   timeAgo: string;
   isRead: boolean;
   link?: string;

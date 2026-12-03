@@ -10,7 +10,7 @@ import { useDashboardData } from "../../hooks/useDashboardData";
 
 export default function ManajemenDashboard() {
   const navigate = useNavigate();
-  const { data, isLoading } = useDashboardData("manajemen");
+  const { data, isLoading } = useDashboardData("management");
 
   if (isLoading) {
     return <DashboardSkeleton statCount={5} hasCharts hasCalendar />;

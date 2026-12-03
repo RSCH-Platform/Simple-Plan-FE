@@ -19,10 +19,13 @@ export default function DashboardSkeleton({
 
       {/* Stat Cards Skeleton */}
       <div
-        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${statCount} gap-3.5 sm:gap-4`}
-        style={{
-          gridTemplateColumns: `repeat(${statCount}, minmax(0, 1fr))`,
-        }}
+        className={`grid grid-cols-1 gap-3.5 sm:gap-4 ${
+          statCount === 3
+            ? "sm:grid-cols-3"
+            : statCount === 4
+              ? "sm:grid-cols-2 lg:grid-cols-4"
+              : "sm:grid-cols-2 lg:grid-cols-5"
+        }`}
       >
         {Array.from({ length: statCount }).map((_, i) => (
           <div

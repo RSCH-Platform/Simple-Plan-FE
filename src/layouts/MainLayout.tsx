@@ -15,7 +15,10 @@ import NotificationDrawer from "@/features/notification/components/NotificationD
 
 import { notificationService } from "@/features/notification/services/notificationService";
 
-import { NOTIFICATION_UPDATED_EVENT } from "@/features/notification/utils/notificationEvents";
+import {
+  NOTIFICATION_UPDATED_EVENT,
+  OPEN_NOTIFICATION_DRAWER_EVENT,
+} from "@/features/notification/utils/notificationEvents";
 
 // ==========================================
 // TYPES
@@ -195,7 +198,21 @@ export default function MainLayout({
       void fetchNotifications();
     };
 
+    const handleOpenNotificationDrawer = () => {
+      const isTabletOrLarger = window.matchMedia(NOTIFICATION_DRAWER_BREAKPOINT).matches;
+      if (isTabletOrLarger) {
+        setShowNotificationDrawer(true);
+        return;
+      }
+      navigate("/notification", {
+        state: {
+          from: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        },
+      });
+    };
+
     window.addEventListener(NOTIFICATION_UPDATED_EVENT, handleNotificationUpdated);
+    window.addEventListener(OPEN_NOTIFICATION_DRAWER_EVENT, handleOpenNotificationDrawer);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
@@ -215,10 +232,11 @@ export default function MainLayout({
       active = false;
       window.clearInterval(interval);
       window.removeEventListener(NOTIFICATION_UPDATED_EVENT, handleNotificationUpdated);
+      window.removeEventListener(OPEN_NOTIFICATION_DRAWER_EVENT, handleOpenNotificationDrawer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("online", handleOnline);
     };
-  }, []);
+  }, [navigate]);
 
   const handleMobileNotificationClick = () => {
     const isTabletOrLarger = window.matchMedia(NOTIFICATION_DRAWER_BREAKPOINT).matches;

@@ -5,16 +5,29 @@ import ManajemenDashboard from "../components/manajemen/ManajemenDashboard";
 import PetugasTikDashboard from "../components/petugas-tik/PetugasTikDashboard";
 import PetugasSarprasDashboard from "../components/petugas-sarpras/PetugasSarprasDashboard";
 import UserDashboard from "../components/user/UserDashboard";
+import { normalizeDashboardVariant } from "../services/dashboardService";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const role = user?.role || "super-admin";
+  const variant = normalizeDashboardVariant(user?.role);
 
-  switch (role) {
-    case "user":
+  switch (variant) {
+    case "super-admin":
       return (
         <div className="min-w-0 p-4 sm:p-6 md:p-8">
-          <UserDashboard />
+          <SuperAdminDashboard />
+        </div>
+      );
+    case "management":
+      return (
+        <div className="min-w-0 p-4 sm:p-6 md:p-8">
+          <ManajemenDashboard />
+        </div>
+      );
+    case "koordinator-sarpras":
+      return (
+        <div className="min-w-0 p-4 sm:p-6 md:p-8">
+          <KoordinatorSarprasDashboard />
         </div>
       );
     case "petugas-tik":
@@ -29,24 +42,11 @@ export default function DashboardPage() {
           <PetugasSarprasDashboard />
         </div>
       );
-    case "koordinator-sarpras":
-      return (
-        <div className="min-w-0 p-4 sm:p-6 md:p-8">
-          <KoordinatorSarprasDashboard />
-        </div>
-      );
-    case "manajemen":
-    case "management":
-      return (
-        <div className="min-w-0 p-4 sm:p-6 md:p-8">
-          <ManajemenDashboard />
-        </div>
-      );
-    case "super-admin":
+    case "user":
     default:
       return (
         <div className="min-w-0 p-4 sm:p-6 md:p-8">
-          <SuperAdminDashboard />
+          <UserDashboard />
         </div>
       );
   }

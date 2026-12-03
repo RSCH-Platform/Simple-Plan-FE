@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import type { DashboardStatCard } from "../../types/dashboard.types";
+import { openNotificationDrawer } from "@/features/notification/utils/notificationEvents";
 
 interface StatCardProps {
   card: DashboardStatCard;
@@ -10,6 +11,10 @@ export default function StatCard({ card }: StatCardProps) {
   const navigate = useNavigate();
 
   const handleClick = () => {
+    if (card.onAction === "open-notifications") {
+      openNotificationDrawer();
+      return;
+    }
     if (card.link) {
       navigate(card.link);
     }

@@ -76,7 +76,7 @@ function ResponsiveNotificationRoute() {
         !previousPath.startsWith("/\\") &&
         previousPath.split(/[?#]/)[0] !== "/notification"
           ? previousPath
-          : "/helpdesk/tik";
+          : "/";
 
       navigate(destination, { replace: true });
     }
