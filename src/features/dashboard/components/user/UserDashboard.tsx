@@ -1,9 +1,12 @@
+import { useNavigate } from "react-router-dom";
+import { QrCode } from "lucide-react";
 import StatCard from "../super-admin/StatCard";
 import ReminderWidget from "../super-admin/ReminderWidget";
 import DashboardSkeleton from "../DashboardSkeleton";
 import { useDashboardData } from "../../hooks/useDashboardData";
 
 export default function UserDashboard() {
+  const navigate = useNavigate();
   const { data, isLoading } = useDashboardData("user");
 
   if (isLoading) {
@@ -12,13 +15,23 @@ export default function UserDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-          Selamat Datang, User!
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-slate-400">
-          Pantau status tiket dan request desain yang Anda ajukan hari ini.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            Selamat Datang, User!
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-slate-400">
+            Pantau status tiket dan request desain yang Anda ajukan hari ini.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate("/helpdesk/scan")}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
+        >
+          <QrCode className="h-4 w-4" />
+          <span>Scan Barcode</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">

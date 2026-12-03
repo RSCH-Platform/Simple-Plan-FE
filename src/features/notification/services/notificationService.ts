@@ -50,6 +50,26 @@ export const notificationService = {
       );
     }
   },
+
+  markAllAsRead: async (): Promise<void> => {
+    const token = getToken();
+
+    const response = await apiFetch(`${API_BASE_URL}/notifications/read-all`, {
+      method: "PATCH",
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+
+      throw new Error(
+        errorData?.message || `Gagal menandai semua notifikasi. Status: ${response.status}`,
+      );
+    }
+  },
 };
 
 export function mapNotification(notification: NotificationApi): Notification {

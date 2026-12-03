@@ -90,7 +90,7 @@ function ResponsiveNotificationRoute() {
         !previousPath.startsWith("/\\") &&
         previousPath.split(/[?#]/)[0] !== "/notification"
           ? previousPath
-          : "/helpdesk/tik";
+          : "/";
 
       navigate(destination, {
         replace: true,
@@ -120,14 +120,26 @@ function RoleAwareHelpdeskList() {
 
   if (isSuperAdmin) {
     if (pathname === "/helpdesk") {
-      return <Navigate to="/helpdesk/tik" replace />;
+      return <Navigate to={`/helpdesk/tik${location.search}`} replace />;
     }
 
     return <HelpdeskListPage />;
   }
 
-  if (pathname !== "/helpdesk") {
-    return <Navigate to="/helpdesk" replace />;
+  // Petugas Sarpras & Koordinator Sarpras: jika mengakses /helpdesk, arahkan ke /helpdesk/sarpras
+  if (user?.role === "petugas-sarpras" || user?.role === "koordinator-sarpras") {
+    if (pathname === "/helpdesk") {
+      return <Navigate to={`/helpdesk/sarpras${location.search}`} replace />;
+    }
+    return <HelpdeskListPage />;
+  }
+
+  // Petugas TIK: jika mengakses /helpdesk, arahkan ke /helpdesk/tik
+  if (user?.role === "petugas-tik") {
+    if (pathname === "/helpdesk") {
+      return <Navigate to={`/helpdesk/tik${location.search}`} replace />;
+    }
+    return <HelpdeskListPage />;
   }
 
   return <HelpdeskListPage />;
