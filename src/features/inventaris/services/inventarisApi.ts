@@ -4,6 +4,7 @@ import type {
   AssetClassification,
   AssetCollectionResponse,
   AssetDetailResponse,
+  AssetFileInfo,
   AssetItem,
   AssetLocation,
   BulkAssetLabelExportParams,
@@ -203,7 +204,6 @@ export async function exportBulkAssetLabels(
       height_mm: fallbackHeightMm,
     };
   } else if (params.selection_mode === "all_filtered") {
-    // Pastikan filters hanya berisi nilai yang terdefinisi
     const cleanedFilters: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(params.filters || {})) {
       if (
@@ -378,4 +378,162 @@ export async function printSingleAssetLabel(
       }
     }, 2000);
   }, 500);
+}
+
+export type AssetDocumentType = "calibration" | "invoice" | "photo";
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const downloadUrl = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = downloadUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(downloadUrl);
+}
+
+async function fetchAndDownloadUrl(
+  rawUrl: string,
+  filename: string,
+): Promise<"ok" | "expired" | "failed"> {
+  const isAbsolute = /^https?:\/\//i.test(rawUrl);
+  try {
+    const response = isAbsolute
+      ? await fetch(rawUrl, { method: "GET" })
+      : await apiFetch(rawUrl, {
+          method: "GET",
+          headers: {
+            Accept: "*/*",
+            Authorization: `Bearer ${getToken()}`,
+          },
+        });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("text/html")) {
+        const blob = await response.blob();
+        triggerBlobDownload(blob, filename);
+        return "ok";
+      }
+    }
+
+    if (response.status === 403 || response.status === 400) {
+      return "expired";
+    }
+
+    return "failed";
+  } catch {
+    // Fallback tab baru jika URL eksternal terhalang CORS
+    if (isAbsolute) {
+      window.open(rawUrl, "_blank", "noopener,noreferrer");
+      return "ok";
+    }
+    return "failed";
+  }
+}
+
+export async function downloadAssetDocument(
+  assetId: number | string,
+  docType: AssetDocumentType,
+  fileInfo?: AssetFileInfo | null,
+): Promise<void> {
+  const defaultNames: Record<AssetDocumentType, string> = {
+    calibration: `dokumen-kalibrasi-${assetId}.pdf`,
+    invoice: `dokumen-invoice-${assetId}.pdf`,
+    photo: `foto-aset-${assetId}.jpg`,
+  };
+  const filename = fileInfo?.original_name || defaultNames[docType];
+  let rawUrl = fileInfo?.download_url || fileInfo?.url || null;
+
+  // Unduh lewat temporary URL dari detail aset
+  if (rawUrl) {
+    const status = await fetchAndDownloadUrl(rawUrl, filename);
+    if (status === "ok") return;
+
+    // Refresh detail aset jika temporary URL sudah kedaluwarsa (> 5 menit)
+    if (status === "expired") {
+      const freshAsset = await getAssetDetail(assetId);
+      const freshDoc =
+        docType === "calibration"
+          ? freshAsset.calibration_document
+          : docType === "invoice"
+            ? freshAsset.invoice_document
+            : freshAsset.photo;
+      rawUrl = freshDoc?.download_url || freshDoc?.url || null;
+      if (rawUrl) {
+        const retryStatus = await fetchAndDownloadUrl(rawUrl, filename);
+        if (retryStatus === "ok") return;
+      }
+    }
+  }
+
+  // Fallback jika belum ada URL di state lokal: ambil ulang detail aset
+  if (!rawUrl) {
+    const freshAsset = await getAssetDetail(assetId);
+    const freshDoc =
+      docType === "calibration"
+        ? freshAsset.calibration_document
+        : docType === "invoice"
+          ? freshAsset.invoice_document
+          : freshAsset.photo;
+    const freshUrl = freshDoc?.download_url || freshDoc?.url || null;
+    if (freshUrl) {
+      const retryStatus = await fetchAndDownloadUrl(freshUrl, filename);
+      if (retryStatus === "ok") return;
+    }
+  }
+
+  // Fallback lewat storage path jika ada
+  const rawKey = fileInfo?.object_key || fileInfo?.path;
+  if (rawKey) {
+    const cleanKey = rawKey.replace(/^\/?(storage\/)?/, "");
+    const status = await fetchAndDownloadUrl(`/storage/${cleanKey}`, filename);
+    if (status === "ok") return;
+  }
+
+  throw new Error(`Dokumen "${filename}" gagal diunduh. Silakan coba muat ulang halaman.`);
+}
+
+export async function previewAssetDocument(
+  assetId: number | string,
+  docType: AssetDocumentType,
+  fileInfo?: AssetFileInfo | null,
+): Promise<void> {
+  const filename = fileInfo?.original_name || "Dokumen";
+  let rawUrl = fileInfo?.url || fileInfo?.download_url || null;
+
+  if (!rawUrl) {
+    const freshAsset = await getAssetDetail(assetId);
+    const freshDoc =
+      docType === "calibration"
+        ? freshAsset.calibration_document
+        : docType === "invoice"
+          ? freshAsset.invoice_document
+          : freshAsset.photo;
+    rawUrl = freshDoc?.url || freshDoc?.download_url || null;
+  }
+
+  if (rawUrl) {
+    if (/^https?:\/\//i.test(rawUrl)) {
+      window.open(rawUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    const response = await apiFetch(rawUrl, {
+      method: "GET",
+      headers: {
+        Accept: "*/*",
+        Authorization: `Bearer ${getToken()}`,
+      },
+    });
+    if (response.ok) {
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+  }
+
+  throw new Error(`Pratinjau "${filename}" belum tersedia. Silakan muat ulang halaman.`);
 }

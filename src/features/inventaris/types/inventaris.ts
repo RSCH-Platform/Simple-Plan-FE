@@ -35,6 +35,9 @@ export interface AssetFileInfo {
   mime_type: string;
   size: number;
   url?: string | null;
+  download_url?: string | null;
+  object_key?: string | null;
+  path?: string | null;
 }
 
 export interface AssetHistoryInfo {
@@ -54,6 +57,8 @@ export interface ApiAsset {
   id: number;
   asset_uid: string;
   asset_code?: AssetCodeInfo | null;
+  asset_type?: "TIK" | "Sarpras";
+  detail_item?: string | null;
   serial_number?: string | null;
   brand?: string | null;
   model_specification?: string | null;
@@ -65,6 +70,7 @@ export interface ApiAsset {
   notes?: string | null;
   photo?: AssetFileInfo | null;
   calibration_document?: AssetFileInfo | null;
+  invoice_document?: AssetFileInfo | null;
   histories?: AssetHistoryInfo[];
   created_at?: string;
   updated_at?: string;
