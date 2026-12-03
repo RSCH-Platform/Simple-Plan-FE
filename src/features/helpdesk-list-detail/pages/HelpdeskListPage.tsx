@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 
 import { IconFilter, IconFolder } from "@tabler/icons-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+
+import { useAuth } from "@/features/auth-login/context/AuthContext";
+import { cn } from "@/lib/utils";
+
 import { TicketCardMobile } from "../components/TicketCardMobile";
 import { TicketFilterBottomSheet } from "../components/TicketFilterBottomSheet";
 
