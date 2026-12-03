@@ -180,11 +180,6 @@ export default function LoginPage() {
             </button>
           </form>
         </div>
-
-        {/* Footer */}
-        <p className="mt-6 text-center text-xs text-slate-500">
-          SIMPLE-PLAN · Sistem Manajemen Rumah Sakit
-        </p>
       </div>
     </div>
   );

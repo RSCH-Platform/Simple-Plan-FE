@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
     },
 
     server: {
-      allowedHosts: ["mens-latex-dover-database.trycloudflare.com"],
+      allowedHosts: ["discovery-summit-knowledge-booth.trycloudflare.com"],
       proxy: {
         "/api": {
           target: BACKEND_BASE_URL,
