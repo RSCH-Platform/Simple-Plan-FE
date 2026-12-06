@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+
 import { getAssetClassifications } from "@/features/inventaris/services/inventarisApi";
 import { getAssetLocations } from "@/features/helpdesk-create/services/searchApi";
+
 import DownloadReport from "./DownloadOptions";
+
 import { IconAlertCircle } from "@tabler/icons-react";
 
 import Button from "@/components/ui/ui-template/Button";
@@ -41,7 +44,18 @@ const statusOptions = [
 // STYLING
 // =====================================
 
-const fieldLabel = "mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300";
+const fieldLabel = `
+  mb-1.5 block
+  text-xs font-normal
+  leading-4 text-slate-600
+  dark:text-slate-300
+  lg:font-medium
+`;
+
+const fieldWrapper = `
+  min-w-0 w-full
+  [&>div]:w-full
+`;
 
 // =====================================
 // MAIN COMPONENT
@@ -56,48 +70,88 @@ export default function ReportFilters({
   error,
 }: Props) {
   // =====================================
-  // ACTIVE MODULE
+  // LOOKUP STATES
   // =====================================
 
   const [classificationOptions, setClassificationOptions] = useState([
     { label: "Semua", value: "all" },
   ]);
+
   const [locationOptions, setLocationOptions] = useState([{ label: "Semua", value: "all" }]);
+
   const [lookupError, setLookupError] = useState("");
+
+  // =====================================
+  // ACTIVE MODULE
+  // =====================================
+
+  const isInventory = value.module === "inventaris";
+
+  const isMaintenance = value.module === "maintenance";
+
+  const isHelpdesk = value.module === "helpdesk";
+
+  const isDesign = value.module === "desain-grafis";
+
+  // =====================================
+  // FETCH DROPDOWN OPTIONS
+  // =====================================
+
   useEffect(() => {
-    if (value.module !== "inventaris" && value.module !== "maintenance") return;
+    if (value.module !== "inventaris" && value.module !== "maintenance") {
+      return;
+    }
+
     let active = true;
+
     getAssetClassifications()
       .then((items) => {
-        if (active)
+        if (active) {
           setClassificationOptions([
-            { label: "Semua", value: "all" },
-            ...items.map((item) => ({ label: item.name, value: String(item.id) })),
+            {
+              label: "Semua",
+              value: "all",
+            },
+            ...items.map((item) => ({
+              label: item.name,
+              value: String(item.id),
+            })),
           ]);
+        }
       })
       .catch(() => {
-        if (active) setLookupError("Gagal memuat klasifikasi.");
+        if (active) {
+          setLookupError("Gagal memuat klasifikasi.");
+        }
       });
-    if (value.module === "inventaris")
+
+    if (value.module === "inventaris") {
       getAssetLocations()
         .then((items) => {
-          if (active)
+          if (active) {
             setLocationOptions([
-              { label: "Semua", value: "all" },
-              ...items.map((item) => ({ label: item.name, value: String(item.id) })),
+              {
+                label: "Semua",
+                value: "all",
+              },
+              ...items.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+              })),
             ]);
+          }
         })
         .catch(() => {
-          if (active) setLookupError("Gagal memuat lokasi.");
+          if (active) {
+            setLookupError("Gagal memuat lokasi.");
+          }
         });
+    }
+
     return () => {
       active = false;
     };
   }, [value.module]);
-
-  const isInventory = value.module === "inventaris";
-  const isMaintenance = value.module === "maintenance";
-  const isHelpdesk = value.module === "helpdesk";
 
   // =====================================
   // DEFAULT DROPDOWN VALUES
@@ -123,7 +177,7 @@ export default function ReportFilters({
     ? "Periode akhir tidak boleh lebih awal dari periode awal."
     : "";
 
-  const displayError = periodError || error || lookupError;
+  const displayError = periodError || error || (isInventory || isMaintenance ? lookupError : "");
 
   // =====================================
   // UPDATE FILTER
@@ -143,8 +197,14 @@ export default function ReportFilters({
   return (
     <section
       className="
-        rounded-xl bg-white p-4 shadow-sm
+        min-w-0 rounded-xl
+        bg-white px-4 py-4
+        shadow-sm
+
         dark:bg-slate-900
+
+        sm:p-5
+        lg:p-4
       "
     >
       {/* ========================== */}
@@ -152,12 +212,21 @@ export default function ReportFilters({
       {/* ========================== */}
 
       <div
-        className="
-          grid grid-cols-1 gap-3
+        className={`
+          grid min-w-0
+          grid-cols-1 gap-3
+
           md:grid-cols-2
-          lg:grid-cols-[1fr_1fr_1fr_auto]
-          lg:items-start
-        "
+          md:gap-4
+
+          lg:items-end
+
+          ${
+            isDesign
+              ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
+              : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
+          }
+        `}
       >
         {/* ========================== */}
         {/* INVENTARIS FILTER */}
@@ -167,7 +236,7 @@ export default function ReportFilters({
           <>
             {/* KLASIFIKASI */}
 
-            <div className="min-w-0">
+            <div className={fieldWrapper}>
               <label className={fieldLabel}>Klasifikasi</label>
 
               <Dropdown
@@ -187,7 +256,7 @@ export default function ReportFilters({
 
             {/* STATUS */}
 
-            <div className="min-w-0">
+            <div className={fieldWrapper}>
               <label className={fieldLabel}>Status</label>
 
               <Dropdown
@@ -207,7 +276,7 @@ export default function ReportFilters({
 
             {/* LOKASI RUANGAN */}
 
-            <div className="min-w-0">
+            <div className={fieldWrapper}>
               <label className={fieldLabel}>Lokasi Ruangan</label>
 
               <Dropdown
@@ -231,7 +300,7 @@ export default function ReportFilters({
             {/* PERIODE AWAL */}
             {/* ========================== */}
 
-            <div className="min-w-0">
+            <div className={fieldWrapper}>
               <label className={fieldLabel}>Periode Awal</label>
 
               <DateInput
@@ -249,7 +318,7 @@ export default function ReportFilters({
             {/* PERIODE AKHIR */}
             {/* ========================== */}
 
-            <div className="min-w-0">
+            <div className={fieldWrapper}>
               <label className={fieldLabel}>Periode Akhir</label>
 
               <DateInput
@@ -269,7 +338,7 @@ export default function ReportFilters({
             {/* ========================== */}
 
             {(isHelpdesk || isMaintenance) && (
-              <div className="min-w-0">
+              <div className={fieldWrapper}>
                 <label className={fieldLabel}>{isHelpdesk ? "Jenis Layanan" : "Klasifikasi"}</label>
 
                 <Dropdown
@@ -302,22 +371,49 @@ export default function ReportFilters({
 
         <div
           className="
-            flex gap-2
-            lg:mt-5.5
+            mt-1 grid min-w-0
+            grid-cols-2 items-stretch
+            gap-3
+
+            md:mt-0
+
+            lg:flex lg:items-center
+            lg:gap-2
           "
         >
-          <Button
-            className="
-              min-w-28 flex-1
-              lg:flex-none
-            "
-            size="sm"
-            label="Tampilkan"
-            disabled={isInvalidPeriod}
-            onClick={onApply}
-          />
+          {/* TAMPILKAN */}
 
-          <DownloadReport hasData={hasData} onDownload={onDownload} />
+          <div
+            className="
+              min-w-0
+              [&>button]:w-full
+            "
+          >
+            <Button
+              className="
+                w-full min-w-0
+                justify-center
+                lg:min-w-28
+              "
+              size="sm"
+              label="Tampilkan"
+              disabled={isInvalidPeriod}
+              onClick={onApply}
+            />
+          </div>
+
+          {/* UNDUH */}
+
+          <div
+            className="
+              min-w-0
+              [&>div]:w-full
+              [&>button]:w-full
+              [&>div>button]:w-full
+            "
+          >
+            <DownloadReport hasData={hasData} onDownload={onDownload} />
+          </div>
         </div>
       </div>
 
@@ -326,17 +422,18 @@ export default function ReportFilters({
       {/* ========================== */}
 
       {displayError && (
-        <div className="pt-4">
+        <div className="pt-3">
           <div
             role="alert"
             className="
-              flex items-center gap-1.5
-              text-xs text-danger-500
+              flex items-start gap-1.5
+              text-xs leading-4
+              text-danger-500
             "
           >
             <IconAlertCircle size={14} strokeWidth={2} className="shrink-0" />
 
-            <span className="lg:whitespace-nowrap">{displayError}</span>
+            <span>{displayError}</span>
           </div>
         </div>
       )}

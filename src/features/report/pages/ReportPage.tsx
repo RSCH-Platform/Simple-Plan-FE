@@ -60,22 +60,27 @@ interface MetricCardProps {
   label: string;
   value: string | number;
   suffix?: string;
+  className?: string;
 }
 
-function MetricCard({ label, value, suffix }: MetricCardProps) {
+function MetricCard({ label, value, suffix, className = "" }: MetricCardProps) {
   return (
     <article
-      className="
-        min-w-0 rounded-xl bg-white
-        px-4 py-4 shadow-sm
+      className={`
+        flex min-w-0 flex-col justify-between
+        rounded-xl bg-white
+        px-4 py-3 shadow-sm
         dark:bg-slate-900
-      "
+        md:py-4
+        ${className}
+      `}
     >
       <p
         className="
-          min-h-8 text-xs
+          text-xs leading-4
           text-slate-500
           dark:text-slate-400
+          md:min-h-8
         "
       >
         {label}
@@ -83,9 +88,10 @@ function MetricCard({ label, value, suffix }: MetricCardProps) {
 
       <p
         className="
-          mt-2 text-2xl font-semibold
+          mt-1 text-xl font-semibold
           tracking-tight text-slate-800
           dark:text-slate-50
+          md:mt-2 md:text-2xl
         "
       >
         {value}
@@ -95,6 +101,7 @@ function MetricCard({ label, value, suffix }: MetricCardProps) {
             className="
               ml-1 text-xs font-normal
               text-slate-500
+              dark:text-slate-400
             "
           >
             {suffix}
@@ -129,7 +136,10 @@ function helpdeskSummary(data: ReportData | null): ReportSummary {
 
   const categories = (charts.tiket_per_kategori ?? {}) as Record<
     string,
-    { kategori: string; jumlah: number }[]
+    {
+      kategori: string;
+      jumlah: number;
+    }[]
   >;
 
   return {
@@ -193,8 +203,6 @@ export default function ReportPage() {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  // State laporan otomatis direset ketika role
-  // pengguna berubah tanpa menggunakan useEffect.
   return (
     <ReportPageContent key={String(user?.role)} canAccessDesignReport={canAccessDesignReport} />
   );
@@ -321,7 +329,6 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
   // =====================================
 
   function handleApply() {
-    // Validasi hak akses modul
     if (!canAccessModule(draft.module)) {
       setError("Anda tidak memiliki akses ke laporan ini.");
 
@@ -355,7 +362,6 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
   // =====================================
 
   function handleTabChange(module: ReportModule) {
-    // Cegah perpindahan ke modul tanpa akses
     if (!canAccessModule(module)) {
       setError("Anda tidak memiliki akses ke laporan ini.");
 
@@ -366,6 +372,7 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
 
     const nextFilters: Filters = {
       ...applied,
+
       module,
 
       startDate: applied.startDate || initialFilters.startDate,
@@ -389,7 +396,6 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
   // =====================================
 
   async function handleDownload(format: "pdf" | "excel") {
-    // Validasi hak akses sebelum download
     if (!canAccessModule(applied.module)) {
       setError("Anda tidak memiliki akses untuk mengunduh laporan ini.");
 
@@ -411,8 +417,13 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
     ? summary.categories
     : summary.categories.map((group) => ({
         ...group,
-        items: group.items.slice(0, 3),
+
+        items: group.items.slice(0, group.group === "Kategori TIK" ? 5 : 3),
       }));
+
+  const hasMoreCategories = summary.categories.some(
+    (group) => group.items.length > (group.group === "Kategori TIK" ? 5 : 3),
+  );
 
   // =====================================
   // SHOW MORE
@@ -429,13 +440,20 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
   return (
     <main
       className="
-        min-h-screen bg-[#f5f7fc]
-        px-4 py-5
+        min-h-screen min-w-0
+        bg-[#f5f7fc]
+        px-4 pt-4 pb-24
         dark:bg-slate-950
         sm:px-6
+        lg:py-5
       "
     >
-      <div className="mx-auto max-w-7xl space-y-4">
+      <div
+        className="
+          mx-auto min-w-0
+          max-w-7xl space-y-4
+        "
+      >
         {/* ========================== */}
         {/* TABS - ROLE BASED */}
         {/* ========================== */}
@@ -443,9 +461,15 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
         <nav
           aria-label="Kategori laporan"
           className="
-            flex gap-6 overflow-x-auto
-            border-b border-slate-200
-            dark:border-slate-800
+            flex min-w-0 items-center
+            gap-2 overflow-x-auto pb-1
+            scrollbar-none
+            [&::-webkit-scrollbar]:hidden
+
+            lg:gap-6 lg:rounded-none
+            lg:border-b lg:border-slate-200
+            lg:pb-0
+            dark:lg:border-slate-800
           "
         >
           {visibleTabs.map((tab) => {
@@ -455,24 +479,51 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
               <button
                 key={tab.value}
                 type="button"
-                onClick={() => handleTabChange(tab.value)}
+                onClick={(event) => {
+                  handleTabChange(tab.value);
+
+                  event.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "nearest",
+                  });
+                }}
                 aria-current={isActive ? "page" : undefined}
                 className={`
-                  shrink-0 border-b-2 pb-3
-                  text-sm transition
+                  shrink-0 whitespace-nowrap
+                  rounded-full px-4 py-2.5
+                  text-xs font-medium
+                  transition-colors
+
+                  lg:rounded-none
+                  lg:border-b-2
+                  lg:bg-transparent
+                  lg:px-0 lg:pb-3
+                  lg:pt-0 lg:text-sm
 
                   ${
                     isActive
                       ? `
-                        border-[#0b4ca5]
-                        font-semibold
-                        text-[#0b4ca5]
+                        bg-[#063574]
+                        text-white
+
+                        lg:border-[#0b4ca5]
+                        lg:font-semibold
+                        lg:text-[#0b4ca5]
+                        dark:lg:text-blue-400
                       `
                       : `
-                        border-transparent
-                        text-slate-400
-                        hover:text-slate-700
-                        dark:hover:text-slate-200
+                        bg-[#e7eefb]
+                        text-slate-700
+                        hover:bg-blue-100
+
+                        dark:bg-slate-800
+                        dark:text-slate-300
+
+                        lg:border-transparent
+                        lg:text-slate-400
+                        lg:hover:bg-transparent
+                        dark:lg:bg-transparent
                       `
                   }
                 `}
@@ -509,7 +560,17 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
         {/* LOADING */}
         {/* ========================== */}
 
-        {loading && <p className="text-sm text-slate-500">Memuat laporan...</p>}
+        {loading && (
+          <p
+            className="
+              py-3 text-center
+              text-sm text-slate-500
+              dark:text-slate-400
+            "
+          >
+            Memuat laporan...
+          </p>
+        )}
 
         {/* ========================== */}
         {/* HELPDESK DASHBOARD */}
@@ -521,8 +582,11 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
 
             <div
               className="
-                  grid grid-cols-2 gap-3
+                  grid grid-cols-2
+                  gap-2.5
+
                   md:grid-cols-3
+                  md:gap-3
                   xl:grid-cols-5
                 "
             >
@@ -542,6 +606,10 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
                 label="SLA Tercapai"
                 value={formatNumber(summary.slaPercent, 2)}
                 suffix="%"
+                className="
+                    col-span-2
+                    md:col-span-1
+                  "
               />
             </div>
 
@@ -553,7 +621,12 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
 
             {/* STATUS & SLA */}
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div
+              className="
+                  grid min-w-0 gap-4
+                  lg:grid-cols-2
+                "
+            >
               {/* STATUS TIKET */}
 
               <ChartCard title="Status Tiket">
@@ -601,21 +674,44 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
                 <>
                   <CategoryChart groups={categoryGroups} />
 
-                  {summary.categories.some((group) => group.items.length > 3) && (
+                  {hasMoreCategories && (
                     <button
                       type="button"
                       className="
-                          mt-5 w-full rounded-md
-                          border border-slate-200
-                          py-2 text-xs
+                          mt-4 flex w-full
+                          items-center
+                          justify-center
+                          gap-1 rounded-md
+                          border
+                          border-slate-200
+                          py-2.5 text-xs
                           text-slate-500
                           hover:bg-slate-50
+
                           dark:border-slate-700
                           dark:hover:bg-slate-800
                         "
                       onClick={handleToggleCategories}
+                      aria-expanded={showAllCategories}
                     >
-                      {showAllCategories ? "Show less ⌃" : "Show more ⌄"}
+                      {showAllCategories ? "Show less" : "Show more"}
+
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`
+                            transition-transform
+                            ${showAllCategories ? "rotate-180" : ""}
+                          `}
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
                     </button>
                   )}
                 </>
