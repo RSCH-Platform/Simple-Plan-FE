@@ -292,14 +292,18 @@ export default function MainLayout({
     // HELPDESK
     // ======================================
 
-    if (path.startsWith("/helpdesk") || path.startsWith("/manajemen/helpdesk")) {
+    if (
+      path === "/scan" ||
+      path.startsWith("/helpdesk") ||
+      path.startsWith("/manajemen/helpdesk")
+    ) {
       const helpdeskBase = [...base, { label: "Helpdesk" }];
 
       if (path === "/helpdesk/create") {
         return [...helpdeskBase, { label: "Buat Tiket" }];
       }
 
-      if (path === "/helpdesk/scan") {
+      if (path === "/scan") {
         return [...helpdeskBase, { label: "Buat Tiket" }, { label: "Scan Barcode" }];
       }
 

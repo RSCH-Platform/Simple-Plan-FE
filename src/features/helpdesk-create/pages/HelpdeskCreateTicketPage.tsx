@@ -89,7 +89,8 @@ export default function CreateHelpdeskTicketPage() {
   const [form, setForm] = useState<HelpdeskTicketForm>(() => ({
     reporterName: user?.nama ?? "",
     selectedReporterId: user?.id ? String(user.id) : "",
-    category: "sarpras",
+    category:
+      initialScannedAsset?.classification?.trim().toLowerCase() === "tik" ? "tik" : "sarpras",
 
     // Data dari hasil scan, jika tersedia
     assetId: initialScannedAsset?.id ?? null,
