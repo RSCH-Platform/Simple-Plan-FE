@@ -82,8 +82,6 @@ export async function getTickets(params: GetTicketsParams = {}): Promise<TicketC
 
   const url = queryString ? `${API_BASE_URL}/tickets?${queryString}` : `${API_BASE_URL}/tickets`;
 
-  console.log("GET /tickets URL:", url);
-
   const response = await apiFetch(url, {
     method: "GET",
     headers: getAuthHeaders(),
@@ -103,17 +101,6 @@ export async function getTickets(params: GetTicketsParams = {}): Promise<TicketC
   }
 
   const result: TicketCollectionResponse = await response.json();
-
-  console.log("GET /tickets response:", result);
-
-  console.log(
-    "GET /tickets priorities:",
-    result.data.map((ticket) => ({
-      id: ticket.id,
-      ticket_number: ticket.ticket_number,
-      priority: ticket.priority,
-    })),
-  );
 
   return result;
 }
@@ -142,8 +129,6 @@ export async function getTicket(ticketId: string): Promise<ApiTicket> {
   }
 
   const result = await response.json();
-
-  console.log("GET /tickets/{ticketId} berhasil:", result);
 
   return result.data;
 }
@@ -185,8 +170,6 @@ export const getTicketAssigneeOptions = async (ticketId: string, search = "") =>
   }
 
   const result = await response.json();
-
-  console.log("GET assignee-options response:", result);
 
   // Sesuaikan dengan bentuk respons API sebenarnya.
   const rows: AssigneeApiOption[] = Array.isArray(result)
