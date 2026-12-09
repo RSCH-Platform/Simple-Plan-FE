@@ -235,7 +235,7 @@ export default function InventarisSarprasDetailPage() {
           {error || "Data inventaris tidak ditemukan"}
         </h2>
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={() => navigate("/inventaris/sarpras")}>
+          <Button variant="outline" onClick={() => navigate("/inventory/sarpras")}>
             Kembali ke Daftar
           </Button>
           <Button variant="default" onClick={fetchDetail}>
@@ -305,7 +305,7 @@ export default function InventarisSarprasDetailPage() {
       <div className="lg:hidden flex flex-col gap-3">
         <div className="flex items-start gap-3">
           <Link
-            to="/inventaris/sarpras"
+            to="/inventory/sarpras"
             className="w-10 h-10 rounded-full bg-[#0a192f] text-white flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95"
             aria-label="Kembali"
           >
@@ -368,7 +368,7 @@ export default function InventarisSarprasDetailPage() {
       <div className="hidden lg:flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
-            to="/inventaris/sarpras"
+            to="/inventory/sarpras"
             className="p-2 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-full transition-colors text-slate-600 dark:text-slate-300"
           >
             <ArrowLeft className="h-5 w-5" />

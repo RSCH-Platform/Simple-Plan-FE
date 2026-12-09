@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
+import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+
 import Modal from "@/components/ui/ui-template/Modal";
 import { useToast } from "@/components/ui/ui-template/UseToast";
+
 import NotificationItem from "./NotificationItem";
 
 import { notificationService, mapNotification } from "../services/notificationService";
@@ -11,6 +14,7 @@ import { notifyNotificationUpdated } from "../utils/notificationEvents";
 import type { Notification } from "../types/notification.types";
 
 type NotificationTab = "all" | "unread";
+
 type NotificationGroup = "today" | "yesterday" | "previous";
 
 const GROUP_LABELS: Record<NotificationGroup, string> = {
@@ -19,10 +23,18 @@ const GROUP_LABELS: Record<NotificationGroup, string> = {
   previous: "SEBELUMNYA",
 };
 
+const GROUP_ORDER: NotificationGroup[] = ["today", "yesterday", "previous"];
+
+const NOTIFICATION_LIMIT = 5;
+
 interface NotificationDrawerProps {
   show: boolean;
   onClose: () => void;
 }
+
+// =====================================
+// DATE HELPERS
+// =====================================
 
 function getJakartaDateKey(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -42,47 +54,68 @@ function getNotificationGroup(createdAt: string, now: Date): NotificationGroup {
 
   const todayKey = getJakartaDateKey(now);
 
-  const yesterday = new Date(now);
-  yesterday.setTime(yesterday.getTime() - 24 * 60 * 60 * 1000);
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
   const yesterdayKey = getJakartaDateKey(yesterday);
   const notificationKey = getJakartaDateKey(notificationDate);
 
-  if (notificationKey === todayKey) return "today";
-  if (notificationKey === yesterdayKey) return "yesterday";
+  if (notificationKey === todayKey) {
+    return "today";
+  }
+
+  if (notificationKey === yesterdayKey) {
+    return "yesterday";
+  }
 
   return "previous";
 }
 
 export default function NotificationDrawer({ show, onClose }: NotificationDrawerProps) {
   const { showToast } = useToast();
+
   const [activeTab, setActiveTab] = useState<NotificationTab>("all");
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
+
   const [unreadCount, setUnreadCount] = useState(0);
+
   const [isLoading, setIsLoading] = useState(false);
+
   const [error, setError] = useState<string | null>(null);
 
-  // Menyimpan ID notifikasi yang detailnya sedang terbuka
+  // Menyimpan kelompok yang menampilkan semua notifikasi
+  const [expandedGroups, setExpandedGroups] = useState<Set<NotificationGroup>>(() => new Set());
+
+  // Menyimpan detail notifikasi yang sedang terbuka
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
 
-  // Menyimpan notifikasi yang sudah dibaca tetapi
-  // masih perlu ditampilkan sampai detailnya ditutup
+  // Menyimpan notifikasi yang sudah dibaca
+  // tetapi masih perlu ditampilkan
   const [visibleReadIds, setVisibleReadIds] = useState<Set<string>>(() => new Set());
 
   const readingIds = useRef(new Set<string>());
+
   const notificationsRef = useRef<Notification[]>([]);
+
   const unreadCountRef = useRef(0);
+
+  // =====================================
+  // CLOSE DRAWER
+  // =====================================
 
   const handleClose = () => {
     setExpandedIds(new Set());
     setVisibleReadIds(new Set());
+    setExpandedGroups(new Set());
     setActiveTab("all");
 
     onClose();
   };
 
+  // =====================================
   // FETCH NOTIFIKASI
+  // =====================================
+
   useEffect(() => {
     if (!show) return;
 
@@ -124,6 +157,10 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     };
   }, [show]);
 
+  // =====================================
+  // FILTER NOTIFIKASI
+  // =====================================
+
   const filteredNotifications =
     activeTab === "unread"
       ? notifications.filter(
@@ -131,12 +168,16 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
         )
       : notifications;
 
+  // =====================================
+  // PENGELOMPOKAN NOTIFIKASI
+  // =====================================
+
   const now = new Date();
 
-  const groupedNotifications = {
-    today: [] as Notification[],
-    yesterday: [] as Notification[],
-    previous: [] as Notification[],
+  const groupedNotifications: Record<NotificationGroup, Notification[]> = {
+    today: [],
+    yesterday: [],
+    previous: [],
   };
 
   filteredNotifications.forEach((notification) => {
@@ -145,9 +186,41 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     groupedNotifications[group].push(notification);
   });
 
-  const groupOrder: NotificationGroup[] = ["today", "yesterday", "previous"];
+  // =====================================
+  // PERPINDAHAN TAB
+  // =====================================
 
+  const handleTabChange = (tab: NotificationTab) => {
+    if (activeTab === tab) return;
+
+    setActiveTab(tab);
+
+    // Reset setiap kelompok menjadi maksimal 5 item
+    setExpandedGroups(new Set());
+  };
+
+  // =====================================
+  // TAMPILKAN LEBIH BANYAK / LEBIH SEDIKIT
+  // =====================================
+
+  const handleToggleGroup = (group: NotificationGroup) => {
+    setExpandedGroups((previous) => {
+      const next = new Set(previous);
+
+      if (next.has(group)) {
+        next.delete(group);
+      } else {
+        next.add(group);
+      }
+
+      return next;
+    });
+  };
+
+  // =====================================
   // MENANDAI NOTIFIKASI SUDAH DIBACA
+  // =====================================
+
   const handleRead = async (id: string) => {
     const notification = notificationsRef.current.find((item) => item.id === id);
 
@@ -162,7 +235,9 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     if (activeTab === "unread") {
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.add(id);
+
         return next;
       });
     }
@@ -177,12 +252,14 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
       );
 
       notificationsRef.current = updatedNotifications;
+
       setNotifications(updatedNotifications);
 
       // Kurangi jumlah notifikasi belum dibaca
       const newUnreadCount = Math.max(0, unreadCountRef.current - 1);
 
       unreadCountRef.current = newUnreadCount;
+
       setUnreadCount(newUnreadCount);
 
       // Perbarui badge notifikasi di header
@@ -190,10 +267,11 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     } catch (error) {
       console.error("Gagal menandai notifikasi:", error);
 
-      // Hapus dari daftar sementara jika API gagal
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.delete(id);
+
         return next;
       });
 
@@ -203,7 +281,10 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     }
   };
 
+  // =====================================
   // BUKA / TUTUP DETAIL NOTIFIKASI
+  // =====================================
+
   const handleToggleExpanded = (id: string, expanded: boolean) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -222,7 +303,9 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
     if (!expanded) {
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.delete(id);
+
         return next;
       });
     }
@@ -230,25 +313,55 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
 
   return (
     <Modal show={show} onClose={handleClose} title="Notifikasi" type="slide-over" maxWidth="md">
-      <div className="-mx-4 -my-6 sm:-mx-6">
+      <div
+        className="
+          -mx-4 -my-6 sm:-mx-6
+          bg-white text-slate-800
+
+          dark:bg-slate-900
+          dark:text-slate-100
+        "
+      >
         {/* TAB NAVIGATION */}
         <div
           className="
             sticky top-0 z-10
             flex items-center gap-5
+            border-b border-slate-200
             bg-white px-5
-            dark:border-slate-800
+
+            dark:border-slate-700
             dark:bg-slate-900
           "
         >
           {/* SEMUA NOTIFIKASI */}
           <button
             type="button"
-            onClick={() => setActiveTab("all")}
+            onClick={() => handleTabChange("all")}
+            aria-pressed={activeTab === "all"}
             className={`
-              relative py-3 text-xs font-medium
-              transition-colors
-              ${activeTab === "all" ? "text-primary-500" : "text-slate-500 hover:text-slate-700"}
+              relative py-3 text-xs
+              transition-colors duration-150
+
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-slate-400/30
+
+              ${
+                activeTab === "all"
+                  ? `
+                    font-semibold
+                    text-primary-600
+                    dark:text-blue-300
+                  `
+                  : `
+                    font-medium
+                    text-slate-500
+                    hover:text-slate-700
+                    dark:text-slate-400
+                    dark:hover:text-slate-200
+                  `
+              }
             `}
           >
             Semua notifikasi
@@ -256,7 +369,9 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
               <span
                 className="
                   absolute inset-x-0 bottom-0
-                  h-0.5 rounded-full bg-primary-500
+                  h-0.5 rounded-full
+                  bg-primary-600
+                  dark:bg-blue-400
                 "
               />
             )}
@@ -265,11 +380,31 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
           {/* BELUM DIBACA */}
           <button
             type="button"
-            onClick={() => setActiveTab("unread")}
+            onClick={() => handleTabChange("unread")}
+            aria-pressed={activeTab === "unread"}
             className={`
-              relative py-3 text-xs font-medium
-              transition-colors
-              ${activeTab === "unread" ? "text-primary-500" : "text-slate-500 hover:text-slate-700"}
+              relative py-3 text-xs
+              transition-colors duration-150
+
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-slate-400/30
+
+              ${
+                activeTab === "unread"
+                  ? `
+                    font-semibold
+                    text-primary-600
+                    dark:text-blue-300
+                  `
+                  : `
+                    font-medium
+                    text-slate-500
+                    hover:text-slate-700
+                    dark:text-slate-400
+                    dark:hover:text-slate-200
+                  `
+              }
             `}
           >
             Belum dibaca ({unreadCount})
@@ -277,7 +412,9 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
               <span
                 className="
                   absolute inset-x-0 bottom-0
-                  h-0.5 rounded-full bg-primary-500
+                  h-0.5 rounded-full
+                  bg-primary-600
+                  dark:bg-blue-400
                 "
               />
             )}
@@ -285,39 +422,60 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
         </div>
 
         {/* DAFTAR NOTIFIKASI */}
-        <div>
+        <div className="pb-4">
           {isLoading ? (
+            /* LOADING STATE */
             <div className="px-6 py-16 text-center">
-              <p className="text-sm text-slate-500">Memuat notifikasi...</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Memuat notifikasi...</p>
             </div>
           ) : error ? (
+            /* ERROR STATE */
             <div className="px-6 py-16 text-center">
-              <p className="text-sm text-red-500">{error}</p>
+              <p className="text-sm text-red-500 dark:text-red-400">{error}</p>
             </div>
           ) : filteredNotifications.length > 0 ? (
-            groupOrder.map((group) => {
+            GROUP_ORDER.map((group) => {
               const items = groupedNotifications[group];
 
               if (items.length === 0) return null;
 
+              const isGroupExpanded = expandedGroups.has(group);
+
+              const hasMore = items.length > NOTIFICATION_LIMIT;
+
+              const remainingCount = items.length - NOTIFICATION_LIMIT;
+
+              const visibleItems = isGroupExpanded ? items : items.slice(0, NOTIFICATION_LIMIT);
+
               return (
                 <div key={group} className="mb-4">
-                  <div className="px-5 pt-2">
+                  {/* JUDUL KELOMPOK */}
+                  <div className="flex items-center justify-between px-5 pt-4 pb-1">
                     <p
                       className="
                         text-[11px] font-medium
                         uppercase tracking-wider
                         text-slate-500
-                        dark:text-slate-500
+                        dark:text-slate-400
                       "
                     >
                       {GROUP_LABELS[group]}
                     </p>
+
+                    <span
+                      className="
+                        text-[11px]
+                        text-slate-500
+                        dark:text-slate-400
+                      "
+                    >
+                      {items.length} notifikasi
+                    </span>
                   </div>
 
-                  {/* DAFTAR NOTIFIKASI */}
+                  {/* DAFTAR ITEM NOTIFIKASI */}
                   <div>
-                    {items.map((notification) => (
+                    {visibleItems.map((notification) => (
                       <NotificationItem
                         key={notification.id}
                         notification={notification}
@@ -327,27 +485,71 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
                       />
                     ))}
                   </div>
+
+                  {/* TAMPILKAN LEBIH BANYAK / LEBIH SEDIKIT */}
+                  {hasMore && (
+                    <div className="mx-3 mt-2">
+                      <button
+                        type="button"
+                        aria-expanded={isGroupExpanded}
+                        onClick={() => handleToggleGroup(group)}
+                        className="
+                          flex w-full items-center
+                          justify-center gap-2
+                          rounded-lg px-3 py-2.5
+
+                          text-xs font-medium
+                          text-primary-600
+
+                          transition-colors duration-150
+
+                          hover:bg-slate-100
+                          active:bg-slate-200
+
+                          focus-visible:outline-none
+                          focus-visible:ring-2
+                          focus-visible:ring-slate-400/30
+
+                          dark:text-blue-300
+                          dark:hover:bg-slate-800
+                          dark:active:bg-slate-700
+                        "
+                      >
+                        {isGroupExpanded ? (
+                          <>
+                            Tampilkan lebih sedikit
+                            <IconChevronUp size={16} strokeWidth={1.8} />
+                          </>
+                        ) : (
+                          <>
+                            Tampilkan lebih banyak ({remainingCount})
+                            <IconChevronDown size={16} strokeWidth={1.8} />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })
           ) : (
+            /* EMPTY STATE */
             <div
               className="
-                flex flex-col items-center justify-center
-                px-6 py-16 text-center
+                flex flex-col items-center
+                justify-center px-6 py-16
+                text-center
               "
             >
-              <p
-                className="
-                  text-sm font-medium
-                  text-slate-600
-                  dark:text-slate-300
-                "
-              >
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 Tidak ada notifikasi
               </p>
 
-              <p className="mt-1 text-xs text-slate-400">Tidak ada notifikasi yang tersedia.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {activeTab === "unread"
+                  ? "Semua notifikasi telah dibaca."
+                  : "Tidak ada notifikasi yang tersedia."}
+              </p>
             </div>
           )}
         </div>

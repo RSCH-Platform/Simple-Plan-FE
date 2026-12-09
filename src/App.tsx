@@ -224,17 +224,17 @@ function AppRoutes() {
               INVENTARIS TIK
           ====================================== */}
 
-          <Route path="/inventaris/tik" element={<InventarisTikListPage />} />
+          <Route path="/inventory/tik" element={<InventarisTikListPage />} />
 
-          <Route path="/inventaris/tik/:id" element={<InventarisTikDetailPage />} />
+          <Route path="/inventory/tik/:id" element={<InventarisTikDetailPage />} />
 
           {/* ======================================
               INVENTARIS SARPRAS
           ====================================== */}
 
-          <Route path="/inventaris/sarpras" element={<InventarisSarprasListPage />} />
+          <Route path="/inventory/sarpras" element={<InventarisSarprasListPage />} />
 
-          <Route path="/inventaris/sarpras/:id" element={<InventarisSarprasDetailPage />} />
+          <Route path="/inventory/sarpras/:id" element={<InventarisSarprasDetailPage />} />
 
           {/* ======================================
               CREATE INVENTORY

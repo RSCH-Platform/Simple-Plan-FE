@@ -753,7 +753,7 @@ export default function InventarisTikListPage() {
                             setSelectedIds((prev) => [...prev, item.id]);
                           }
                         } else {
-                          navigate(`/inventaris/tik/${item.id}`);
+                          navigate(`/inventory/tik/${item.id}`);
                         }
                       }}
                       className={`bg-white dark:bg-slate-800 rounded-xl p-4 border transition-all cursor-pointer shadow-sm relative ${
@@ -867,7 +867,7 @@ export default function InventarisTikListPage() {
                         setSelectedIds((prev) => [...prev, row.id]);
                       }
                     } else {
-                      navigate(`/inventaris/tik/${row.id}`);
+                      navigate(`/inventory/tik/${row.id}`);
                     }
                   }}
                 />
