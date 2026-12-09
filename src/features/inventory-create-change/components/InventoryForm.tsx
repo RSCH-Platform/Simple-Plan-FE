@@ -6,6 +6,7 @@ import TextArea from "@/components/ui/ui-template/TextArea";
 import CategorySelector from "@/components/ui/ui-template/CategorySelector";
 import Button from "@/components/ui/ui-template/Button";
 import FileUploader from "@/components/ui/ui-template/FileUploader";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import { IconAlertCircle } from "@tabler/icons-react";
 
 import AddItemNameModal from "./AddItemNameModal";
@@ -376,9 +377,9 @@ export default function InventoryForm({
               <label className="text-sm font-semibold text-text-secondary">ID Barang</label>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
-                <p className="text-xs text-text-secondary">ID Barang</p>
-
-                <p className="text-sm font-semibold text-primary-600">{inventoryId ?? "-"}</p>
+                <p className="text-sm font-semibold text-primary-500 dark:text-primary-300">
+                  {inventoryId ?? "-"}
+                </p>
               </div>
             </div>
 
@@ -386,9 +387,9 @@ export default function InventoryForm({
               <label className="text-sm font-semibold text-text-secondary">No. Inventaris</label>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
-                <p className="text-xs text-text-secondary">No. Inventaris</p>
-
-                <p className="text-sm font-semibold text-primary-600">{inventoryNumber ?? "-"}</p>
+                <p className="text-sm font-semibold text-primary-500 dark:text-primary-300">
+                  {inventoryNumber ?? "-"}
+                </p>
               </div>
             </div>
           </div>
@@ -409,6 +410,7 @@ export default function InventoryForm({
             searchable={false}
             placeholder={isLoadingClassifications ? "Memuat klasifikasi..." : "Pilih klasifikasi"}
             className="w-full mb-4"
+            triggerClassName="h-11"
           />
 
           {errors.classification && (
@@ -444,6 +446,7 @@ export default function InventoryForm({
               sheetTitle="Pilih Lokasi Ruangan"
               mobileSheet
               className="w-full"
+              triggerClassName="h-11"
               emptyMessage="Lokasi ruangan yang Anda cari belum terdaftar."
               emptyActionLabel="Klik di sini untuk menambahkan sebagai data baru."
               onEmptyActionClick={() => {
@@ -494,6 +497,7 @@ export default function InventoryForm({
               sheetTitle="Pilih Nama Barang"
               mobileSheet
               className="w-full"
+              triggerClassName="h-11"
               emptyMessage="Nama barang yang Anda cari belum terdaftar."
               emptyActionLabel="Klik di sini untuk menambahkan sebagai data baru."
               onEmptyActionClick={() => {
@@ -551,13 +555,15 @@ export default function InventoryForm({
           />
 
           {/* GARANSI */}
-          <Input
-            label="Garansi s/d"
-            name="warrantyUntil"
-            type="date"
-            value={form.warrantyUntil}
-            onChange={(event) => handleChange("warrantyUntil", event.target.value)}
-          />
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-semibold text-text-secondary">Garansi s/d</label>
+
+            <DateInput
+              variant="single"
+              value={form.warrantyUntil}
+              onChange={(value) => handleChange("warrantyUntil", value)}
+            />
+          </div>
         </div>
 
         {/* STATUS */}

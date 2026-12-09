@@ -769,7 +769,7 @@ export default function InventarisSarprasListPage() {
                             setSelectedIds((prev) => [...prev, item.id]);
                           }
                         } else {
-                          navigate(`/inventaris/sarpras/${item.id}`);
+                          navigate(`/inventory/sarpras/${item.id}`);
                         }
                       }}
                       className={`bg-white dark:bg-slate-800 rounded-xl p-4 border transition-all cursor-pointer shadow-sm relative ${
@@ -883,7 +883,7 @@ export default function InventarisSarprasListPage() {
                         setSelectedIds((prev) => [...prev, row.id]);
                       }
                     } else {
-                      navigate(`/inventaris/sarpras/${row.id}`);
+                      navigate(`/inventory/sarpras/${row.id}`);
                     }
                   }}
                 />

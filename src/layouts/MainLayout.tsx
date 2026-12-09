@@ -152,7 +152,9 @@ export default function MainLayout({
     void fetchNotifications();
 
     const interval = window.setInterval(() => {
-      void fetchNotifications();
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        void fetchNotifications();
+      }
     }, 10000);
 
     const handleNotificationUpdated = () => {
@@ -340,14 +342,14 @@ export default function MainLayout({
     // INVENTARIS ASET
     // ======================================
 
-    if (path.startsWith("/inventaris") || path.startsWith("/inventory")) {
-      const inventoryPath = path.replace(/^\/inventory(?=\/|$)/, "/inventaris");
+    if (path.startsWith("/inventory") || path.startsWith("/inventory")) {
+      const inventoryPath = path.replace(/^\/inventory(?=\/|$)/, "/inventory");
 
       const inventoryBase = [...base, { label: "Inventaris Aset" }];
 
-      const isTik = inventoryPath.startsWith("/inventaris/tik");
+      const isTik = inventoryPath.startsWith("/inventory/tik");
 
-      const isSarpras = inventoryPath.startsWith("/inventaris/sarpras");
+      const isSarpras = inventoryPath.startsWith("/inventory/sarpras");
 
       if (!isTik && !isSarpras) {
         return inventoryBase;
@@ -371,7 +373,7 @@ export default function MainLayout({
 
       // DAFTAR INVENTARIS
 
-      if (inventoryPath === "/inventaris/tik" || inventoryPath === "/inventaris/sarpras") {
+      if (inventoryPath === "/inventory/tik" || inventoryPath === "/inventory/sarpras") {
         return inventoryTypeBase;
       }
 

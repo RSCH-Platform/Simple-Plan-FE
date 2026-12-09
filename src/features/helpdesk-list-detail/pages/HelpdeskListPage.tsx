@@ -424,23 +424,21 @@ export default function HelpdeskSAPage() {
           </div>
 
           {/* DESKTOP FILTER CONTROLS */}
-
           <div
             className="
-              hidden border-t border-slate-200
-              p-4 dark:border-slate-700
-              md:block md:border-t-0
-            "
+    hidden border-t border-slate-200
+    p-4 dark:border-slate-700
+    md:block md:border-t-0
+  "
           >
             <div className="flex flex-wrap items-center gap-3">
               {/* FILTER LABEL */}
-
               <div
                 className="
-                  flex items-center gap-2
-                  border-r border-slate-200 pr-4
-                  dark:border-slate-700
-                "
+        flex shrink-0 items-center gap-2
+        border-r border-slate-200 pr-4
+        dark:border-slate-700
+      "
               >
                 <IconFilter size={16} strokeWidth={2} className="text-text-secondary" />
 
@@ -448,7 +446,6 @@ export default function HelpdeskSAPage() {
               </div>
 
               {/* STATUS FILTER */}
-
               <Dropdown
                 value={status ? statusLabelMap[status] : ""}
                 options={[
@@ -463,30 +460,35 @@ export default function HelpdeskSAPage() {
                 ]}
                 onChange={handleStatusChange}
                 placeholder="Semua status"
+                appearance="primary"
+                className="w-44 shrink-0"
+                triggerClassName="px-3"
               />
 
               {/* PRIORITY FILTER */}
-
               <Dropdown
                 value={priority ? priorityLabelMap[priority] : ""}
                 options={["Semua prioritas", "Critical", "High", "Medium", "Low"]}
                 onChange={handlePriorityChange}
                 placeholder="Semua prioritas"
-                className="w-44"
+                appearance="primary"
+                className="w-48 shrink-0"
+                triggerClassName="px-3"
               />
 
               {/* DATE FILTER */}
-
-              <DateInput
-                variant="range"
-                startValue={dateFrom}
-                endValue={dateTo}
-                onRangeChange={handleDateRangeChange}
-              />
+              <div className="shrink-0 ">
+                <DateInput
+                  variant="range"
+                  startValue={dateFrom}
+                  endValue={dateTo}
+                  onRangeChange={handleDateRangeChange}
+                  appearance="primary"
+                />
+              </div>
 
               {/* DESKTOP SEARCH */}
-
-              <div className="ml-auto w-64">
+              <div className="ml-auto w-64 shrink-0">
                 <Search value={search} onChange={handleSearchChange} placeholder="Cari data..." />
               </div>
             </div>

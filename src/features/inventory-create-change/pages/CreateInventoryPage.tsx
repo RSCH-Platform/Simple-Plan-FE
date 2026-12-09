@@ -102,7 +102,7 @@ export default function CreateInventoryPage({ inventoryType }: CreateInventoryPa
       await inventoryService.createAsset(formData);
 
       // Tentukan halaman tujuan
-      const destination = isTik ? "/inventaris/tik" : "/inventaris/sarpras";
+      const destination = isTik ? "/inventory/tik" : "/inventory/sarpras";
 
       // Redirect dan kirim toast sukses
       navigate(destination, {

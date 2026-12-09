@@ -29,7 +29,7 @@ export const MOCK_SUPER_ADMIN_DASHBOARD_DATA: SuperAdminDashboardData = {
       title: "Aset Rusak",
       value: 7,
       subtext: "Menunggu perbaikan",
-      link: "/inventaris/tik?status=Rusak",
+      link: "/inventory/tik?status=Rusak",
     },
     {
       id: "maintenance-minggu-ini",
@@ -144,7 +144,7 @@ export const MOCK_KOORDINATOR_SARPRAS_DASHBOARD_DATA: SuperAdminDashboardData = 
       title: "Aset Rusak",
       value: 7,
       subtext: "Menunggu perbaikan",
-      link: "/inventaris/sarpras?status=Rusak",
+      link: "/inventory/sarpras?status=Rusak",
     },
     {
       id: "maintenance-minggu-ini-sarpras",
@@ -252,7 +252,7 @@ export const MOCK_MANAJEMEN_DASHBOARD_DATA: SuperAdminDashboardData = {
       title: "Aset Rusak",
       value: 7,
       subtext: "Menunggu perbaikan",
-      link: "/inventaris/tik?status=Rusak",
+      link: "/inventory/tik?status=Rusak",
     },
     {
       id: "maintenance-minggu-ini-mgt",
@@ -570,7 +570,7 @@ export const EMPTY_SUPER_ADMIN_DASHBOARD_DATA: SuperAdminDashboardData = {
       title: "Aset Rusak",
       value: 0,
       subtext: "Menunggu perbaikan",
-      link: "/inventaris/tik",
+      link: "/inventory/tik",
     },
     {
       id: "maintenance-minggu-ini",

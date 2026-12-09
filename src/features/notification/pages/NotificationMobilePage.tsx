@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { IconArrowLeft } from "@tabler/icons-react";
+
+import { IconArrowLeft, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+
 import { useLocation, useNavigate } from "react-router-dom";
+
 import { useToast } from "@/components/ui/ui-template/UseToast";
 
 import NotificationItem from "../components/NotificationItem";
@@ -22,6 +25,12 @@ const GROUP_LABELS: Record<NotificationGroup, string> = {
 };
 
 const GROUP_ORDER: NotificationGroup[] = ["today", "yesterday", "previous"];
+
+const NOTIFICATION_LIMIT = 5;
+
+// =====================================
+// DATE HELPERS
+// =====================================
 
 // Mengambil tanggal berdasarkan zona waktu WIB
 function getJakartaDateKey(date: Date): string {
@@ -61,8 +70,39 @@ function getNotificationGroup(createdAt: string, now: Date): NotificationGroup {
 
 export default function NotificationMobilePage() {
   const { showToast } = useToast();
+
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [activeTab, setActiveTab] = useState<NotificationTab>("all");
+
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [error, setError] = useState<string | null>(null);
+
+  // Menyimpan kelompok yang menampilkan semua notifikasi
+  const [expandedGroups, setExpandedGroups] = useState<Set<NotificationGroup>>(() => new Set());
+
+  // Menyimpan notifikasi yang detailnya terbuka
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  // Menyimpan notifikasi yang sudah dibaca
+  // tetapi detailnya masih terbuka
+  const [visibleReadIds, setVisibleReadIds] = useState<Set<string>>(() => new Set());
+
+  const readingIds = useRef(new Set<string>());
+
+  const notificationsRef = useRef<Notification[]>([]);
+
+  const unreadCountRef = useRef(0);
+
+  // =====================================
+  // KEMBALI KE HALAMAN SEBELUMNYA
+  // =====================================
 
   const handleBack = () => {
     const from = location.state?.from;
@@ -74,26 +114,10 @@ export default function NotificationMobilePage() {
     }
   };
 
-  const [activeTab, setActiveTab] = useState<NotificationTab>("all");
-
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  // Menyimpan notifikasi yang detailnya terbuka
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
-
-  // Menyimpan notifikasi yang sudah dibaca
-  // tetapi detailnya masih terbuka
-  const [visibleReadIds, setVisibleReadIds] = useState<Set<string>>(() => new Set());
-
-  const readingIds = useRef(new Set<string>());
-  const notificationsRef = useRef<Notification[]>([]);
-  const unreadCountRef = useRef(0);
-
+  // =====================================
   // REDIRECT KETIKA LAYAR DESKTOP
+  // =====================================
+
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 768px)");
 
@@ -112,7 +136,10 @@ export default function NotificationMobilePage() {
     };
   }, [navigate]);
 
+  // =====================================
   // FETCH NOTIFIKASI
+  // =====================================
+
   useEffect(() => {
     let active = true;
 
@@ -152,7 +179,10 @@ export default function NotificationMobilePage() {
     };
   }, []);
 
+  // =====================================
   // FILTER NOTIFIKASI
+  // =====================================
+
   const filteredNotifications =
     activeTab === "unread"
       ? notifications.filter(
@@ -160,7 +190,10 @@ export default function NotificationMobilePage() {
         )
       : notifications;
 
+  // =====================================
   // PENGELOMPOKAN NOTIFIKASI
+  // =====================================
+
   const now = new Date();
 
   const groupedNotifications: Record<NotificationGroup, Notification[]> = {
@@ -175,7 +208,41 @@ export default function NotificationMobilePage() {
     groupedNotifications[group].push(notification);
   });
 
+  // =====================================
+  // PERPINDAHAN TAB
+  // =====================================
+
+  const handleTabChange = (tab: NotificationTab) => {
+    if (activeTab === tab) return;
+
+    setActiveTab(tab);
+
+    // Reset setiap kelompok menjadi maksimal 5 item
+    setExpandedGroups(new Set());
+  };
+
+  // =====================================
+  // TAMPILKAN LEBIH BANYAK / LEBIH SEDIKIT
+  // =====================================
+
+  const handleToggleGroup = (group: NotificationGroup) => {
+    setExpandedGroups((previous) => {
+      const next = new Set(previous);
+
+      if (next.has(group)) {
+        next.delete(group);
+      } else {
+        next.add(group);
+      }
+
+      return next;
+    });
+  };
+
+  // =====================================
   // MENANDAI NOTIFIKASI SUDAH DIBACA
+  // =====================================
+
   const handleRead = async (id: string) => {
     const notification = notificationsRef.current.find((item) => item.id === id);
 
@@ -190,7 +257,9 @@ export default function NotificationMobilePage() {
     if (activeTab === "unread") {
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.add(id);
+
         return next;
       });
     }
@@ -205,12 +274,14 @@ export default function NotificationMobilePage() {
       );
 
       notificationsRef.current = updatedNotifications;
+
       setNotifications(updatedNotifications);
 
       // Kurangi jumlah notifikasi belum dibaca
       const newUnreadCount = Math.max(0, unreadCountRef.current - 1);
 
       unreadCountRef.current = newUnreadCount;
+
       setUnreadCount(newUnreadCount);
 
       // Sinkronkan badge notifikasi di header
@@ -220,7 +291,9 @@ export default function NotificationMobilePage() {
 
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.delete(id);
+
         return next;
       });
 
@@ -230,7 +303,10 @@ export default function NotificationMobilePage() {
     }
   };
 
+  // =====================================
   // BUKA / TUTUP DETAIL NOTIFIKASI
+  // =====================================
+
   const handleToggleExpanded = (id: string, expanded: boolean) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -244,13 +320,14 @@ export default function NotificationMobilePage() {
       return next;
     });
 
-    // Setelah detail ditutup, notifikasi yang
-    // sudah dibaca tidak lagi ditampilkan
-    // pada tab Belum dibaca
+    // Setelah detail ditutup, notifikasi yang sudah
+    // dibaca tidak lagi ditampilkan pada tab Belum dibaca
     if (!expanded) {
       setVisibleReadIds((prev) => {
         const next = new Set(prev);
+
         next.delete(id);
+
         return next;
       });
     }
@@ -260,26 +337,23 @@ export default function NotificationMobilePage() {
     <div
       className="
         min-h-screen
-        bg-white
-        pb-16
-        dark:bg-slate-950
+        bg-background pb-16
+        text-slate-800
+
+        dark:bg-slate-900
+        dark:text-slate-100
       "
     >
-      {/* HEADER & TAB NAVIGATION - STICKY */}
+      {/* HEADER & TAB NAVIGATION */}
       <div
         className="
           sticky top-0 z-30
           bg-white
-          dark:bg-slate-950
+          dark:bg-slate-900
         "
       >
         {/* HEADER */}
-        <div
-          className="
-            flex items-center gap-3
-            px-4 pt-4
-          "
-        >
+        <div className="flex items-center gap-3 px-4 pt-4">
           <button
             type="button"
             onClick={handleBack}
@@ -289,48 +363,65 @@ export default function NotificationMobilePage() {
               items-center justify-center
               rounded-lg
               text-slate-600
-              transition-colors
+
+              transition-colors duration-150
+
               hover:bg-slate-100
               active:bg-slate-200
+
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-slate-400/30
+
               dark:text-slate-300
               dark:hover:bg-slate-800
+              dark:active:bg-slate-700
+              dark:focus-visible:ring-slate-500/40
             "
           >
             <IconArrowLeft size={22} strokeWidth={2} />
           </button>
 
-          <h1
-            className="
-              text-lg font-semibold
-              text-text-secondary
-              dark:text-slate-100
-            "
-          >
-            Notifikasi
-          </h1>
+          <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Notifikasi</h1>
         </div>
 
         {/* TAB NAVIGATION */}
         <div
           className="
             mt-3 flex gap-5
-            border-b border-soft-border
+            border-b border-slate-200
             bg-white px-4
-            dark:border-slate-800
-            dark:bg-slate-950
+
+            dark:border-slate-700
+            dark:bg-slate-900
           "
         >
           {/* SEMUA NOTIFIKASI */}
           <button
             type="button"
-            onClick={() => setActiveTab("all")}
+            onClick={() => handleTabChange("all")}
+            aria-pressed={activeTab === "all"}
             className={`
               relative py-3 text-xs
-              transition-colors
+              transition-colors duration-150
+
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-slate-400/30
+
               ${
                 activeTab === "all"
-                  ? "font-semibold text-primary-500"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? `
+                    font-semibold
+                    text-primary-600
+                    dark:text-blue-300
+                  `
+                  : `
+                    text-slate-500
+                    hover:text-slate-700
+                    dark:text-slate-400
+                    dark:hover:text-slate-200
+                  `
               }
             `}
           >
@@ -339,7 +430,9 @@ export default function NotificationMobilePage() {
               <span
                 className="
                   absolute inset-x-0 bottom-0
-                  h-0.5 rounded-full bg-primary-500
+                  h-0.5 rounded-full
+                  bg-primary-600
+                  dark:bg-blue-400
                 "
               />
             )}
@@ -348,14 +441,29 @@ export default function NotificationMobilePage() {
           {/* BELUM DIBACA */}
           <button
             type="button"
-            onClick={() => setActiveTab("unread")}
+            onClick={() => handleTabChange("unread")}
+            aria-pressed={activeTab === "unread"}
             className={`
               relative py-3 text-xs
-              transition-colors
+              transition-colors duration-150
+
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-slate-400/30
+
               ${
                 activeTab === "unread"
-                  ? "font-semibold text-primary-500"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? `
+                    font-semibold
+                    text-primary-600
+                    dark:text-blue-300
+                  `
+                  : `
+                    text-slate-500
+                    hover:text-slate-700
+                    dark:text-slate-400
+                    dark:hover:text-slate-200
+                  `
               }
             `}
           >
@@ -364,7 +472,9 @@ export default function NotificationMobilePage() {
               <span
                 className="
                   absolute inset-x-0 bottom-0
-                  h-0.5 rounded-full bg-primary-500
+                  h-0.5 rounded-full
+                  bg-primary-600
+                  dark:bg-blue-400
                 "
               />
             )}
@@ -373,20 +483,16 @@ export default function NotificationMobilePage() {
       </div>
 
       {/* DAFTAR NOTIFIKASI */}
-      <div>
+      <div className="pb-4">
         {isLoading ? (
+          /* LOADING STATE */
           <div className="flex items-center justify-center py-16">
-            <p className="text-sm text-slate-500">Memuat notifikasi...</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Memuat notifikasi...</p>
           </div>
         ) : error ? (
-          <div
-            className="
-              flex flex-col items-center
-              justify-center px-6 py-16
-              text-center
-            "
-          >
-            <p className="text-sm text-red-500">{error}</p>
+          /* ERROR STATE */
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <p className="text-sm text-red-500 dark:text-red-400">{error}</p>
           </div>
         ) : filteredNotifications.length > 0 ? (
           GROUP_ORDER.map((group) => {
@@ -394,10 +500,18 @@ export default function NotificationMobilePage() {
 
             if (items.length === 0) return null;
 
+            const isGroupExpanded = expandedGroups.has(group);
+
+            const hasMore = items.length > NOTIFICATION_LIMIT;
+
+            const remainingCount = items.length - NOTIFICATION_LIMIT;
+
+            const visibleItems = isGroupExpanded ? items : items.slice(0, NOTIFICATION_LIMIT);
+
             return (
               <div key={group} className="mb-4">
                 {/* JUDUL KELOMPOK */}
-                <div className="px-5 pt-3 pb-1">
+                <div className="flex items-center justify-between px-5 pt-4 pb-1">
                   <p
                     className="
                       text-[11px] font-medium
@@ -408,11 +522,15 @@ export default function NotificationMobilePage() {
                   >
                     {GROUP_LABELS[group]}
                   </p>
+
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {items.length} notifikasi
+                  </span>
                 </div>
 
-                {/* ITEM NOTIFIKASI */}
+                {/* DAFTAR ITEM NOTIFIKASI */}
                 <div>
-                  {items.map((notification) => (
+                  {visibleItems.map((notification) => (
                     <NotificationItem
                       key={notification.id}
                       notification={notification}
@@ -422,20 +540,65 @@ export default function NotificationMobilePage() {
                     />
                   ))}
                 </div>
+
+                {/* TAMPILKAN LEBIH BANYAK / LEBIH SEDIKIT */}
+                {hasMore && (
+                  <div className="mx-3 mt-2">
+                    <button
+                      type="button"
+                      aria-expanded={isGroupExpanded}
+                      onClick={() => handleToggleGroup(group)}
+                      className="
+                        flex w-full items-center
+                        justify-center gap-2
+                        rounded-lg px-3 py-2.5
+
+                        text-xs font-medium
+                        text-primary-600
+
+                        transition-colors duration-150
+
+                        hover:bg-slate-100
+                        active:bg-slate-200
+
+                        focus-visible:outline-none
+                        focus-visible:ring-2
+                        focus-visible:ring-slate-400/30
+
+                        dark:text-blue-300
+                        dark:hover:bg-slate-800
+                        dark:active:bg-slate-700
+                      "
+                    >
+                      {isGroupExpanded ? (
+                        <>
+                          Tampilkan lebih sedikit
+                          <IconChevronUp size={16} strokeWidth={1.8} />
+                        </>
+                      ) : (
+                        <>
+                          Tampilkan lebih banyak ({remainingCount})
+                          <IconChevronDown size={16} strokeWidth={1.8} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })
         ) : (
-          <div
-            className="
-              flex flex-col items-center
-              justify-center px-6 py-16
-              text-center
-            "
-          >
-            <p className="text-sm font-medium text-slate-600">Tidak ada notifikasi</p>
+          /* EMPTY STATE */
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+              Tidak ada notifikasi
+            </p>
 
-            <p className="mt-1 text-xs text-slate-400">Tidak ada notifikasi yang tersedia.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              {activeTab === "unread"
+                ? "Semua notifikasi telah dibaca."
+                : "Tidak ada notifikasi yang tersedia."}
+            </p>
           </div>
         )}
       </div>
@@ -445,16 +608,20 @@ export default function NotificationMobilePage() {
         className="
           fixed bottom-0 left-0 right-0 z-20
           flex h-14 items-center justify-around
-          border-t border-soft-border
+          border-t border-slate-200
           bg-white
-          dark:bg-slate-950
+
+          dark:border-slate-700
+          dark:bg-slate-900
         "
       >
-        <span className="text-[10px] text-slate-500">Dashboard</span>
+        <span className="text-[10px] text-slate-500 dark:text-slate-400">Dashboard</span>
 
-        <span className="text-[10px] font-semibold text-blue-600">Notifikasi</span>
+        <span className="text-[10px] font-semibold text-primary-600 dark:text-blue-300">
+          Notifikasi
+        </span>
 
-        <span className="text-[10px] text-slate-500">Profil</span>
+        <span className="text-[10px] text-slate-500 dark:text-slate-400">Profil</span>
       </nav>
     </div>
   );
