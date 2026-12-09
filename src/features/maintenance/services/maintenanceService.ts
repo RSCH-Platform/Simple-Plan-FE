@@ -695,9 +695,10 @@ export const maintenanceService = {
     }
 
     const defaultOfficers = domainParam === "sarpras" ? realSarprasOfficers : realTikOfficers;
+    const roleFilter = domainParam === "sarpras" ? "petugas-sarpras" : "petugas-tik";
 
     try {
-      const allUsers: Array<{
+      type ApiUserItem = {
         id: number;
         name?: string;
         nama?: string;
@@ -705,16 +706,21 @@ export const maintenanceService = {
         roles?: Array<{ name: string }>;
         jabatan?: string;
         status_user?: string;
-      }> = [];
+      };
 
+      const allUsers: ApiUserItem[] = [];
       let page = 1;
+      let currentPage = 1;
       let lastPage = 1;
 
       do {
-        const response = await apiFetch(`${API_BASE_URL}/users?page=${page}`, {
-          method: "GET",
-          headers: getAuthHeaders(),
-        });
+        const response = await apiFetch(
+          `${API_BASE_URL}/users?filter[role]=${roleFilter}&filter[status_user]=Aktif&page=${page}`,
+          {
+            method: "GET",
+            headers: getAuthHeaders(),
+          },
+        );
 
         if (!response.ok) {
           if (response.status === 403) {
@@ -726,43 +732,56 @@ export const maintenanceService = {
         }
 
         const resJson = await response.json();
-        const pageData = Array.isArray(resJson.data)
-          ? resJson.data
-          : Array.isArray(resJson.data?.data)
-            ? resJson.data.data
+        const pageData: ApiUserItem[] = Array.isArray(resJson.data?.data)
+          ? resJson.data.data
+          : Array.isArray(resJson.data)
+            ? resJson.data
             : [];
 
         allUsers.push(...pageData);
-        lastPage = resJson.data?.meta?.last_page || resJson.meta?.last_page || 1;
-        page++;
-      } while (page <= lastPage && page <= 10);
+        currentPage = resJson.data?.meta?.current_page ?? page;
+        lastPage = resJson.data?.meta?.last_page ?? resJson.meta?.last_page ?? currentPage;
+        page = currentPage + 1;
+      } while (currentPage < lastPage);
 
-      const targetRoleKey = domainParam === "sarpras" ? "sarpras" : "tik";
+      // Deduplikasi user berdasarkan id
+      const uniqueUsersMap = new Map<number, ApiUserItem>();
+      for (const item of allUsers) {
+        if (typeof item.id === "number" && !uniqueUsersMap.has(item.id)) {
+          uniqueUsersMap.set(item.id, item);
+        }
+      }
 
-      const filtered = allUsers.filter((u) => {
+      const allowedRoles =
+        domainParam === "sarpras"
+          ? ["petugas-sarpras", "petugas_sarpras"]
+          : ["petugas-tik", "petugas_tik"];
+
+      const filtered = Array.from(uniqueUsersMap.values()).filter((u) => {
         if (u.status_user && u.status_user.toLowerCase() !== "aktif") return false;
-        const roleStr = (u.role || "").toLowerCase();
-        const jabatanStr = (u.jabatan || "").toLowerCase();
-        const rolesArr = (u.roles || []).map((r) => r.name.toLowerCase()).join(" ");
+        const normalizedRole = (u.role || "").toLowerCase().trim();
+        const normalizedRoles = (u.roles || []).map((r) => r.name.toLowerCase().trim());
+        if (!normalizedRole && normalizedRoles.length === 0) return true;
         return (
-          roleStr.includes(targetRoleKey) ||
-          jabatanStr.includes(targetRoleKey) ||
-          rolesArr.includes(targetRoleKey)
+          allowedRoles.includes(normalizedRole) ||
+          normalizedRoles.some((r) => allowedRoles.includes(r))
         );
       });
 
       if (filtered.length > 0) {
-        return filtered.map((u) => {
-          const displayName = u.nama || u.name || `User #${u.id}`;
-          const defaultRole = domainParam === "sarpras" ? "Petugas Sarpras" : "Petugas TIK";
-          const roleLabel = u.jabatan || u.role || defaultRole;
-          return {
-            id: u.id,
-            name: displayName,
-            role: roleLabel,
-            displayLabel: `${displayName} (${roleLabel})`,
-          };
-        });
+        return filtered
+          .map((u) => {
+            const displayName = u.nama || u.name || `User #${u.id}`;
+            const defaultRole = domainParam === "sarpras" ? "Petugas Sarpras" : "Petugas TIK";
+            const roleLabel = u.jabatan || u.role || defaultRole;
+            return {
+              id: u.id,
+              name: displayName,
+              role: roleLabel,
+              displayLabel: `${displayName} (${roleLabel})`,
+            };
+          })
+          .sort((a, b) => a.name.localeCompare(b.name, "id"));
       }
 
       return defaultOfficers;
