@@ -108,8 +108,9 @@ export default function InventarisTikDetailPage() {
   const user = getUser();
   const role = user?.role || "";
 
-  // Hak akses edit aset (hanya super-admin dan petugas-tik)
+  // Hak akses edit & cetak label
   const canEdit = role === "super-admin" || role === "petugas-tik";
+  const canPrintLabel = role !== "management" && role !== "manajemen";
 
   const handleOpenPreviewLabel = () => {
     setIsPreviewLabelOpen(true);
@@ -335,27 +336,31 @@ export default function InventarisTikDetailPage() {
         </div>
 
         {/* Action buttons row */}
-        <div className="grid grid-cols-2 gap-3 mt-1">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleOpenPreviewLabel}
-            className="gap-2 py-2 text-xs font-semibold rounded-full border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
-          >
-            <Printer className="h-4 w-4" /> Cetak Label
-          </Button>
+        {(canPrintLabel || canEdit) && (
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            {canPrintLabel && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleOpenPreviewLabel}
+                className="gap-2 py-2 text-xs font-semibold rounded-full border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+              >
+                <Printer className="h-4 w-4" /> Cetak Label
+              </Button>
+            )}
 
-          {canEdit && (
-            <Button
-              type="button"
-              variant="default"
-              onClick={() => navigate(`/inventory/tik/${asset.id}/edit`)}
-              className="gap-2 py-2 text-xs font-semibold rounded-full bg-[#0f2d59] hover:bg-blue-900 text-white"
-            >
-              <Edit className="h-4 w-4" /> Edit Data
-            </Button>
-          )}
-        </div>
+            {canEdit && (
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => navigate(`/inventory/tik/${asset.id}/edit`)}
+                className="gap-2 py-2 text-xs font-semibold rounded-full bg-[#0f2d59] hover:bg-blue-900 text-white"
+              >
+                <Edit className="h-4 w-4" /> Edit Data
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* DESKTOP TOP BAR (hidden lg:flex) */}
@@ -373,14 +378,16 @@ export default function InventarisTikDetailPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleOpenPreviewLabel}
-            className="gap-2 px-4 py-2 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 text-sm font-medium"
-          >
-            <Printer className="h-4 w-4" /> Cetak Label
-          </Button>
+          {canPrintLabel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleOpenPreviewLabel}
+              className="gap-2 px-4 py-2 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 text-sm font-medium"
+            >
+              <Printer className="h-4 w-4" /> Cetak Label
+            </Button>
+          )}
 
           {canEdit && (
             <Button
