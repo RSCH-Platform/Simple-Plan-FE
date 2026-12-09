@@ -163,11 +163,11 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-xl max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 shadow-xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               <svg
                 width="20"
                 height="20"
@@ -182,11 +182,14 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
                 <circle cx="12" cy="7" r="4" />
               </svg>
             </div>
-            <h2 className="text-lg font-bold text-gray-900">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">
               {isEdit ? "Ubah Data" : "Tambah User"}
             </h2>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -194,7 +197,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
         {/* Body */}
         <div className="overflow-y-auto p-6">
           {apiError && (
-            <div className="mb-6 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50/70 p-3 text-red-600">
+            <div className="mb-6 flex items-center gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/40 p-3 text-red-600 dark:text-red-400">
               <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
               <span className="text-[13px] font-normal leading-tight">{apiError}</span>
             </div>
@@ -230,7 +233,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
             />
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-slate-800">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Password <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -244,8 +247,10 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
                     setFormData({ ...formData, password: e.target.value });
                     if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
                   }}
-                  className={`w-full rounded-xl border px-3.5 py-3 text-sm text-slate-700 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 pr-10 ${
-                    errors.password ? "border-red-500 bg-white" : "border-slate-300 bg-white"
+                  className={`w-full rounded-xl border px-3.5 py-3 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 pr-10 ${
+                    errors.password
+                      ? "border-red-500 bg-white dark:bg-slate-800"
+                      : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                   }`}
                 />
                 <button
@@ -265,7 +270,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold text-slate-800">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Unit <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -275,8 +280,10 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
                     setFormData({ ...formData, unit_id: Number(e.target.value) });
                     if (errors.unit_id) setErrors((prev) => ({ ...prev, unit_id: "" }));
                   }}
-                  className={`w-full appearance-none rounded-xl border px-3.5 py-3 pr-10 text-sm text-slate-700 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
-                    errors.unit_id ? "border-red-500 bg-white" : "border-slate-300 bg-white"
+                  className={`w-full appearance-none rounded-xl border px-3.5 py-3 pr-10 text-sm text-slate-700 dark:text-slate-200 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
+                    errors.unit_id
+                      ? "border-red-500 bg-white dark:bg-slate-800"
+                      : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                   }`}
                 >
                   <option value="" disabled>
@@ -322,7 +329,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
             />
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-sm font-semibold text-slate-800">
+              <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Role <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -332,8 +339,10 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
                     setFormData({ ...formData, role: e.target.value as CreateUserPayload["role"] });
                     if (errors.role) setErrors((prev) => ({ ...prev, role: "" }));
                   }}
-                  className={`w-full appearance-none rounded-xl border px-3.5 py-3 pr-10 text-sm text-slate-700 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
-                    errors.role ? "border-red-500 bg-white" : "border-slate-300 bg-white"
+                  className={`w-full appearance-none rounded-xl border px-3.5 py-3 pr-10 text-sm text-slate-700 dark:text-slate-200 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
+                    errors.role
+                      ? "border-red-500 bg-white dark:bg-slate-800"
+                      : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
                   }`}
                 >
                   <option value="" disabled>
@@ -358,7 +367,7 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-100 p-6 flex justify-end">
+        <div className="border-t border-slate-100 dark:border-slate-800 p-6 flex justify-end">
           <button
             onClick={handleSubmit}
             disabled={isLoading}
@@ -384,7 +393,7 @@ interface FormInputProps {
 function FormInput({ label, required, placeholder, value, onChange, error }: FormInputProps) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-semibold text-slate-800">
+      <label className="mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -392,8 +401,10 @@ function FormInput({ label, required, placeholder, value, onChange, error }: For
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className={`w-full rounded-xl border px-3.5 py-3 text-sm text-slate-700 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
-          error ? "border-red-500 bg-white" : "border-slate-300 bg-white"
+        className={`w-full rounded-xl border px-3.5 py-3 text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-colors focus:border-blue-600 focus:ring-1 focus:ring-blue-600 ${
+          error
+            ? "border-red-500 bg-white dark:bg-slate-800"
+            : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
         }`}
       />
       {error && (

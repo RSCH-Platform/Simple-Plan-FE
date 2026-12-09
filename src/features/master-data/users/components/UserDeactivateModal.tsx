@@ -44,11 +44,14 @@ export default function UserDeactivateModal({ isOpen, onClose, userId, onSuccess
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="relative w-full max-w-md rounded-2xl bg-white shadow-xl">
+      <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 shadow-xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-          <h3 className="text-lg font-bold text-gray-900">Nonaktifkan User</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+        <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 px-6 py-4">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">Nonaktifkan User</h3>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -56,7 +59,7 @@ export default function UserDeactivateModal({ isOpen, onClose, userId, onSuccess
         {/* Body */}
         <div className="p-6">
           <div className="mb-6">
-            <label className="mb-2.5 block text-[13px] font-bold text-slate-700">
+            <label className="mb-2.5 block text-[13px] font-bold text-slate-700 dark:text-slate-300">
               Alasan Nonaktif<span className="text-red-500">*</span>
             </label>
             <select
@@ -65,8 +68,8 @@ export default function UserDeactivateModal({ isOpen, onClose, userId, onSuccess
                 setAlasan(e.target.value);
                 if (e.target.value) setValidationError("");
               }}
-              className={`w-full rounded-xl border px-4 py-3 text-[14px] text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 ${
-                validationError ? "border-red-500" : "border-slate-300"
+              className={`w-full rounded-xl border px-4 py-3 text-[14px] text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 ${
+                validationError ? "border-red-500" : "border-slate-300 dark:border-slate-700"
               }`}
             >
               <option value="" disabled>
@@ -79,12 +82,14 @@ export default function UserDeactivateModal({ isOpen, onClose, userId, onSuccess
               ))}
             </select>
             {validationError && (
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-red-500">
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-red-500 dark:text-red-400">
                 <AlertCircle className="h-4 w-4" />
                 <span>{validationError}</span>
               </div>
             )}
-            {apiError && <div className="mt-2 text-xs text-red-500">{apiError}</div>}
+            {apiError && (
+              <div className="mt-2 text-xs text-red-500 dark:text-red-400">{apiError}</div>
+            )}
           </div>
 
           {/* Footer Buttons */}
@@ -92,7 +97,7 @@ export default function UserDeactivateModal({ isOpen, onClose, userId, onSuccess
             <button
               onClick={onClose}
               disabled={isLoading}
-              className="rounded-xl border border-slate-300 bg-white px-8 py-3 text-[15px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-70"
+              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-8 py-3 text-[15px] font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-70"
             >
               Batal
             </button>
