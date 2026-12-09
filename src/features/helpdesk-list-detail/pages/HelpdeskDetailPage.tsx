@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { ApiTicket } from "../types/ticket";
@@ -25,7 +25,7 @@ import { TicketPriorityBadge } from "../components/TicketPriorityBadge";
 import HandleTicketModal, { type HandleTicketFormData } from "../components/HandleTicketModal";
 import RejectResolutionModal from "../components/RejectResolutionModal";
 import EscalationModal, { type EscalationFormData } from "../components/EscalationModal";
-import Alert from "../../../components/ui/ui-template/Alert";
+import { useToast } from "@/components/ui/ui-template/UseToast";
 import Button from "../../../components/ui/ui-template/Button";
 import ReporterInfoCard from "../components/detail/ReporterInfoCard";
 import InventoryCard from "../components/detail/InventoryCard";
@@ -316,15 +316,7 @@ export default function HelpdeskDetailPage() {
   // ALERT
 
   // ==========================================
-  type AlertVariant = "success" | "error";
-  const [showAlert, setShowAlert] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");
-  const [alertVariant, setAlertVariant] = useState<AlertVariant>("success");
-  const showAlertMessage = useCallback((message: string, variant: AlertVariant = "success") => {
-    setAlertMessage(message);
-    setAlertVariant(variant);
-    setShowAlert(true);
-  }, []);
+  const { showToast: showAlertMessage } = useToast();
 
   // ==========================================
   // CLASSIFICATION
@@ -508,8 +500,8 @@ export default function HelpdeskDetailPage() {
           label: item.name,
           value: String(item.id),
         }));
-        const lainLain = itTags.filter((item) => item.label.toLowerCase() === "lain-lain");
-        const otherTags = itTags.filter((item) => item.label.toLowerCase() !== "lain-lain");
+        const lainLain = itTags.filter((item) => item.label.trim().toLowerCase() === "lain-lain");
+        const otherTags = itTags.filter((item) => item.label.trim().toLowerCase() !== "lain-lain");
         setTagsITOptions([...otherTags, ...lainLain]);
       } catch (error) {
         console.error("Gagal mengambil opsi klasifikasi:", error);
@@ -669,18 +661,29 @@ export default function HelpdeskDetailPage() {
     setIsClassifying(false);
     setKategoriMutu("");
     setTagsIT("");
+    setKategoriSarpras("");
+    setCustomITTag("");
     setKategoriMutuError("");
     setTagsITError("");
+    setKategoriSarprasError("");
+    setCustomITTagError("");
   };
 
   // ==========================================
   // SAVE CLASSIFICATION
-
   // ==========================================
-  const qualityCategoryId = Number(kategoriMutu);
-  const itTagId = Number(tagsIT);
+
   const handleSaveClassification = async () => {
     let hasError = false;
+
+    const selectedITTag = tagsITOptions.find((option) => String(option.value) === String(tagsIT));
+
+    const isCustomITTag = selectedITTag?.label.trim().toLowerCase() === "lain-lain";
+
+    // ==========================================
+    // VALIDASI
+    // ==========================================
+
     if (isSarpras) {
       if (!kategoriSarpras) {
         setKategoriSarprasError("Kategori Sarpras wajib dipilih.");
@@ -695,18 +698,28 @@ export default function HelpdeskDetailPage() {
       } else {
         setKategoriMutuError("");
       }
+
       if (!tagsIT) {
         setTagsITError("Tags IT wajib dipilih.");
         hasError = true;
       } else {
         setTagsITError("");
       }
-      if (tagsIT === "1" && !customITTag.trim()) {
+
+      if (isCustomITTag && !customITTag.trim()) {
         setCustomITTagError("Tags IT lainnya wajib diisi.");
         hasError = true;
+      } else {
+        setCustomITTagError("");
       }
     }
+
     if (hasError) return;
+
+    // ==========================================
+    // SIMPAN KLASIFIKASI
+    // ==========================================
+
     try {
       if (isSarpras) {
         await classifyTicket(ticketId, {
@@ -714,38 +727,61 @@ export default function HelpdeskDetailPage() {
         });
       } else {
         await classifyTicket(ticketId, {
-          quality_category_id: qualityCategoryId,
-          it_tag_id: itTagId,
-          custom_it_tag_text: tagsIT === "1" ? customITTag.trim() : "",
+          quality_category_id: Number(kategoriMutu),
+          it_tag_id: Number(tagsIT),
+          custom_it_tag_text: isCustomITTag ? customITTag.trim() : "",
         });
       }
-      const updatedHistory = [
-        {
-          id: `classified-${Date.now()}`,
-          action: "Tiket Diklasifikasi",
-          timestamp: formatHistoryDate(new Date().toISOString()),
-          isCompleted: true,
-        },
-        ...(currentTicket.history || []),
-      ];
-      setCurrentTicket({
-        ...currentTicket,
-        status: "Diklasifikasi",
-        history: updatedHistory,
-      });
-      setIsClassifying(false);
-      setIsClassificationSaved(true);
-      setIsAssignmentMode(true);
-      setIsAssignmentSaved(false);
-      showAlertMessage("Tiket berhasil diklasifikasikan", "success");
     } catch (error) {
       console.error("Error klasifikasi tiket:", error);
+
       showAlertMessage(
-        error instanceof Error ? error.message : "Gagal mengklasifikasikan tiket",
+        error instanceof Error ? error.message : "Gagal mengklasifikasikan tiket.",
         "error",
       );
+
+      return;
     }
+
+    // ==========================================
+    // AMBIL DATA TIKET TERBARU
+    // ==========================================
+
+    try {
+      const updatedTicket = await getTicket(ticketId);
+
+      setApiTicket(updatedTicket);
+
+      const mappedUpdatedTicket = mapApiTicketToTicketItem(updatedTicket);
+
+      setCurrentTicket(mappedUpdatedTicket);
+    } catch (error) {
+      console.error("Gagal memperbarui detail tiket:", error);
+
+      setIsClassifying(false);
+      setIsClassificationSaved(true);
+      setIsAssignmentMode(false);
+
+      showAlertMessage(
+        "Klasifikasi berhasil disimpan, tetapi gagal memperbarui detail tiket. Silakan muat ulang halaman.",
+        "warning",
+      );
+
+      return;
+    }
+
+    // ==========================================
+    // UPDATE STATE
+    // ==========================================
+
+    setIsClassifying(false);
+    setIsClassificationSaved(true);
+    setIsAssignmentMode(true);
+    setIsAssignmentSaved(false);
+
+    showAlertMessage("Tiket berhasil diklasifikasikan.", "success");
   };
+
   const handleConfirmEscalation = async (data: EscalationFormData) => {
     if (!ticketId) {
       showAlertMessage("ID tiket tidak ditemukan.", "error");
@@ -825,6 +861,7 @@ export default function HelpdeskDetailPage() {
         priority: priority,
       });
       const updatedTicket = await getTicket(ticketId);
+      setApiTicket(updatedTicket);
       const mappedUpdatedTicket = mapApiTicketToTicketItem(updatedTicket);
       setSavedPriority(priority);
       setSavedOfficer(assignedOfficer);
@@ -1102,15 +1139,6 @@ export default function HelpdeskDetailPage() {
     "
     >
       <div className="mx-auto max-w-350">
-        {showAlert && (
-          <div className="mb-4">
-            <Alert
-              variant={alertVariant}
-              message={alertMessage}
-              onClose={() => setShowAlert(false)}
-            />
-          </div>
-        )}
         {/* ====================================
           HEADER MOBILE
           Khusus layar kecil
@@ -1342,86 +1370,100 @@ export default function HelpdeskDetailPage() {
               savedOfficer={savedOfficer}
               onOpenAssignModal={handleOpenAssignModal}
             />
+
             {/* ==================================
-              AKSI DESKTOP
-              Tetap di bawah kolom kiri
-          ================================== */}
+                AKSI DESKTOP
+            ================================== */}
             {!isRejected && !isAssignmentSaved && canManage && (
-              <div className="mt-6 hidden w-full justify-end lg:flex">
+              <div className="mt-6 hidden w-full flex-col lg:flex">
+                {/* TOLAK & KLASIFIKASI */}
                 {!isClassifying && !isClassificationSaved && !isAssignmentMode && (
-                  <div className="flex w-full gap-3 sm:w-auto">
+                  <div className="grid w-full grid-cols-2 gap-3">
                     <Button
                       type="button"
                       variant="secondary"
                       onClick={() => setIsRejectModalOpen(true)}
                       label="Tolak Tiket"
-                      className="flex-1 sm:min-w-32"
+                      className="w-full"
                     />
+
                     <Button
                       type="button"
                       variant="primary"
                       onClick={handleOpenClassification}
                       label="Klasifikasikan"
-                      className="flex-1 sm:min-w-28"
+                      className="w-full"
                     />
                   </div>
                 )}
+
+                {/* SIMPAN KLASIFIKASI */}
                 {isClassifying && (
-                  <div className="flex w-full gap-3 sm:w-auto">
+                  <div className="grid w-full grid-cols-2 gap-3">
                     <Button
                       type="button"
                       variant="secondary"
                       onClick={handleCancelClassification}
                       label="Batal"
-                      className="flex-1 sm:min-w-28"
+                      className="w-full"
                     />
+
                     <Button
                       type="button"
                       variant="primary"
                       onClick={handleSaveClassification}
                       label="Simpan"
-                      className="flex-1 sm:min-w-28"
+                      className="w-full"
                     />
                   </div>
                 )}
+
+                {/* SIMPAN PENUGASAN */}
                 {isAssignmentMode && (
-                  <div className="flex w-full gap-3 sm:w-auto">
+                  <div className="grid w-full grid-cols-2 gap-3">
                     <Button
                       type="button"
                       variant="secondary"
                       onClick={handleCancelAssignment}
                       label="Batal"
-                      className="flex-1 sm:min-w-28"
+                      className="w-full"
                     />
+
                     <Button
                       type="button"
                       variant="primary"
                       onClick={handleSaveAssignment}
                       label="Simpan"
-                      className="flex-1 sm:min-w-28"
+                      className="w-full"
                     />
                   </div>
                 )}
               </div>
             )}
-            {/* Aksi verifikasi desktop, posisi lama */}
+
+            {/* ==================================
+                AKSI VERIFIKASI DESKTOP
+            ================================== */}
             {currentTicket.status === "Terselesaikan" && canVerify && (
-              <div className="mt-5 hidden justify-end lg:flex">
-                <div className="flex items-center gap-2">
+              <div className="mt-5 hidden w-full lg:block">
+                <div className="grid w-full grid-cols-2 gap-3">
                   <Button
                     type="button"
                     label="Tolak Penyelesaian"
                     variant="secondary"
                     size="sm"
+                    className="w-full"
                     onClick={() => {
                       setIsRejectResolutionModalOpen(true);
                     }}
                   />
+
                   <Button
                     type="button"
                     label={isVerifying ? "Memproses..." : "Setujui Penyelesaian"}
                     variant="primary"
                     size="sm"
+                    className="w-full"
                     onClick={handleApproveResolution}
                     disabled={isVerifying}
                   />
@@ -1436,11 +1478,7 @@ export default function HelpdeskDetailPage() {
             <HistoryCard history={currentTicket.history} />
           </div>
         </div>
-        {/* ====================================
-          AKSI MOBILE
-          Diletakkan setelah grid/riwayat
-          Mengikuti alur halaman, tidak fixed
-        ==================================== */}
+
         <div className="mt-5 w-full lg:hidden">
           {!isRejected && !isAssignmentSaved && canManage && (
             <>

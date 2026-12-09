@@ -14,7 +14,7 @@ interface RejectTicketModalProps {
 
 const RejectTicketModal = ({
   isOpen,
-  ticketCode = "TIK-2023-045",
+  ticketCode = "-",
   onClose,
   onConfirmReject,
 }: RejectTicketModalProps) => {
@@ -30,8 +30,6 @@ const RejectTicketModal = ({
     setReasonError("");
 
     onConfirmReject(reason.trim());
-
-    setReason("");
   };
 
   const handleClose = () => {
@@ -50,22 +48,55 @@ const RejectTicketModal = ({
         <div className="flex flex-col">
           <span className="text-sm font-semibold text-text-title">Tolak Tiket</span>
 
-          <span className="mt-0.5 text-[11px] font-medium text-text-secondary">#{ticketCode}</span>
+          <span
+            className="
+              mt-0.5
+              text-[11px] font-medium
+              text-slate-500
+              dark:text-slate-400
+            "
+          >
+            #{ticketCode}
+          </span>
         </div>
       }
       icon={
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-500 dark:bg-rose-950/40 dark:text-rose-400">
-          <AlertTriangle size={17} strokeWidth={2} />
+        <div
+          className="
+            flex
+            h-9 w-9
+            shrink-0
+            items-center
+            justify-center
+            rounded-lg
+            border border-rose-200
+            bg-rose-50
+            text-rose-600
+            dark:border-rose-500/30
+            dark:bg-rose-500/15
+            dark:text-rose-400
+          "
+        >
+          <AlertTriangle size={18} strokeWidth={2} />
         </div>
       }
       maxWidth="md"
     >
       <div className="space-y-5">
-        {/* Alasan Penolakan */}
+        {/* ======================================
+            ALASAN PENOLAKAN
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-text-primary">
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
             Alasan Penolakan
-            <span className="text-rose-500">*</span>
+            <span className="ml-0.5 text-rose-500 dark:text-rose-400">*</span>
           </label>
 
           <TextArea
@@ -81,15 +112,33 @@ const RejectTicketModal = ({
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
-        <Button type="button" label="Batal" variant="secondary" size="sm" onClick={handleClose} />
+      {/* ======================================
+          FOOTER
+      ====================================== */}
+      <div
+        className="
+          mt-6
+          grid w-full grid-cols-2 gap-3
+          border-t border-slate-200
+          pt-4
+          dark:border-slate-700
+        "
+      >
+        <Button
+          type="button"
+          label="Batal"
+          variant="secondary"
+          size="sm"
+          className="w-full"
+          onClick={handleClose}
+        />
 
         <Button
           type="button"
           label="Tolak Tiket"
           variant="danger"
           size="sm"
+          className="w-full"
           onClick={handleSubmit}
         />
       </div>

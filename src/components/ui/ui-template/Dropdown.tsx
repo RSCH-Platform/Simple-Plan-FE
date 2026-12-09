@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconChevronDown, IconAlertCircle, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconChevronDown,
+  IconAlertCircle,
+  IconSearch,
+  IconX,
+  IconCheck,
+} from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 export interface DropdownOption {
@@ -131,27 +137,46 @@ export default function Dropdown({
         disabled={disabled}
         onClick={() => (open ? handleClose() : handleOpen())}
         className={cn(
-          "flex h-10 w-full items-center justify-between rounded-md border px-4 text-sm transition",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-md border px-4 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-60",
           error
-            ? "border-danger-500 bg-table-card text-danger-500"
-            : "border-transparent bg-button text-text-secondary",
+            ? "border-danger-500 bg-table-card text-danger-500 dark:border-red-400 dark:text-red-300"
+            : "border-slate-200 bg-button text-text-secondary hover:border-slate-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-400",
+          open &&
+            !error &&
+            "border-blue-500 ring-1 ring-blue-500 dark:border-blue-400 dark:ring-blue-400",
         )}
       >
-        <span className="truncate">{triggerLabel}</span>
-        {!disabled && <IconChevronDown size={22} strokeWidth={1.5} className="shrink-0" />}
+        <span
+          className={cn(
+            "truncate",
+            !error &&
+              (!value && !displayValue
+                ? "text-slate-500 dark:text-slate-400"
+                : "text-text-title dark:text-slate-100"),
+          )}
+        >
+          {triggerLabel}
+        </span>
+        {!disabled && (
+          <IconChevronDown
+            size={22}
+            strokeWidth={1.5}
+            className={cn("shrink-0 transition-transform", open && "rotate-180")}
+          />
+        )}
       </button>
 
       {/* Desktop Dropdown */}
       {open && (
         <div
           className={cn(
-            "absolute left-0 top-12 z-50 w-full overflow-hidden rounded-lg border border-slate-200 bg-button shadow-md dark:border-slate-600",
+            "absolute left-0 top-12 z-50 w-full overflow-hidden rounded-lg border border-slate-200 bg-table-card shadow-lg dark:border-slate-600 dark:bg-slate-800 dark:shadow-black/30",
             mobileSheet && "hidden md:block",
           )}
         >
           {searchable && (
-            <div className="border-b border-slate-200 p-2 dark:border-slate-600">
-              <div className="flex h-9 items-center gap-2 rounded-md border border-slate-200 px-2 dark:border-slate-600">
+            <div className="border-b border-slate-200 p-2 dark:border-slate-700">
+              <div className="flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 focus-within:border-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:focus-within:border-blue-400">
                 <IconSearch size={16} strokeWidth={1.7} className="shrink-0 text-slate-400" />
                 <input
                   type="search"
@@ -159,38 +184,40 @@ export default function Dropdown({
                   onChange={(event) => handleSearchChange(event.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="h-full min-w-0 flex-1 bg-transparent text-sm text-text-secondary outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-sm text-text-title outline-none placeholder:text-slate-500 dark:text-slate-100 dark:placeholder:text-slate-400"
                 />
               </div>
             </div>
           )}
 
-          <div role="listbox" className="max-h-60 overflow-y-auto">
-            {filteredOptions.map((option, index) => (
+          <div role="listbox" className="max-h-60 space-y-1 overflow-y-auto p-1.5">
+            {filteredOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
                 role="option"
                 aria-selected={value === option.value}
                 className={cn(
-                  "flex min-h-10 w-full items-center border-b border-slate-200 px-4 py-2 text-left text-sm text-text-secondary transition hover:bg-blue-100 dark:border-slate-600 dark:hover:bg-blue-800",
-                  index === filteredOptions.length - 1 && "border-b-0",
-                  value === option.value && "font-medium text-text-secondary",
+                  "flex min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400",
+                  value === option.value
+                    ? "border-blue-200 bg-blue-50 font-semibold text-blue-700 dark:border-blue-400/50 dark:bg-blue-500/15 dark:text-blue-300"
+                    : "border-transparent text-text-secondary hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700",
                 )}
                 onClick={() => handleSelect(option.value)}
               >
-                {option.label}
+                <span className="min-w-0 wrap-break-word">{option.label}</span>
+                {value === option.value && <IconCheck size={17} className="shrink-0" />}
               </button>
             ))}
 
             {filteredOptions.length === 0 && (
-              <div className="px-3 py-4 text-center text-sm text-slate-500">
+              <div className="px-3 py-4 text-center text-sm text-slate-500 dark:text-slate-400">
                 {onEmptyActionClick && search.trim() ? (
                   <p>
                     {emptyMessage ?? "Pilihan tidak ditemukan."}{" "}
                     <button
                       type="button"
-                      className="font-semibold text-blue-700 underline hover:text-blue-900"
+                      className="font-semibold text-blue-700 underline hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-200"
                       onClick={() => {
                         const searchValue = search.trim();
                         handleClose();
@@ -217,7 +244,7 @@ export default function Dropdown({
             type="button"
             aria-label="Tutup pilihan"
             onClick={handleClose}
-            className="absolute inset-0 h-full w-full bg-black/40"
+            className="absolute inset-0 h-full w-full bg-black/40 dark:bg-black/60"
           />
 
           {/* Sheet */}
@@ -225,30 +252,32 @@ export default function Dropdown({
             role="dialog"
             aria-modal="true"
             aria-label={sheetTitle}
-            className="absolute inset-x-0 bottom-0 flex h-[60dvh] max-h-[90dvh] flex-col overflow-hidden rounded-t-3xl border border-med-border bg-table-card shadow-xl"
+            className="absolute inset-x-0 bottom-0 flex h-[60dvh] max-h-[90dvh] flex-col overflow-hidden rounded-t-3xl border border-med-border bg-table-card shadow-xl dark:border-slate-700 dark:bg-slate-800"
           >
             {/* Handle */}
             <div className="flex shrink-0 justify-center pt-2.5">
-              <div className="h-1.5 w-11 rounded-full bg-slate-300" />
+              <div className="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-slate-500" />
             </div>
 
             {/* Header */}
-            <div className="flex shrink-0 items-center justify-between border-b border-med-border px-5 py-3">
-              <h2 className="text-base font-semibold text-primary-600">{sheetTitle}</h2>
+            <div className="flex shrink-0 items-center justify-between border-b border-med-border px-5 py-3 dark:border-slate-700">
+              <h2 className="text-base font-semibold text-primary-600 dark:text-blue-300">
+                {sheetTitle}
+              </h2>
 
               <button
                 type="button"
                 onClick={handleClose}
                 aria-label="Tutup"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-table-card text-slate-500 transition hover:bg-button/40"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-table-card text-slate-500 transition hover:bg-button/40 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
               >
                 <IconX size={18} strokeWidth={2} />
               </button>
             </div>
 
             {/* Search */}
-            <div className="shrink-0 border-b border-med-border px-4 py-3">
-              <div className="flex h-10 items-center gap-2 rounded-lg border border-med-border bg-table-card px-3">
+            <div className="shrink-0 border-b border-med-border px-4 py-3 dark:border-slate-700">
+              <div className="flex h-10 items-center gap-2 rounded-lg border border-med-border bg-table-card px-3 focus-within:border-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:focus-within:border-blue-400">
                 <IconSearch size={18} strokeWidth={1.7} className="shrink-0 text-slate-400" />
 
                 <input
@@ -257,7 +286,7 @@ export default function Dropdown({
                   onChange={(event) => handleSearchChange(event.target.value)}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="h-full min-w-0 flex-1 bg-transparent text-sm text-text-title outline-none placeholder:text-slate-400"
+                  className="h-full min-w-0 flex-1 bg-transparent text-sm text-text-title outline-none placeholder:text-slate-400 dark:text-slate-100"
                 />
               </div>
             </div>
@@ -282,15 +311,24 @@ export default function Dropdown({
                       className={cn(
                         "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition",
                         selected
-                          ? "border-blue-500 bg-button/40"
-                          : "border-med-border bg-table-card",
+                          ? "border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/15"
+                          : "border-med-border bg-table-card hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700",
                       )}
                     >
-                      <span className="flex min-w-0 items-center gap-2 text-sm text-text-title">
+                      <span
+                        className={cn(
+                          "flex min-w-0 items-center gap-2 text-sm",
+                          selected
+                            ? "font-semibold text-blue-700 dark:text-blue-300"
+                            : "text-text-title dark:text-slate-200",
+                        )}
+                      >
                         <span
                           className={cn(
                             "h-2 w-2 shrink-0 rounded-full",
-                            selected ? "bg-primary-600" : "bg-slate-300",
+                            selected
+                              ? "bg-primary-600 dark:bg-blue-400"
+                              : "bg-slate-300 dark:bg-slate-500",
                           )}
                         />
                         <span className="truncate">{option.label}</span>
@@ -299,17 +337,21 @@ export default function Dropdown({
                       <span
                         className={cn(
                           "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-                          selected ? "border-primary-600" : "border-slate-400",
+                          selected
+                            ? "border-primary-600 dark:border-blue-400"
+                            : "border-slate-400 dark:border-slate-500",
                         )}
                       >
-                        {selected && <span className="h-2 w-2 rounded-full bg-primary-600" />}
+                        {selected && (
+                          <span className="h-2 w-2 rounded-full bg-primary-600 dark:bg-blue-400" />
+                        )}
                       </span>
                     </button>
                   );
                 })}
 
                 {filteredOptions.length === 0 && (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                     Pilihan tidak ditemukan.
                   </p>
                 )}
@@ -317,13 +359,13 @@ export default function Dropdown({
             </div>
 
             {/* Footer */}
-            <div className="shrink-0 border-t border-med-border px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-med-border px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-slate-700">
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleApply}
                   disabled={!draftValue}
-                  className="min-w-32 rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Terapkan
                 </button>
@@ -335,7 +377,7 @@ export default function Dropdown({
 
       {/* Error */}
       {error ? (
-        <small className="mt-1 flex items-center gap-1 text-xs font-normal text-danger-500">
+        <small className="mt-1 flex items-center gap-1 text-xs font-normal text-danger-500 dark:text-red-400">
           <IconAlertCircle size={14} strokeWidth={2} />
           <span>{error}</span>
         </small>

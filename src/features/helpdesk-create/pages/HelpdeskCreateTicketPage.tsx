@@ -460,12 +460,13 @@ export default function CreateHelpdeskTicketPage() {
           )}
 
           {/* Submit */}
-          <div className="flex justify-end items-center pb-6">
+          <div className="flex w-full items-center pb-6">
             <Button
               type="submit"
               disabled={isSubmitting}
               icon={<IconArrowRight size={17} />}
               label={isSubmitting ? "Mengirim..." : "Kirim Tiket"}
+              className="w-full"
             />
           </div>
         </form>
@@ -483,47 +484,43 @@ export default function CreateHelpdeskTicketPage() {
             <button
               type="button"
               onClick={() => setShowSuccessModal(false)}
-              className="
-                absolute
-                right-4
-                top-4
-                flex
-                h-7
-                w-7
-                items-center
-                justify-center
-                rounded-full
-                text-slate-400
-                transition
-                hover:bg-slate-100
-                hover:text-slate-600
-              "
               aria-label="Tutup"
+              className="
+                absolute right-4 top-4
+                flex h-7 w-7 items-center justify-center
+                rounded-md text-slate-400 transition-colors
+                hover:bg-slate-100 hover:text-slate-600
+                dark:hover:bg-slate-700 dark:hover:text-slate-200
+              "
             >
               <IconX size={18} strokeWidth={1.7} />
             </button>
 
             {/* Icon berhasil */}
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-100 bg-emerald-50">
-              <IconCircleCheck size={28} strokeWidth={2} className="text-emerald-500" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/10">
+              <IconCircleCheck
+                size={26}
+                strokeWidth={1.8}
+                className="text-emerald-600 dark:text-emerald-400"
+              />
             </div>
 
             {/* Judul */}
-            <h2 className="text-lg font-semibold text-slate-800">Berhasil!</h2>
+            <h2 className="text-lg font-semibold text-text-title">Berhasil!</h2>
 
             {/* Deskripsi */}
-            <p className="mt-2 text-sm leading-5 text-slate-500">
-              {createdTicketNumber ? (
-                <>
-                  Tiket berhasil dibuat dengan nomor tiket
-                  <span className="mt-1 block font-semibold text-primary-600">
-                    {createdTicketNumber}
-                  </span>
-                </>
-              ) : (
-                "Tiket berhasil dibuat!"
-              )}
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {createdTicketNumber
+                ? "Tiket berhasil dibuat dengan nomor tiket"
+                : "Tiket berhasil dibuat!"}
             </p>
+
+            {/* Nomor tiket */}
+            {createdTicketNumber && (
+              <p className="mt-1.5 text-sm font-semibold text-primary-600 dark:text-blue-400">
+                {createdTicketNumber}
+              </p>
+            )}
           </div>
         </Modal>
       </div>

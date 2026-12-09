@@ -353,7 +353,7 @@ export default function HelpdeskSAPage() {
             className={cn(
               "rounded-lg",
 
-              isOwnTicket(ticket) && "*:bg-yellow-100/70 dark:*:bg-yellow-950/30",
+              isOwnTicket(ticket) && "*:bg-yellow-100/70 dark:*:bg-gray-200/15",
             )}
           >
             <TicketCardMobile ticket={ticket} onClick={handleTicketClick} />

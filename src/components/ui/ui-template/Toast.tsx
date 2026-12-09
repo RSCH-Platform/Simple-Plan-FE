@@ -19,31 +19,31 @@ type ToastItem = {
 
 const toastStyles = {
   success: {
-    container: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950",
+    container: "border-emerald-200 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-900",
     icon: "bg-emerald-100 text-emerald-600",
     text: "text-emerald-800 dark:text-emerald-200",
     close: "text-emerald-600 hover:bg-emerald-100",
     Icon: IconCheck,
   },
   error: {
-    container: "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950",
+    container: "border-red-200 bg-red-50 dark:border-red-700 dark:bg-red-900",
     icon: "bg-red-100 text-red-600",
     text: "text-red-800 dark:text-red-200",
     close: "text-red-600 hover:bg-red-100",
     Icon: IconAlertCircle,
   },
   warning: {
-    container: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950",
+    container: "border-amber-200 bg-amber-50 dark:border-amber-700 dark:bg-amber-900",
     icon: "bg-amber-100 text-amber-600",
     text: "text-amber-800 dark:text-amber-200",
     close: "text-amber-600 hover:bg-amber-100",
     Icon: IconAlertTriangle,
   },
   info: {
-    container: "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950",
-    icon: "bg-blue-100 text-blue-600",
-    text: "text-blue-800 dark:text-blue-200",
-    close: "text-blue-600 hover:bg-blue-100",
+    container: "border-sky-200 bg-sky-50 dark:border-sky-700 dark:bg-sky-900",
+    icon: "bg-sky-100 text-sky-600",
+    text: "text-sky-800 dark:text-sky-200",
+    close: "text-sky-600 hover:bg-sky-100",
     Icon: IconInfoCircle,
   },
 };
@@ -141,9 +141,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="
           pointer-events-none fixed
           left-1/2 top-5 z-9999
-          flex w-[calc(100%-2rem)] max-w-sm
+          flex w-[calc(100%-2rem)]
           -translate-x-1/2
           flex-col gap-3
+          lg:w-1/2
         "
       >
         {toasts.map((toast) => (

@@ -55,7 +55,9 @@ export default function MainLayout({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
 
   const [showNotificationDrawer, setShowNotificationDrawer] = useState(false);
 
@@ -72,6 +74,8 @@ export default function MainLayout({
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDarkMode);
+
+    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
 
     return () => {
       document.documentElement.classList.remove("dark");

@@ -48,18 +48,18 @@ const priorityLabelMap: Record<ApiTicketPriority, TicketPriority> = {
 
 /* =========================
    LEFT BORDER COLOR
-   Mengikuti warna border badge status
+   Mengikuti warna badge status
 ========================= */
 
 const borderAccentMap: Record<TicketStatus, string> = {
-  Baru: "border-l-badge-new-text",
+  Baru: "border-l-slate-200",
   Diklasifikasi: "border-l-badge-classificated-text",
   Ditugaskan: "border-l-badge-process-text",
   Ditolak: "border-l-badge-denied-text",
   Diproses: "border-l-badge-process-text",
   Eskalasi: "border-l-badge-escalation-text",
   Terselesaikan: "border-l-badge-done-text",
-  Ditutup: "border-l-badge-new-text",
+  Ditutup: "border-l-slate-200",
 };
 
 /* =========================
@@ -117,17 +117,39 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
       onClick={() => onClick?.(ticket)}
       className={cn(
         "relative w-full overflow-hidden",
-        "rounded-lg border border-slate-200",
-        "border-l-4 bg-table-card p-3",
-        "text-left shadow-sm transition-colors",
+
+        // BORDER WIDTH & RADIUS
+        "rounded-lg border border-l-4",
+
+        // LIGHT MODE BORDER
+        "border-t-slate-200",
+        "border-r-slate-200",
+        "border-b-slate-200",
+
+        // BACKGROUND & SPACING
+        "bg-table-card p-3",
+
+        // INTERACTION
+        "cursor-pointer text-left shadow-sm transition-colors",
         "hover:bg-slate-50 active:bg-slate-100",
+
+        // FOCUS
         "focus-visible:outline-none",
         "focus-visible:ring-2 focus-visible:ring-blue-500",
         "focus-visible:ring-offset-2",
-        "dark:border-slate-700",
+
+        // DARK MODE BORDER
+        "dark:border-t-slate-700",
+        "dark:border-r-slate-700",
+        "dark:border-b-slate-700",
+
+        // DARK MODE INTERACTION
         "dark:hover:bg-slate-800",
         "dark:active:bg-slate-700",
+
+        // CUSTOM BORDER ACCENT
         borderAccentMap[status],
+
         className,
       )}
     >
@@ -136,7 +158,7 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
       ========================= */}
 
       <div className="flex items-start justify-between gap-2">
-        {/* Ticket number */}
+        {/* TICKET NUMBER */}
         <div className="min-w-0">
           <span
             className={cn(
@@ -153,8 +175,13 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
           </p>
         </div>
 
-        {/* Status and priority */}
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+        {/* STATUS AND PRIORITY */}
+        <div
+          className="
+            flex shrink-0 flex-wrap
+            items-center justify-end gap-1
+          "
+        >
           <TicketStatusBadge status={status} />
 
           {priority && <TicketPriorityBadge priority={priority} />}
@@ -172,9 +199,9 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
           "dark:border-slate-700",
         )}
       >
-        {/* Reporter information */}
+        {/* REPORTER INFORMATION */}
         <div className="flex min-w-0 items-center gap-2">
-          {/* Avatar */}
+          {/* AVATAR */}
           <div
             className={cn(
               "flex h-7 w-7 shrink-0 items-center",
@@ -187,7 +214,7 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
             {getInitials(ticket.reporter.name)}
           </div>
 
-          {/* Name + unit */}
+          {/* NAME + UNIT */}
           <div className="min-w-0">
             <p className={cn("truncate text-xs font-semibold", "text-text")}>
               {ticket.reporter.name}
@@ -197,7 +224,7 @@ export const TicketCardMobile: React.FC<TicketCardMobileProps> = ({
           </div>
         </div>
 
-        {/* Date */}
+        {/* DATE */}
         <div className={cn("flex shrink-0 items-center gap-1", "text-[10px] text-text-secondary")}>
           <Calendar size={12} strokeWidth={1.8} className="shrink-0 text-text-secondary" />
 

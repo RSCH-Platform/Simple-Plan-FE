@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import DetailCard from "./DetailCard";
 import Dropdown, { type DropdownOption } from "../../../../components/ui/ui-template/Dropdown";
 import Input from "../../../../components/ui/ui-template/Input";
@@ -14,6 +15,7 @@ type ClassificationDetail = {
     } | null;
     custom_it_tag_text?: string | null;
   } | null;
+
   sarpras_detail?: {
     sarpras_category?: {
       id: number;
@@ -26,7 +28,7 @@ type ClassificationCardProps = {
   isClassifying: boolean;
   isClassificationSaved: boolean;
   isSarpras: boolean;
-  classificationRef: React.Ref<HTMLDivElement>;
+  classificationRef: Ref<HTMLDivElement>;
 
   kategoriSarpras: string;
   setKategoriSarpras: (value: string) => void;
@@ -87,12 +89,18 @@ export default function ClassificationCard({
 }: ClassificationCardProps) {
   const title = `Klasifikasi Tiket ${isSarpras ? "Sarpras" : "TIK"}`;
 
-  // Untuk mode klasifikasi
+  // ==========================================
+  // CEK TAGS IT LAIN-LAIN
+  // ==========================================
+
   const selectedITTag = tagsITOptions.find((option) => String(option.value) === String(tagsIT));
 
   const isCustomITTag = selectedITTag?.label.trim().toLowerCase() === "lain-lain";
 
-  // Untuk mode saved (mengambil nama langsung dari API)
+  // ==========================================
+  // DATA KLASIFIKASI TERSIMPAN
+  // ==========================================
+
   const kategoriSarprasLabel = classificationDetail?.sarpras_detail?.sarpras_category?.name ?? "-";
 
   const kategoriMutuLabel = classificationDetail?.tik_detail?.quality_category?.name ?? "-";
@@ -105,17 +113,29 @@ export default function ClassificationCard({
     savedITTagName.trim().toLowerCase() === "lain-lain"
       ? savedCustomITTag || savedITTagName
       : savedITTagName || "-";
+
   return (
     <>
+      {/* ======================================
+          MODE KLASIFIKASI
+      ====================================== */}
       {isClassifying && (
         <div ref={classificationRef}>
           <DetailCard title={title} overflowVisible>
-            <div className="px-6 py-5">
+            <div className="space-y-4 px-4 py-5 sm:px-6">
               {isSarpras ? (
+                /* KATEGORI SARPRAS */
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-text-title">
+                  <label
+                    className="
+                      mb-2 block
+                      text-sm font-semibold
+                      text-slate-700
+                      dark:text-slate-200
+                    "
+                  >
                     Kategori Sarpras
-                    <span className="ml-0.5 text-red-500">*</span>
+                    <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
                   </label>
 
                   <Dropdown
@@ -135,11 +155,18 @@ export default function ClassificationCard({
                 </div>
               ) : (
                 <>
-                  {/* Kategori Mutu */}
-                  <div className="mb-4">
-                    <label className="mb-1.5 block text-sm font-medium text-text-title">
+                  {/* KATEGORI MUTU */}
+                  <div>
+                    <label
+                      className="
+                        mb-2 block
+                        text-sm font-semibold
+                        text-slate-700
+                        dark:text-slate-200
+                      "
+                    >
                       Kategori Mutu
-                      <span className="ml-0.5 text-red-500">*</span>
+                      <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
                     </label>
 
                     <Dropdown
@@ -158,11 +185,18 @@ export default function ClassificationCard({
                     />
                   </div>
 
-                  {/* Tags IT */}
+                  {/* TAGS IT */}
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-text-title">
+                    <label
+                      className="
+                        mb-2 block
+                        text-sm font-semibold
+                        text-slate-700
+                        dark:text-slate-200
+                      "
+                    >
                       Tags IT
-                      <span className="ml-0.5 text-red-500">*</span>
+                      <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
                     </label>
 
                     <Dropdown
@@ -176,14 +210,14 @@ export default function ClassificationCard({
                         }
 
                         const selectedOption = tagsITOptions.find(
-                          (option) => option.value === value,
+                          (option) => String(option.value) === String(value),
                         );
 
                         const selectedIsCustom =
-                          selectedOption?.label.toLowerCase() === "lain-lain";
+                          selectedOption?.label.trim().toLowerCase() === "lain-lain";
 
-                        // Kalau pindah dari Lain-lain ke tag biasa,
-                        // hapus input custom sebelumnya.
+                        // Bersihkan input custom ketika
+                        // berpindah ke tag biasa.
                         if (!selectedIsCustom) {
                           setCustomITTag("");
                           setCustomITTagError("");
@@ -194,7 +228,7 @@ export default function ClassificationCard({
                       error={tagsITError}
                     />
 
-                    {/* Input custom hanya muncul ketika memilih Lain-lain */}
+                    {/* TAGS IT LAIN-LAIN */}
                     {isCustomITTag && (
                       <div className="mt-4">
                         <Input
@@ -221,32 +255,37 @@ export default function ClassificationCard({
         </div>
       )}
 
+      {/* ======================================
+          HASIL KLASIFIKASI TERSIMPAN
+      ====================================== */}
       {isClassificationSaved && (
         <DetailCard title={title}>
-          <div className="px-6 py-5">
+          <div className="px-4 py-5 sm:px-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {isSarpras ? (
                 <div>
-                  <p className="text-xs text-slate-400">Kategori Sarpras</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Kategori Sarpras</p>
 
-                  <p className="mt-1.5 text-sm font-medium text-text-title">
+                  <p className="mt-1.5 text-sm font-semibold text-text-title">
                     {kategoriSarprasLabel}
                   </p>
                 </div>
               ) : (
                 <>
                   <div>
-                    <p className="text-xs text-slate-400">Kategori Mutu</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Kategori Mutu</p>
 
-                    <p className="mt-1.5 text-sm font-medium text-text-title">
+                    <p className="mt-1.5 text-sm font-semibold text-text-title">
                       {kategoriMutuLabel}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-slate-400">Tags IT</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Tags IT</p>
 
-                    <p className="mt-1.5 text-sm font-medium text-text-title">{tagsITLabel}</p>
+                    <p className="mt-1.5 wrap-break-word text-sm font-semibold text-text-title">
+                      {tagsITLabel}
+                    </p>
                   </div>
                 </>
               )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useToast } from "@/components/ui/ui-template/UseToast";
 
 import NotificationItem from "../components/NotificationItem";
 
@@ -59,6 +60,7 @@ function getNotificationGroup(createdAt: string, now: Date): NotificationGroup {
 }
 
 export default function NotificationMobilePage() {
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -222,7 +224,7 @@ export default function NotificationMobilePage() {
         return next;
       });
 
-      window.alert("Gagal menandai notifikasi sebagai sudah dibaca.");
+      showToast("Gagal menandai notifikasi sebagai sudah dibaca.", "error");
     } finally {
       readingIds.current.delete(id);
     }

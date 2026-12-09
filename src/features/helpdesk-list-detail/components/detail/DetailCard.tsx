@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type DetailCardProps = {
-  title: string;
+  title: ReactNode;
   icon?: ReactNode;
   headerRight?: ReactNode;
   children: ReactNode;
@@ -25,7 +25,7 @@ export default function DetailCard({
         border-l-[3px] border-l-primary-600
         bg-white
         dark:border-slate-700
-        dark:border-l-white
+        dark:border-l-slate-400
         dark:bg-table-card
         sm:border-l
         sm:border-l-slate-200
