@@ -204,7 +204,7 @@ function AppRoutes() {
 
           <Route path="/helpdesk/create" element={<HelpdeskCreateTicketPage />} />
 
-          <Route path="/helpdesk/scan" element={<ScanBarcodePage />} />
+          <Route path="/scan" element={<ScanBarcodePage />} />
 
           <Route path="/helpdesk/inventory-detail" element={<HelpdeskInventoryDetailPage />} />
 

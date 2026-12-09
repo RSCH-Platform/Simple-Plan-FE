@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 
 import Sidebar from "@/components/Sidebar/Sidebar";
@@ -16,9 +16,47 @@ export default function MobileSidebar({
   isDarkMode,
   toggleDarkMode,
 }: MobileSidebarProps) {
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const previousFocusedElement = useRef<HTMLElement | null>(null);
+
+  // ==========================================
+  // CLOSE SIDEBAR & RESTORE FOCUS
+  // ==========================================
+
+  const handleClose = useCallback(() => {
+    const activeElement = document.activeElement;
+
+    // Lepaskan fokus jika masih berada di dalam sidebar.
+    if (activeElement instanceof HTMLElement && sidebarRef.current?.contains(activeElement)) {
+      activeElement.blur();
+    }
+
+    // Kembalikan fokus ke tombol pembuka sidebar.
+    const previousElement = previousFocusedElement.current;
+
+    if (previousElement?.isConnected && !sidebarRef.current?.contains(previousElement)) {
+      previousElement.focus({ preventScroll: true });
+    }
+
+    onClose();
+  }, [onClose]);
+
+  // ==========================================
+  // SAVE PREVIOUS FOCUS
+  // ==========================================
+
+  useEffect(() => {
+    if (!show) return;
+
+    const activeElement = document.activeElement;
+
+    previousFocusedElement.current = activeElement instanceof HTMLElement ? activeElement : null;
+  }, [show]);
+
   // ==========================================
   // ESCAPE & BODY SCROLL LOCK
   // ==========================================
+
   useEffect(() => {
     if (!show) return;
 
@@ -28,7 +66,8 @@ export default function MobileSidebar({
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        event.preventDefault();
+        handleClose();
       }
     };
 
@@ -38,12 +77,13 @@ export default function MobileSidebar({
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [show, onClose]);
+  }, [show, handleClose]);
 
   // ==========================================
   // CLOSE SIDEBAR ON NAVIGATION
   // ==========================================
-  const handleNavigationClick = (event: React.MouseEvent<HTMLDivElement>) => {
+
+  const handleNavigationClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
@@ -51,12 +91,13 @@ export default function MobileSidebar({
     const link = target.closest("a[href]");
 
     if (link) {
-      onClose();
+      handleClose();
     }
   };
 
   return createPortal(
     <div
+      ref={sidebarRef}
       aria-hidden={!show}
       inert={!show}
       className={`
@@ -65,12 +106,15 @@ export default function MobileSidebar({
         ${show ? "visible pointer-events-auto" : "invisible pointer-events-none delay-300"}
       `}
     >
-      {/* BACKDROP */}
+      {/* ======================================
+          BACKDROP
+      ====================================== */}
+
       <button
         type="button"
         aria-label="Tutup sidebar"
-        onClick={onClose}
-        tabIndex={show ? 0 : -1}
+        onClick={handleClose}
+        tabIndex={-1}
         className={`
           absolute inset-0 h-full w-full
           bg-black/40
@@ -80,7 +124,10 @@ export default function MobileSidebar({
         `}
       />
 
-      {/* SIDEBAR PANEL */}
+      {/* ======================================
+          SIDEBAR PANEL
+      ====================================== */}
+
       <div
         role="dialog"
         aria-modal={show ? true : undefined}
@@ -96,7 +143,7 @@ export default function MobileSidebar({
           ${show ? "translate-x-0" : "-translate-x-full"}
         `}
       >
-        <Sidebar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} onClose={onClose} />
+        <Sidebar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} onClose={handleClose} />
       </div>
     </div>,
     document.body,

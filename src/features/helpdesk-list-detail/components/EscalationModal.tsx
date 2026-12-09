@@ -68,15 +68,24 @@ const EscalationModal = ({ isOpen, onClose, onSave }: EscalationModalProps) => {
       closeable
       showHeader
       title="Eskalasi Tiket"
-      icon={<Tag size={18} />}
+      icon={<Tag size={18} className="text-primary-600 dark:text-blue-400" />}
       maxWidth="xl"
     >
       <div className="space-y-5">
-        {/* Tujuan Eskalasi */}
+        {/* ======================================
+            TUJUAN ESKALASI
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-primary">
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
             Tujuan Eskalasi
-            <span className="text-red-500">*</span>
+            <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
           </label>
 
           <Dropdown
@@ -92,11 +101,20 @@ const EscalationModal = ({ isOpen, onClose, onSave }: EscalationModalProps) => {
           />
         </div>
 
-        {/* Catatan Eskalasi */}
+        {/* ======================================
+            CATATAN ESKALASI
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-primary">
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
             Catatan Eskalasi
-            <span className="text-red-500">*</span>
+            <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
           </label>
 
           <TextArea
@@ -105,22 +123,40 @@ const EscalationModal = ({ isOpen, onClose, onSave }: EscalationModalProps) => {
               setNotes(event.target.value);
               setNotesError("");
             }}
-            placeholder=""
+            placeholder="Tuliskan alasan atau catatan eskalasi..."
             rows={4}
             error={notesError}
           />
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-3">
-        <Button type="button" label="Batal" variant="secondary" size="sm" onClick={handleClose} />
+      {/* ======================================
+          FOOTER
+      ====================================== */}
+      <div
+        className="
+          mt-6
+          grid w-full grid-cols-2 gap-3
+          border-t border-slate-200
+          pt-4
+          dark:border-slate-700
+        "
+      >
+        <Button
+          type="button"
+          label="Batal"
+          variant="secondary"
+          size="sm"
+          className="w-full"
+          onClick={handleClose}
+        />
 
         <Button
           type="button"
           label="Kirim Eskalasi"
           variant="primary"
           size="sm"
+          className="w-full"
           onClick={handleSave}
         />
       </div>

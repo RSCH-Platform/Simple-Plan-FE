@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import Modal from "@/components/ui/ui-template/Modal";
+import { useToast } from "@/components/ui/ui-template/UseToast";
 import NotificationItem from "./NotificationItem";
 
 import { notificationService, mapNotification } from "../services/notificationService";
@@ -54,6 +55,7 @@ function getNotificationGroup(createdAt: string, now: Date): NotificationGroup {
 }
 
 export default function NotificationDrawer({ show, onClose }: NotificationDrawerProps) {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<NotificationTab>("all");
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -195,7 +197,7 @@ export default function NotificationDrawer({ show, onClose }: NotificationDrawer
         return next;
       });
 
-      window.alert("Gagal menandai notifikasi sebagai sudah dibaca.");
+      showToast("Gagal menandai notifikasi sebagai sudah dibaca.", "error");
     } finally {
       readingIds.current.delete(id);
     }

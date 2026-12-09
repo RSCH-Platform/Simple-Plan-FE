@@ -55,7 +55,9 @@ export default function MainLayout({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
 
   const [showNotificationDrawer, setShowNotificationDrawer] = useState(false);
 
@@ -72,6 +74,8 @@ export default function MainLayout({
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDarkMode);
+
+    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
 
     return () => {
       document.documentElement.classList.remove("dark");
@@ -288,14 +292,18 @@ export default function MainLayout({
     // HELPDESK
     // ======================================
 
-    if (path.startsWith("/helpdesk") || path.startsWith("/manajemen/helpdesk")) {
+    if (
+      path === "/scan" ||
+      path.startsWith("/helpdesk") ||
+      path.startsWith("/manajemen/helpdesk")
+    ) {
       const helpdeskBase = [...base, { label: "Helpdesk" }];
 
       if (path === "/helpdesk/create") {
         return [...helpdeskBase, { label: "Buat Tiket" }];
       }
 
-      if (path === "/helpdesk/scan") {
+      if (path === "/scan") {
         return [...helpdeskBase, { label: "Buat Tiket" }, { label: "Scan Barcode" }];
       }
 
