@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { useAuth } from "@/features/auth-login/context/AuthContext";
 import { getAssetClassifications } from "@/features/inventaris/services/inventarisApi";
 import { getAssetLocations } from "@/features/helpdesk-create/services/searchApi";
 
@@ -69,6 +70,14 @@ export default function ReportFilters({
   hasData,
   error,
 }: Props) {
+  // =====================================
+  // ROLE ACCESS
+  // =====================================
+
+  const { user } = useAuth();
+
+  const isSarprasCoordinator = user?.role === "koordinator-sarpras";
+
   // =====================================
   // LOOKUP STATES
   // =====================================
@@ -154,6 +163,18 @@ export default function ReportFilters({
   }, [value.module]);
 
   // =====================================
+  // ROLE-BASED CLASSIFICATION OPTIONS
+  // =====================================
+
+  const availableClassificationOptions = classificationOptions.filter((option) => {
+    if (isSarprasCoordinator) {
+      return option.label.trim().toLowerCase() !== "alat it";
+    }
+
+    return true;
+  });
+
+  // =====================================
   // DEFAULT DROPDOWN VALUES
   // =====================================
 
@@ -173,11 +194,27 @@ export default function ReportFilters({
     !isInventory && value.startDate && value.endDate && value.startDate > value.endDate,
   );
 
+  const isRestrictedClassification =
+    isSarprasCoordinator &&
+    (isInventory || isMaintenance) &&
+    classificationOptions.some(
+      (option) =>
+        option.value === selectedClassification && option.label.trim().toLowerCase() === "alat tik",
+    );
+
   const periodError = isInvalidPeriod
     ? "Periode akhir tidak boleh lebih awal dari periode awal."
     : "";
 
-  const displayError = periodError || error || (isInventory || isMaintenance ? lookupError : "");
+  const classificationError = isRestrictedClassification
+    ? "Klasifikasi Alat TIK tidak tersedia untuk role ini."
+    : "";
+
+  const displayError =
+    periodError ||
+    classificationError ||
+    error ||
+    (isInventory || isMaintenance ? lookupError : "");
 
   // =====================================
   // UPDATE FILTER
@@ -241,9 +278,9 @@ export default function ReportFilters({
 
               <Dropdown
                 className="w-full!"
-                value={selectedClassification}
-                options={classificationOptions}
-                placeholder="Semua"
+                value={isRestrictedClassification ? "" : selectedClassification}
+                options={availableClassificationOptions}
+                placeholder={isRestrictedClassification ? "Pilih Klasifikasi" : "Semua"}
                 onChange={(classification) =>
                   update({
                     classification,
@@ -343,9 +380,15 @@ export default function ReportFilters({
 
                 <Dropdown
                   className="w-full!"
-                  value={isHelpdesk ? selectedService : selectedClassification}
-                  options={isHelpdesk ? serviceOptions : classificationOptions}
-                  placeholder="Semua"
+                  value={
+                    isHelpdesk
+                      ? selectedService
+                      : isRestrictedClassification
+                        ? ""
+                        : selectedClassification
+                  }
+                  options={isHelpdesk ? serviceOptions : availableClassificationOptions}
+                  placeholder={isRestrictedClassification ? "Pilih Klasifikasi" : "Semua"}
                   onChange={(next) => {
                     if (isHelpdesk) {
                       update({
@@ -397,7 +440,7 @@ export default function ReportFilters({
               "
               size="sm"
               label="Tampilkan"
-              disabled={isInvalidPeriod}
+              disabled={isInvalidPeriod || isRestrictedClassification}
               onClick={onApply}
             />
           </div>
@@ -412,7 +455,10 @@ export default function ReportFilters({
               [&>div>button]:w-full
             "
           >
-            <DownloadReport hasData={hasData} onDownload={onDownload} />
+            <DownloadReport
+              hasData={hasData && !isRestrictedClassification}
+              onDownload={onDownload}
+            />
           </div>
         </div>
       </div>
