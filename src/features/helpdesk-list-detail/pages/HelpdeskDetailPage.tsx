@@ -1178,43 +1178,6 @@ export default function HelpdeskDetailPage() {
               </div>
             </div>
           </div>
-          {/* Tombol header pada mobile */}
-          {(currentTicket.status === "Diproses" || currentTicket.status === "Ditugaskan") && (
-            <div className="mt-4 flex gap-2">
-              {canHandle && (
-                <Button
-                  label="Eskalasi"
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => setIsEscalationModalOpen(true)}
-                />
-              )}
-              {canHandle && (
-                <Button
-                  label="Tangani"
-                  variant="primary"
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => {
-                    setIsContinuingHandling(false);
-                    setIsHandleModalOpen(true);
-                  }}
-                />
-              )}
-            </div>
-          )}
-          {currentTicket.status === "Eskalasi" && canHandle && (
-            <div className="mt-4">
-              <Button
-                type="button"
-                label="Lanjutkan Penanganan"
-                variant="primary"
-                size="sm"
-                onClick={handleDeEscalate}
-              />
-            </div>
-          )}
         </div>
         {/* ====================================
           HEADER DESKTOP
@@ -1259,42 +1222,6 @@ export default function HelpdeskDetailPage() {
               <TicketStatusBadge status={currentTicket.status} />
               <TicketPriorityBadge priority={currentTicket.priority} />
             </div>
-            {(currentTicket.status === "Diproses" || currentTicket.status === "Ditugaskan") && (
-              <div className="flex items-center gap-2">
-                {canHandle && (
-                  <Button
-                    label="Eskalasi"
-                    variant="primary"
-                    size="sm"
-                    className="py-1"
-                    onClick={() => {
-                      setIsEscalationModalOpen(true);
-                    }}
-                  />
-                )}
-                {canHandle && (
-                  <Button
-                    label="Tangani"
-                    variant="primary"
-                    size="sm"
-                    className="py-1"
-                    onClick={() => {
-                      setIsContinuingHandling(false);
-                      setIsHandleModalOpen(true);
-                    }}
-                  />
-                )}
-              </div>
-            )}
-            {currentTicket.status === "Eskalasi" && canHandle && (
-              <Button
-                type="button"
-                label="Lanjutkan Penanganan"
-                variant="primary"
-                size="sm"
-                onClick={handleDeEscalate}
-              />
-            )}
           </div>
         </div>
         {/* ====================================
@@ -1370,6 +1297,47 @@ export default function HelpdeskDetailPage() {
               savedOfficer={savedOfficer}
               onOpenAssignModal={handleOpenAssignModal}
             />
+
+            {/* AKSI PENANGANAN DESKTOP */}
+            {canHandle && ["Diproses", "Ditugaskan", "Eskalasi"].includes(currentTicket.status) && (
+              <div className="hidden w-full lg:block">
+                {canHandle &&
+                  (currentTicket.status === "Diproses" ||
+                    currentTicket.status === "Ditugaskan") && (
+                    <div className="grid w-full grid-cols-2 gap-3">
+                      <Button
+                        type="button"
+                        label="Eskalasi"
+                        variant="primary"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => setIsEscalationModalOpen(true)}
+                      />
+                      <Button
+                        type="button"
+                        label="Tangani"
+                        variant="primary"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => {
+                          setIsContinuingHandling(false);
+                          setIsHandleModalOpen(true);
+                        }}
+                      />
+                    </div>
+                  )}
+                {currentTicket.status === "Eskalasi" && canHandle && (
+                  <Button
+                    type="button"
+                    label="Lanjutkan Penanganan"
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={handleDeEscalate}
+                  />
+                )}
+              </div>
+            )}
 
             {/* ==================================
                 AKSI DESKTOP
@@ -1480,6 +1448,40 @@ export default function HelpdeskDetailPage() {
         </div>
 
         <div className="mt-5 w-full lg:hidden">
+          {canHandle &&
+            (currentTicket.status === "Diproses" || currentTicket.status === "Ditugaskan") && (
+              <div className="grid w-full grid-cols-2 gap-3">
+                <Button
+                  type="button"
+                  label="Eskalasi"
+                  variant="secondary"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setIsEscalationModalOpen(true)}
+                />
+                <Button
+                  type="button"
+                  label="Tangani"
+                  variant="primary"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    setIsContinuingHandling(false);
+                    setIsHandleModalOpen(true);
+                  }}
+                />
+              </div>
+            )}
+          {currentTicket.status === "Eskalasi" && canHandle && (
+            <Button
+              type="button"
+              label="Lanjutkan Penanganan"
+              variant="primary"
+              size="sm"
+              className="w-full"
+              onClick={handleDeEscalate}
+            />
+          )}
           {!isRejected && !isAssignmentSaved && canManage && (
             <>
               {!isClassifying && !isClassificationSaved && !isAssignmentMode && (

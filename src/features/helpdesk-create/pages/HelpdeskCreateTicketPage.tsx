@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { IconArrowLeft, IconArrowRight, IconCircleCheck, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconCircleCheck, IconX } from "@tabler/icons-react";
 
 import TextArea from "@/components/ui/ui-template/TextArea";
 import Button from "@/components/ui/ui-template/Button";
@@ -465,7 +465,6 @@ export default function CreateHelpdeskTicketPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              icon={<IconArrowRight size={17} />}
               label={isSubmitting ? "Mengirim..." : "Kirim Tiket"}
               className="w-full"
             />
