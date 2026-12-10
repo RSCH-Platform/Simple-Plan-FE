@@ -152,7 +152,8 @@ export default function MaintenanceFilterPopover({
             value={draft.klasifikasi}
             options={klasifikasiOptions}
             onChange={(val) => setDraft((p) => ({ ...p, klasifikasi: val }))}
-            triggerClassName="h-10 text-xs"
+            className="w-full"
+            triggerClassName="w-full h-10 text-xs"
           />
         </div>
 
@@ -167,7 +168,8 @@ export default function MaintenanceFilterPopover({
             onChange={(val) => setDraft((p) => ({ ...p, lokasiRuangan: val }))}
             searchable
             searchPlaceholder="Cari lokasi..."
-            triggerClassName="h-10 text-xs"
+            className="w-full"
+            triggerClassName="w-full h-10 text-xs"
           />
         </div>
 
@@ -182,7 +184,8 @@ export default function MaintenanceFilterPopover({
             onChange={(val) => setDraft((p) => ({ ...p, petugas: val }))}
             searchable
             searchPlaceholder="Cari petugas..."
-            triggerClassName="h-10 text-xs"
+            className="w-full"
+            triggerClassName="w-full h-10 text-xs"
           />
         </div>
 
@@ -195,7 +198,8 @@ export default function MaintenanceFilterPopover({
             value={draft.status}
             options={statusOptions}
             onChange={(val) => setDraft((p) => ({ ...p, status: val }))}
-            triggerClassName="h-10 text-xs"
+            className="w-full"
+            triggerClassName="w-full h-10 text-xs"
           />
         </div>
 
