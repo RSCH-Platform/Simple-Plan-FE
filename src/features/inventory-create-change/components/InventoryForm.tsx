@@ -274,15 +274,15 @@ export default function InventoryForm({
     //   newErrors.serialNumber = "Serial Number wajib diisi!";
     // }
 
-    if (!submissionData.purchaseYear) {
-      newErrors.purchaseYear = "Tahun Beli wajib diisi!";
-    } else if (!/^\d{4}$/.test(submissionData.purchaseYear)) {
-      newErrors.purchaseYear = "Tahun Beli harus berupa tahun dengan 4 digit!";
-    } else if (
-      Number(submissionData.purchaseYear) < 1900 ||
-      Number(submissionData.purchaseYear) > 2100
-    ) {
-      newErrors.purchaseYear = "Tahun Beli harus antara 1900 dan 2100!";
+    if (submissionData.purchaseYear) {
+      if (!/^\d{4}$/.test(submissionData.purchaseYear)) {
+        newErrors.purchaseYear = "Tahun Beli harus berupa tahun dengan 4 digit!";
+      } else if (
+        Number(submissionData.purchaseYear) < 1900 ||
+        Number(submissionData.purchaseYear) > 2100
+      ) {
+        newErrors.purchaseYear = "Tahun Beli harus antara 1900 dan 2100!";
+      }
     }
 
     if (!submissionData.status) {
@@ -550,8 +550,6 @@ export default function InventoryForm({
             value={form.purchaseYear}
             onChange={(event) => handleChange("purchaseYear", event.target.value)}
             placeholder="2024"
-            required
-            error={errors.purchaseYear}
           />
 
           {/* GARANSI */}
