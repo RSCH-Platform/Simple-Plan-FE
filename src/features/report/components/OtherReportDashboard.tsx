@@ -342,7 +342,7 @@ function HorizontalChart({
             dark:hover:bg-slate-800
           "
         >
-          {showAll ? "Show less" : "Show more"}
+          {showAll ? "Tampilkan lebih sedikit" : "Tampilkan lebih banyak"}
 
           <svg
             width="14"
