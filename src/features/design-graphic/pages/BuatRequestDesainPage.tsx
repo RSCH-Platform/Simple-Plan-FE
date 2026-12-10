@@ -9,6 +9,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import Button from "@/components/ui/ui-template/Button";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import { getUser } from "@/features/auth-login/services/authStorage";
 import { cn } from "@/lib/utils";
 import { designGraphicService } from "../services/designGraphicService";
@@ -332,31 +333,18 @@ export default function BuatRequestDesainPage() {
           <label className="mb-1.5 block text-xs font-bold tracking-wider text-text-title uppercase">
             TANGGAL DIBUTUHKAN <span className="text-danger-500">*</span>
           </label>
-          <input
-            type="date"
+          <DateInput
+            variant="single"
             value={tanggalDibutuhkan}
-            onChange={(e) => {
-              setTanggalDibutuhkan(e.target.value);
+            onChange={(val) => {
+              setTanggalDibutuhkan(val);
               if (errors.tanggalDibutuhkan) {
                 setErrors((prev) => ({ ...prev, tanggalDibutuhkan: undefined }));
               }
             }}
-            placeholder="mm/dd/yyyy"
-            className={cn(
-              inputBaseClass,
-              "dark:[color-scheme:dark]",
-              !tanggalDibutuhkan && "text-[#91A4C3]",
-              errors.tanggalDibutuhkan
-                ? "border-danger-500 focus:border-danger-500"
-                : "border-med-border",
-            )}
+            error={errors.tanggalDibutuhkan}
+            triggerClassName="h-11 rounded-lg"
           />
-          {errors.tanggalDibutuhkan && (
-            <small className="mt-1.5 flex items-center gap-1.5 text-xs font-normal text-danger-500">
-              <IconAlertCircle size={14} strokeWidth={2} />
-              <span>{errors.tanggalDibutuhkan}</span>
-            </small>
-          )}
         </div>
 
         {/* 5. FILE REFERENSI */}
