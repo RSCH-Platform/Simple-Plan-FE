@@ -28,6 +28,13 @@ export default function DaftarMaintenancePage() {
   const navigate = useNavigate();
   const user = getUser();
   const isManajemen = user?.role === "manajemen" || user?.role === "management";
+  const isPetugas =
+    user?.role === "petugas-tik" ||
+    user?.role === "petugas_tik" ||
+    user?.role === "petugas-sarpras" ||
+    user?.role === "petugas_sarpras" ||
+    Boolean(user?.role?.includes("petugas"));
+  const canCreateSchedule = !isManajemen && !isPetugas;
 
   const [items, setItems] = useState<MaintenanceItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -345,7 +352,7 @@ export default function DaftarMaintenancePage() {
           <h2 className="text-sm font-bold text-gray-800 dark:text-slate-100">
             Daftar Maintenance
           </h2>
-          {!isManajemen ? (
+          {canCreateSchedule ? (
             <button
               type="button"
               onClick={() => navigate("/maintenance/create")}
@@ -700,7 +707,7 @@ export default function DaftarMaintenancePage() {
           </div>
 
           {/* Button Tambah Jadwal */}
-          {!isManajemen && (
+          {canCreateSchedule && (
             <button
               type="button"
               onClick={() => navigate("/maintenance/create")}
