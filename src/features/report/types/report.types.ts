@@ -20,46 +20,20 @@ export interface ReportFilters {
   endDate: string;
   service: string;
   module: ReportModule;
+  classification: string;
+  status: string;
+  location: string;
 }
 
 export interface ReportSummary {
   total: number;
   resolved: number;
   rejected: number;
-
   averageResolutionHours: number;
-
   slaPercent: number;
   slaMet: number;
   slaLate: number;
-
-  monthly: {
-    label: string;
-    count: number;
-  }[];
-
-  statuses: {
-    label: TicketStatus;
-    count: number;
-    color: string;
-  }[];
-
-  categories: {
-    group: string;
-    items: {
-      label: string;
-      count: number;
-    }[];
-  }[];
-}
-
-export interface ReportFilters {
-  startDate: string;
-  endDate: string;
-  service: string;
-  module: ReportModule;
-
-  classification: string;
-  status: string;
-  location: string;
+  monthly: { label: string; count: number }[];
+  statuses: { label: TicketStatus; count: number; color: string }[];
+  categories: { group: string; items: { label: string; count: number }[] }[];
 }

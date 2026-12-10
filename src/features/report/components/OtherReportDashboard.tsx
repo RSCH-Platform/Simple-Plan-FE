@@ -741,14 +741,10 @@ export function MaintenanceDashboard({ data, showAll, onToggle }: DashboardProps
       {/* ========================== */}
 
       <ChartCard title="Jadwal Maintenance per Bulan">
-        {total > 0 ? (
-          <MonthlyChart
-            data={chartItems(data.charts.per_bulan, "bulan")}
-            countLabel="Jumlah jadwal"
-          />
-        ) : (
-          <NoData className="min-h-52" />
-        )}
+        <MonthlyChart
+          data={chartItems(data.charts.per_bulan, "bulan")}
+          countLabel="Jumlah jadwal"
+        />
       </ChartCard>
 
       {/* ========================== */}
@@ -870,14 +866,10 @@ export function DesignDashboard({ data, showAll, onToggle }: DashboardProps) {
       {/* ========================== */}
 
       <ChartCard title="Request per Bulan">
-        {total > 0 ? (
-          <MonthlyChart
-            data={chartItems(data.charts.request_per_bulan, "bulan")}
-            countLabel="Jumlah request"
-          />
-        ) : (
-          <NoData className="min-h-52" />
-        )}
+        <MonthlyChart
+          data={chartItems(data.charts.request_per_bulan, "bulan")}
+          countLabel="Jumlah request"
+        />
       </ChartCard>
 
       {/* ========================== */}
