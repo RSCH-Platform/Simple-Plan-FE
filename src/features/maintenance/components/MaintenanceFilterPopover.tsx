@@ -1,6 +1,13 @@
-import { useState } from "react";
-import { IconChevronDown, IconX } from "@tabler/icons-react";
-import type { MaintenanceFilterState } from "../types/maintenance.types";
+import { useEffect, useMemo, useState } from "react";
+import { IconX } from "@tabler/icons-react";
+import Dropdown from "@/components/ui/ui-template/Dropdown";
+import { getUser } from "@/features/auth-login/services/authStorage";
+import {
+  getAssetClassifications,
+  getAssetLocations,
+} from "@/features/inventaris/services/inventarisApi";
+import { maintenanceService } from "../services/maintenanceService";
+import type { MaintenanceFilterState, MaintenanceItem } from "../types/maintenance.types";
 
 interface MaintenanceFilterPopoverProps {
   isOpen: boolean;
@@ -8,25 +15,9 @@ interface MaintenanceFilterPopoverProps {
   filters: MaintenanceFilterState;
   onApply: (filters: MaintenanceFilterState) => void;
   onReset: () => void;
+  items?: MaintenanceItem[];
 }
 
-const klasifikasiOptions = ["Semua klasifikasi", "Alat IT", "Alat Medis", "Sarpras"];
-const lokasiOptions = [
-  "Semua lokasi",
-  "Ruang Konsultasi Dokter 03",
-  "Poli Dalam",
-  "Farmasi 2",
-  "Ruang Server Lt.3",
-  "Bed 4 UGD",
-];
-const petugasOptions = [
-  "Semua petugas",
-  "Ahmad Fauzi",
-  "M. Hendra",
-  "Rian P.",
-  "Budi Santosa",
-  "Hendra Wijaya, S.Kom",
-];
 const statusOptions = ["Semua status", "Terlambat", "Terjadwal", "Selesai"];
 
 export default function MaintenanceFilterPopover({
@@ -35,8 +26,83 @@ export default function MaintenanceFilterPopover({
   filters,
   onApply,
   onReset,
+  items = [],
 }: MaintenanceFilterPopoverProps) {
   const [draft, setDraft] = useState<MaintenanceFilterState>({ ...filters });
+  const [apiClassifications, setApiClassifications] = useState<string[]>([]);
+  const [apiLocations, setApiLocations] = useState<string[]>([]);
+  const [apiOfficers, setApiOfficers] = useState<string[]>([]);
+  const [hasLoadedOptions, setHasLoadedOptions] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || hasLoadedOptions) return;
+
+    let cancelled = false;
+    const role = (getUser()?.role || "").toLowerCase();
+    const isAdminOrKoor =
+      role === "super-admin" ||
+      role === "super_admin" ||
+      role === "koordinator-sarpras" ||
+      role === "koordinator_sarpras";
+
+    const loadFilterOptions = async () => {
+      try {
+        const [classificationsRes, locationsRes, officersRes] = await Promise.all([
+          getAssetClassifications().catch(() => []),
+          getAssetLocations().catch(() => []),
+          isAdminOrKoor
+            ? maintenanceService
+                .getOfficerOptions(role.includes("sarpras") ? "sarpras" : "tik")
+                .catch(() => [])
+            : Promise.resolve([]),
+        ]);
+
+        if (cancelled) return;
+
+        setApiClassifications(classificationsRes.map((c) => c.name).filter(Boolean));
+        setApiLocations(locationsRes.map((l) => l.name).filter(Boolean));
+        setApiOfficers(officersRes.map((o) => o.name).filter(Boolean));
+        setHasLoadedOptions(true);
+      } catch (err) {
+        console.error("Gagal memuat opsi filter maintenance:", err);
+      }
+    };
+
+    void loadFilterOptions();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, hasLoadedOptions]);
+
+  const klasifikasiOptions = useMemo(() => {
+    const fromItems = items
+      .map((i) => i.klasifikasi)
+      .filter((v): v is string => Boolean(v && v !== "-"));
+    const unique = Array.from(new Set([...apiClassifications, ...fromItems])).sort((a, b) =>
+      a.localeCompare(b, "id"),
+    );
+    return ["Semua klasifikasi", ...unique];
+  }, [apiClassifications, items]);
+
+  const lokasiOptions = useMemo(() => {
+    const fromItems = items
+      .map((i) => i.lokasiRuangan)
+      .filter((v): v is string => Boolean(v && v !== "-"));
+    const unique = Array.from(new Set([...apiLocations, ...fromItems])).sort((a, b) =>
+      a.localeCompare(b, "id"),
+    );
+    return ["Semua lokasi", ...unique];
+  }, [apiLocations, items]);
+
+  const petugasOptions = useMemo(() => {
+    const fromItems = items
+      .map((i) => i.petugas)
+      .filter((v): v is string => Boolean(v && v !== "-"));
+    const unique = Array.from(new Set([...apiOfficers, ...fromItems])).sort((a, b) =>
+      a.localeCompare(b, "id"),
+    );
+    return ["Semua petugas", ...unique];
+  }, [apiOfficers, items]);
 
   if (!isOpen) return null;
 
@@ -81,23 +147,12 @@ export default function MaintenanceFilterPopover({
           <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
             Klasifikasi
           </label>
-          <div className="relative">
-            <select
-              value={draft.klasifikasi}
-              onChange={(e) => setDraft((p) => ({ ...p, klasifikasi: e.target.value }))}
-              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-8 text-xs text-gray-800 outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              {klasifikasiOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-            <IconChevronDown
-              size={16}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-          </div>
+          <Dropdown
+            value={draft.klasifikasi}
+            options={klasifikasiOptions}
+            onChange={(val) => setDraft((p) => ({ ...p, klasifikasi: val }))}
+            triggerClassName="h-10 text-xs"
+          />
         </div>
 
         {/* Lokasi Ruangan */}
@@ -105,23 +160,14 @@ export default function MaintenanceFilterPopover({
           <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
             Lokasi Ruangan
           </label>
-          <div className="relative">
-            <select
-              value={draft.lokasiRuangan}
-              onChange={(e) => setDraft((p) => ({ ...p, lokasiRuangan: e.target.value }))}
-              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-8 text-xs text-gray-800 outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              {lokasiOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-            <IconChevronDown
-              size={16}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-          </div>
+          <Dropdown
+            value={draft.lokasiRuangan}
+            options={lokasiOptions}
+            onChange={(val) => setDraft((p) => ({ ...p, lokasiRuangan: val }))}
+            searchable
+            searchPlaceholder="Cari lokasi..."
+            triggerClassName="h-10 text-xs"
+          />
         </div>
 
         {/* Petugas */}
@@ -129,23 +175,14 @@ export default function MaintenanceFilterPopover({
           <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
             Petugas
           </label>
-          <div className="relative">
-            <select
-              value={draft.petugas}
-              onChange={(e) => setDraft((p) => ({ ...p, petugas: e.target.value }))}
-              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-8 text-xs text-gray-800 outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              {petugasOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-            <IconChevronDown
-              size={16}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-          </div>
+          <Dropdown
+            value={draft.petugas}
+            options={petugasOptions}
+            onChange={(val) => setDraft((p) => ({ ...p, petugas: val }))}
+            searchable
+            searchPlaceholder="Cari petugas..."
+            triggerClassName="h-10 text-xs"
+          />
         </div>
 
         {/* Status */}
@@ -153,23 +190,12 @@ export default function MaintenanceFilterPopover({
           <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
             Status
           </label>
-          <div className="relative">
-            <select
-              value={draft.status}
-              onChange={(e) => setDraft((p) => ({ ...p, status: e.target.value }))}
-              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white px-3 pr-8 text-xs text-gray-800 outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            >
-              {statusOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-            <IconChevronDown
-              size={16}
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-          </div>
+          <Dropdown
+            value={draft.status}
+            options={statusOptions}
+            onChange={(val) => setDraft((p) => ({ ...p, status: val }))}
+            triggerClassName="h-10 text-xs"
+          />
         </div>
 
         {/* Rentang Jadwal */}

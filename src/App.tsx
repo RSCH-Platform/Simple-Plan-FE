@@ -290,11 +290,14 @@ function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={MAINTENANCE_ROLES} />}>
             <Route path="/maintenance" element={<DaftarMaintenancePage />} />
 
-            <Route path="/maintenance/create" element={<TambahJadwalMaintenancePage />} />
+            <Route
+              element={<ProtectedRoute allowedRoles={["super-admin", "koordinator-sarpras"]} />}
+            >
+              <Route path="/maintenance/create" element={<TambahJadwalMaintenancePage />} />
+              <Route path="/maintenance/:id/edit" element={<UbahJadwalMaintenancePage />} />
+            </Route>
 
             <Route path="/maintenance/:id" element={<DetailJadwalMaintenancePage />} />
-
-            <Route path="/maintenance/:id/edit" element={<UbahJadwalMaintenancePage />} />
 
             <Route path="/maintenance/:id/catat-hasil" element={<CatatHasilMaintenancePage />} />
           </Route>

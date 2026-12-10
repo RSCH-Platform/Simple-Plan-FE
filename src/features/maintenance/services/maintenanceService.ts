@@ -337,7 +337,10 @@ export function mapApiMaintenanceToItem(item: ApiMaintenanceItem): MaintenanceIt
   let hasilMaintenance: HasilMaintenance | null = null;
   if (latestLog) {
     const rawPhotoKey =
-      latestLog.proof_photo_url || latestLog.proof_photo_object_key || latestLog.photo_path;
+      latestLog.photo_url ||
+      latestLog.proof_photo_url ||
+      latestLog.proof_photo_object_key ||
+      latestLog.photo_path;
     let photoUrl: string | undefined;
     if (rawPhotoKey) {
       if (/^(https?:\/\/|blob:)/i.test(rawPhotoKey)) {
