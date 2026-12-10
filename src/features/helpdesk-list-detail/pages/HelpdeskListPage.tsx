@@ -447,7 +447,7 @@ export default function HelpdeskSAPage() {
 
               {/* STATUS FILTER */}
               <Dropdown
-                value={status ? statusLabelMap[status] : ""}
+                value={status ? statusLabelMap[status] : "Semua status"}
                 options={[
                   "Semua status",
                   "Baru",
@@ -467,7 +467,7 @@ export default function HelpdeskSAPage() {
 
               {/* PRIORITY FILTER */}
               <Dropdown
-                value={priority ? priorityLabelMap[priority] : ""}
+                value={priority ? priorityLabelMap[priority] : "Semua prioritas"}
                 options={["Semua prioritas", "Critical", "High", "Medium", "Low"]}
                 onChange={handlePriorityChange}
                 placeholder="Semua prioritas"

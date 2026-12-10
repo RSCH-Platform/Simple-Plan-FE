@@ -181,7 +181,7 @@ export default function Dropdown({
                 ? "text-danger-500 dark:text-red-300"
                 : !value && !displayValue
                   ? cn("text-slate-500", isPrimary ? "dark:text-white/80" : "dark:text-slate-400")
-                  : cn("text-text-title", isPrimary ? "dark:text-white" : "dark:text-slate-100"),
+                  : cn("text-slate-500", isPrimary ? "dark:text-slate-200" : "dark:text-slate-100"),
             )}
           >
             {triggerLabel}

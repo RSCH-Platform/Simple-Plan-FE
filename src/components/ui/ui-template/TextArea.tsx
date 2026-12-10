@@ -43,7 +43,7 @@ export default function TextArea({
           "border-slate-300 placeholder:text-slate-400",
 
           // Dark mode
-          "dark:bg-slate-900 dark:text-slate-200",
+          "dark:bg-slate-800 dark:text-slate-200",
           "dark:border-slate-700 dark:placeholder:text-slate-500",
 
           // Focus

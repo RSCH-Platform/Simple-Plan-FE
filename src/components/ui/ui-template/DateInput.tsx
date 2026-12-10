@@ -90,7 +90,7 @@ function getTextClassName(hasValue: boolean, isPrimary: boolean) {
     return cn("text-text-title", isPrimary ? "dark:text-white" : "dark:text-slate-100");
   }
 
-  return cn("text-slate-500", isPrimary ? "dark:text-white/80" : "dark:text-slate-400");
+  return cn("text-slate-500", isPrimary ? "dark:text-slate-200" : "dark:text-slate-400");
 }
 
 // =====================================
