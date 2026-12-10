@@ -26,8 +26,6 @@ export interface AssetItem {
   updated_at: string;
 }
 
-// Struktur sementara dokumen dari backend.
-// Disesuaikan kembali setelah struktur response diketahui.
 export type AssetDocument = Record<string, unknown> | string | null;
 
 interface PaginatedResponse<T> {

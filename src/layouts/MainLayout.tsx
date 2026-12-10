@@ -155,7 +155,7 @@ export default function MainLayout({
       if (document.visibilityState === "visible" && navigator.onLine) {
         void fetchNotifications();
       }
-    }, 10000);
+    }, 30000);
 
     const handleNotificationUpdated = () => {
       void fetchNotifications();
