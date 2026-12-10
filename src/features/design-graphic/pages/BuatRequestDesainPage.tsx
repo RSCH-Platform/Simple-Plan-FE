@@ -344,6 +344,7 @@ export default function BuatRequestDesainPage() {
             placeholder="mm/dd/yyyy"
             className={cn(
               inputBaseClass,
+              "dark:[color-scheme:dark]",
               !tanggalDibutuhkan && "text-[#91A4C3]",
               errors.tanggalDibutuhkan
                 ? "border-danger-500 focus:border-danger-500"
@@ -379,15 +380,19 @@ export default function BuatRequestDesainPage() {
             onDragOver={handleDragOver}
             className="hidden min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-primary-200 px-6 py-6 text-center transition hover:border-primary-300 hover:bg-slate-300/10 md:flex"
           >
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-button text-primary-600">
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-button text-primary-600 dark:bg-slate-700 dark:text-blue-300">
               <IconFileText size={21} strokeWidth={1.7} />
             </div>
             {fileReferensi ? (
-              <p className="text-sm font-medium text-primary-600">{fileReferensi.name}</p>
+              <p className="text-sm font-medium text-primary-600 dark:text-blue-400">
+                {fileReferensi.name}
+              </p>
             ) : (
               <p className="text-sm text-text-secondary">
                 Tarik & lepas file di sini, atau{" "}
-                <span className="font-semibold text-primary-600">Pilih Dokumen</span>
+                <span className="font-semibold text-primary-600 dark:text-blue-400">
+                  Pilih Dokumen
+                </span>
               </p>
             )}
             <p className="mt-1 text-xs text-[#91A4C3]">Format: PDF, JPG, PNG (Maksimal 5MB)</p>
@@ -398,7 +403,7 @@ export default function BuatRequestDesainPage() {
             onClick={() => fileInputRef.current?.click()}
             className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-med-border bg-button/50 px-4 py-5 text-center md:hidden"
           >
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-selected text-primary-600">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-selected text-primary-600 dark:bg-slate-700 dark:text-blue-300">
               <IconCloudUpload size={20} strokeWidth={1.8} />
             </div>
             <p className="text-xs font-semibold text-text">
@@ -411,7 +416,7 @@ export default function BuatRequestDesainPage() {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }}
-              className="mt-2.5 rounded-lg bg-selected px-4 py-1.5 text-xs font-semibold text-primary-600 transition hover:bg-primary-100"
+              className="mt-2.5 rounded-lg bg-selected px-4 py-1.5 text-xs font-semibold text-primary-600 transition hover:bg-primary-100 dark:bg-slate-700 dark:text-blue-300 dark:hover:bg-slate-600"
             >
               Pilih File
             </button>
