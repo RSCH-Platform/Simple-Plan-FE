@@ -456,7 +456,7 @@ const englishMonthNames = [
 function getMonthIndex(label: string) {
   const normalized = String(label).trim().toLowerCase();
 
-  if (/^\d{4}-\d{2}$/.test(normalized)) {
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(normalized)) {
     return Number(normalized.slice(5)) - 1;
   }
 
@@ -474,7 +474,9 @@ function getMonthIndex(label: string) {
 function formatMonthLabel(label: string) {
   const index = getMonthIndex(label);
 
-  return monthNames[index] || label;
+  const year = String(label).match(/\b\d{4}\b/)?.[0];
+  const month = monthNames[index];
+  return month ? (year ? `${month} ${year}` : month) : label;
 }
 
 function formatFullMonth(label: string) {
@@ -514,8 +516,7 @@ export function MonthlyChart({ data, countLabel = "Jumlah tiket" }: MonthlyChart
           min-w-0 w-full
           overflow-x-auto
 
-          scrollbar-none
-          [&::-webkit-scrollbar]:hidden
+          overscroll-x-contain pb-2
         "
       >
         <div
@@ -529,7 +530,7 @@ export function MonthlyChart({ data, countLabel = "Jumlah tiket" }: MonthlyChart
           style={{
             gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))`,
 
-            minWidth: data.length > 12 ? data.length * 26 : undefined,
+            minWidth: data.length * 64,
           }}
         >
           {/* BASELINE */}
@@ -546,7 +547,7 @@ export function MonthlyChart({ data, countLabel = "Jumlah tiket" }: MonthlyChart
           />
 
           {data.map(({ label, count }, index) => {
-            const key = `monthly-${index}`;
+            const key = `monthly-${label}-${index}`;
 
             const active = activeKey === key;
 
@@ -757,7 +758,7 @@ export function DonutChart({ segments, total, centerLabel }: DonutChartProps) {
     };
   }
 
-  if (segments.length === 0) {
+  if (validSegments.length === 0) {
     return <NoData />;
   }
 
