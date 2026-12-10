@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import BaseTable from "@/components/BaseTable/BaseTable";
 import Badge from "@/components/ui/Badge";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import MaintenanceFilterPopover from "../components/MaintenanceFilterPopover";
 import { maintenanceService } from "../services/maintenanceService";
 import type {
@@ -448,11 +449,11 @@ export default function DaftarMaintenancePage() {
                 <label className="text-xs font-medium text-gray-600 dark:text-slate-300 block mb-1.5">
                   Rentang Jadwal
                 </label>
-                <input
-                  type="date"
+                <DateInput
+                  variant="single"
                   value={mobileDate}
-                  onChange={(e) => setMobileDate(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs text-gray-700 dark:text-slate-200 outline-none focus:border-[#003178]"
+                  onChange={setMobileDate}
+                  triggerClassName="h-10 rounded-xl text-xs"
                 />
               </div>
 

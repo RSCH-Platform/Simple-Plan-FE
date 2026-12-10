@@ -12,6 +12,7 @@ import type {
   MaintenanceFormState,
   OfficerOption,
 } from "../types/maintenance.types";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import { useToast } from "@/components/ui/ui-template/UseToast";
 
 interface FormErrors {
@@ -479,30 +480,16 @@ export default function TambahJadwalForm() {
             TANGGAL JADWAL <span className="text-red-500">*</span>
           </label>
 
-          <div className="relative">
-            <input
-              type="date"
-              min={new Date().toISOString().split("T")[0]}
-              value={form.tanggalJadwal}
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, tanggalJadwal: e.target.value }));
-                setErrors((prev) => ({ ...prev, tanggalJadwal: undefined }));
-              }}
-              placeholder="mm/dd/yyyy"
-              className={`h-11 w-full rounded-lg border px-4 text-sm text-gray-800 placeholder-gray-400 outline-none transition focus:border-primary-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 ${
-                errors.tanggalJadwal
-                  ? "border-red-500 bg-white dark:bg-slate-900"
-                  : "border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900"
-              }`}
-            />
-          </div>
-
-          {errors.tanggalJadwal && (
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs text-red-500 font-normal">
-              <IconAlertCircle size={15} />
-              <span>{errors.tanggalJadwal}</span>
-            </div>
-          )}
+          <DateInput
+            variant="single"
+            value={form.tanggalJadwal}
+            onChange={(val) => {
+              setForm((prev) => ({ ...prev, tanggalJadwal: val }));
+              setErrors((prev) => ({ ...prev, tanggalJadwal: undefined }));
+            }}
+            error={errors.tanggalJadwal}
+            triggerClassName="h-11 rounded-lg"
+          />
         </div>
 
         {/* 8. PETUGAS * */}

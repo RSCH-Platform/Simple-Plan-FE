@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { IconX } from "@tabler/icons-react";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import Dropdown from "@/components/ui/ui-template/Dropdown";
 import { getUser } from "@/features/auth-login/services/authStorage";
 import {
@@ -203,15 +204,12 @@ export default function MaintenanceFilterPopover({
           <label className="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">
             Rentang Jadwal
           </label>
-          <div className="relative">
-            <input
-              type="date"
-              value={draft.rentangJadwal}
-              onChange={(e) => setDraft((p) => ({ ...p, rentangJadwal: e.target.value }))}
-              placeholder="mm/dd/yyyy"
-              className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs text-gray-800 outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            />
-          </div>
+          <DateInput
+            variant="single"
+            value={draft.rentangJadwal}
+            onChange={(val) => setDraft((p) => ({ ...p, rentangJadwal: val }))}
+            triggerClassName="h-10 rounded-lg text-xs"
+          />
         </div>
       </div>
 
