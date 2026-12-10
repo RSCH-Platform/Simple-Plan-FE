@@ -421,14 +421,16 @@ export default function DaftarMaintenancePage() {
 
         {/* Mobile Filter Modal / Bottom Sheet */}
         {showMobileFilter && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-2xs">
-            <div className="w-full rounded-t-3xl bg-white p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-sm font-bold text-gray-900">Filter Maintenance</h3>
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50">
+            <div className="w-full rounded-t-3xl bg-white dark:bg-slate-900 border-t border-transparent dark:border-slate-800 p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
+                <h3 className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Filter Maintenance
+                </h3>
                 <button
                   type="button"
                   onClick={() => setShowMobileFilter(false)}
-                  className="text-gray-400 hover:text-gray-600 p-1"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 p-1"
                 >
                   <IconX size={18} />
                 </button>
@@ -436,20 +438,22 @@ export default function DaftarMaintenancePage() {
 
               {/* Rentang Jadwal */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1.5">
+                <label className="text-xs font-medium text-gray-600 dark:text-slate-300 block mb-1.5">
                   Rentang Jadwal
                 </label>
                 <input
                   type="date"
                   value={mobileDate}
                   onChange={(e) => setMobileDate(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-gray-200 px-3 text-xs text-gray-700 outline-none focus:border-[#003178]"
+                  className="h-10 w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs text-gray-700 dark:text-slate-200 outline-none focus:border-[#003178]"
                 />
               </div>
 
               {/* Status Pills */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1.5">Status</label>
+                <label className="text-xs font-medium text-gray-600 dark:text-slate-300 block mb-1.5">
+                  Status
+                </label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["Terjadwal", "Selesai", "Terlambat"] as MaintenanceStatus[]).map((st) => (
                     <button
@@ -458,8 +462,8 @@ export default function DaftarMaintenancePage() {
                       onClick={() => setMobileStatus(mobileStatus === st ? "" : st)}
                       className={`h-9 rounded-xl text-xs font-medium border transition ${
                         mobileStatus === st
-                          ? "border-[#003178] bg-blue-50 text-[#003178] font-bold"
-                          : "border-gray-200 text-gray-600 bg-white"
+                          ? "border-[#003178] bg-blue-50 text-[#003178] dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300 font-bold"
+                          : "border-gray-200 text-gray-600 bg-white dark:border-slate-700 dark:text-slate-300 dark:bg-slate-800"
                       }`}
                     >
                       {st}
@@ -473,7 +477,7 @@ export default function DaftarMaintenancePage() {
                 <button
                   type="button"
                   onClick={handleResetMobileFilter}
-                  className="flex-1 h-10 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 bg-white active:scale-98"
+                  className="flex-1 h-10 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-800 active:scale-98"
                 >
                   Reset
                 </button>
@@ -691,6 +695,7 @@ export default function DaftarMaintenancePage() {
               filters={filters}
               onApply={handleApplyFilter}
               onReset={handleResetFilter}
+              items={items}
             />
           </div>
 
