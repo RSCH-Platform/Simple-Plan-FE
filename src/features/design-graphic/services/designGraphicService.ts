@@ -386,6 +386,95 @@ export const designGraphicService = {
     };
   },
 
+  async getReportRequests(
+    params: GetDesignRequestsParams = {},
+  ): Promise<DesignRequestCollectionResponse> {
+    const { search = "", statusFilter = "Semua status", page = 1, per_page = 15 } = params;
+    const hasStatusFilter = Boolean(statusFilter && statusFilter !== "Semua status");
+
+    const query = new URLSearchParams();
+    query.set("page", String(hasStatusFilter ? 1 : page));
+    query.set("per_page", String(hasStatusFilter ? 100 : per_page));
+    if (search.trim()) {
+      query.set("search", search.trim());
+    }
+
+    const token = getToken();
+    const headers: HeadersInit = {
+      Accept: "application/json",
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await apiFetch(`/api/v1/design-reports?${query.toString()}`, {
+      headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Gagal memuat rekap desain (${response.status})`);
+    }
+
+    const body = (await response.json()) as {
+      data?: {
+        requests?: {
+          data?: Array<{
+            id: number;
+            request_number: string;
+            title: string;
+            unit?: { id: number; name: string } | null;
+            status: string;
+            created_at?: string;
+            completed_at?: string | null;
+          }>;
+          meta?: ApiMeta;
+        };
+      };
+    };
+
+    const rawRows = body.data?.requests?.data ?? [];
+    let mappedData: DesignRequestItem[] = rawRows.map((raw) => ({
+      id: String(raw.id),
+      nomorRequest: raw.request_number,
+      judulRequest: raw.title,
+      jenisDesain: "-",
+      deskripsiKebutuhan: "-",
+      unit: raw.unit?.name ?? "-",
+      namaPemohon: "-",
+      tanggalDibutuhkan: formatTanggalIndoPendek(raw.completed_at || raw.created_at || ""),
+      tanggalDibutuhkanRaw: raw.completed_at || raw.created_at || "",
+      status: STATUS_MAP_FROM_API[raw.status] ?? "Baru",
+      createdAt: raw.created_at,
+    }));
+
+    if (hasStatusFilter) {
+      mappedData = mappedData.filter((item) => item.status === statusFilter);
+    }
+
+    const meta = body.data?.requests?.meta || {
+      current_page: page,
+      from: mappedData.length > 0 ? (page - 1) * per_page + 1 : 0,
+      last_page: 1,
+      per_page,
+      to: mappedData.length,
+      total: mappedData.length,
+    };
+
+    return {
+      data: mappedData,
+      meta: hasStatusFilter
+        ? {
+            current_page: 1,
+            from: mappedData.length > 0 ? 1 : 0,
+            last_page: 1,
+            per_page: mappedData.length || per_page,
+            to: mappedData.length,
+            total: mappedData.length,
+          }
+        : meta,
+    };
+  },
+
   async createRequest(payload: CreateDesignRequestPayload): Promise<DesignRequestItem> {
     const token = getToken();
     const formData = new FormData();
