@@ -81,10 +81,10 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
     const rawNip = (formData.nip || "").trim();
     if (!rawNip) {
       newErrors.nip = "NIP wajib diisi!";
-    } else if (!/^\d+$/.test(rawNip)) {
-      newErrors.nip = "NIP harus berupa angka (tidak boleh mengandung huruf atau simbol)!";
-    } else if (rawNip.length < 8 || rawNip.length > 18) {
-      newErrors.nip = "NIP harus berjumlah antara 8 hingga 18 digit angka!";
+    } else if (!/^\d+(?:\.\d+)*$/.test(rawNip)) {
+      newErrors.nip = "NIP hanya boleh berisi angka dan titik (contoh: 0000.00000)!";
+    } else if (rawNip.length < 5 || rawNip.length > 50) {
+      newErrors.nip = "NIP harus berjumlah antara 5 hingga 50 karakter!";
     }
 
     // 3. Password
@@ -218,15 +218,12 @@ export default function UserFormModal({ isOpen, onClose, onSuccess, user }: Prop
 
             <FormInput
               label="NIP / Nomor Induk Pegawai"
-              placeholder="Contoh: 198804122019031002"
+              placeholder="Contoh: 0000.00000"
               value={formData.nip || ""}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                const val = e.target.value.replace(/\D/g, "");
-                {
-                  setFormData({ ...formData, nip: val });
-                  if (errors.nip) setErrors((prev) => ({ ...prev, nip: "" }));
-                  if (errors.nip) setErrors((prev) => ({ ...prev, nip: "" }));
-                }
+                const val = e.target.value.replace(/[^\d.]/g, "");
+                setFormData({ ...formData, nip: val });
+                if (errors.nip) setErrors((prev) => ({ ...prev, nip: "" }));
               }}
               error={errors.nip}
               required
