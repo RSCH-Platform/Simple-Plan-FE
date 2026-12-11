@@ -174,11 +174,15 @@ export default function ReportFilters({
     return true;
   });
 
+  const availableServiceOptions = isSarprasCoordinator
+    ? serviceOptions.filter((option) => option.value === "sarpras")
+    : serviceOptions;
+
   // =====================================
   // DEFAULT DROPDOWN VALUES
   // =====================================
 
-  const selectedService = value.service || "all";
+  const selectedService = isSarprasCoordinator ? "sarpras" : value.service || "all";
 
   const selectedClassification = value.classification || "all";
 
@@ -387,12 +391,12 @@ export default function ReportFilters({
                         ? ""
                         : selectedClassification
                   }
-                  options={isHelpdesk ? serviceOptions : availableClassificationOptions}
+                  options={isHelpdesk ? availableServiceOptions : availableClassificationOptions}
                   placeholder={isRestrictedClassification ? "Pilih Klasifikasi" : "Semua"}
                   onChange={(next) => {
                     if (isHelpdesk) {
                       update({
-                        service: next,
+                        service: isSarprasCoordinator ? "sarpras" : next,
                       });
                     } else {
                       update({
