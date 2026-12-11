@@ -1,259 +1,137 @@
 # Panduan Kontribusi
 
-Dokumen ini menjelaskan workflow pengembangan dan konvensi yang digunakan oleh tim frontend.
+Dokumen ini menjelaskan standar pengembangan dan kontribusi pada repository frontend Simple Plan. Panduan berlaku bagi seluruh developer dan maintainer yang melakukan perubahan pada aplikasi.
 
-## 1. Workflow Pengembangan
+## 1. Persiapan pengembangan
 
-Pengembangan menggunakan alur:
+Ikuti [README.md](README.md) untuk instalasi dan konfigurasi environment. Gunakan versi Node.js yang sesuai dengan CI dan `npm ci` untuk memasang dependencies berdasarkan lockfile. Jangan menyimpan kredensial maupun konfigurasi environment lokal ke repository.
 
-```text
-feature/* → develop → main
-```
+## 2. Strategi branch
 
-### Langkah 1: Perbarui `develop`
+| Branch                 | Kegunaan                                                   |
+| ---------------------- | ---------------------------------------------------------- |
+| `main`                 | Kode stabil untuk release                                  |
+| `develop`              | Integrasi pengembangan                                     |
+| `feature/<nama-task>`  | Pengembangan fitur                                         |
+| `fix/<nama-task>`      | Perbaikan bug                                              |
+| `refactor/<nama-task>` | Perubahan struktur tanpa perubahan perilaku yang disengaja |
+| `ci/<nama-task>`       | Konfigurasi pipeline                                       |
+| `docs/<nama-task>`     | Dokumentasi                                                |
 
-Sebelum memulai task baru, pastikan branch `develop` lokal sudah menggunakan versi terbaru.
+Branch kerja dibuat dari `develop` terbaru. Perubahan diintegrasikan melalui Pull Request menuju `develop`. Integrasi release ke `main` mengikuti prosedur release yang berlaku. Hindari perubahan langsung pada `main` dan `develop`.
 
-```bash
-git checkout develop
-git pull origin develop
-```
+## 3. Workflow pengembangan
 
-### Langkah 2: Buat Feature Branch
+### 3.1 Persiapkan branch
 
-Buat branch berdasarkan task yang akan dikerjakan.
-
-```bash
-git checkout -b feature/<nama-task>
-```
-
-Contoh:
-
-```text
-feature/layout-shell
-feature/sidebar
-feature/helpdesk-dashboard
-feature/inventory-dashboard
-```
-
-Untuk perbaikan bug:
-
-```text
-fix/<nama-task>
-```
-
-Contoh:
-
-```text
-fix/sidebar-responsive
-```
-
-### Langkah 3: Kerjakan Task
-
-Kerjakan perubahan sesuai ruang lingkup task pada branch tersebut.
-
-Hindari mencampurkan perubahan yang tidak berkaitan dengan task yang sedang dikerjakan.
-
-### Langkah 4: Commit Perubahan
-
-Project menggunakan Conventional Commits.
-
-Format:
-
-```text
-<type>: <deskripsi>
-```
-
-Jenis commit yang umum digunakan:
-
-| Type       | Penggunaan                                     |
-| ---------- | ---------------------------------------------- |
-| `feat`     | Menambahkan fitur                              |
-| `fix`      | Memperbaiki bug                                |
-| `refactor` | Mengubah struktur kode tanpa mengubah behavior |
-| `style`    | Perubahan formatting atau styling              |
-| `chore`    | Konfigurasi atau pemeliharaan project          |
-| `docs`     | Perubahan dokumentasi                          |
-| `test`     | Menambahkan atau mengubah test                 |
-| `ci`       | Konfigurasi CI/CD                              |
-
-Contoh:
+Pastikan perubahan lokal telah disimpan atau diselesaikan sebelum berpindah branch.
 
 ```bash
-git commit -m "feat: tambah layout utama aplikasi"
-git commit -m "fix: perbaiki responsivitas sidebar"
-git commit -m "refactor: rapikan struktur komponen layout"
-git commit -m "chore: konfigurasi eslint"
-git commit -m "docs: perbarui panduan kontribusi"
+git status
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/<nama-task>
 ```
 
-### Langkah 5: Push Branch
+Sesuaikan prefix branch dengan jenis pekerjaan.
+
+### 3.2 Implementasi
+
+Kerjakan perubahan sesuai ruang lingkup task. Ikuti struktur berbasis fitur, gunakan komponen bersama yang sesuai, dan pertahankan kompatibilitas kontrak API. Koordinasikan perubahan routing, hak akses, komponen bersama, konfigurasi build, dan kontrak API dengan pihak terkait.
+
+### 3.3 Validasi lokal
 
 ```bash
+npm run lint
+npm run build
+```
+
+Gunakan `npm run format:check` untuk memeriksa formatting. Untuk memperbaiki formatting file tertentu, gunakan `npx prettier --write <path-file>`. Jalankan pengujian fungsional yang relevan dengan perubahan, termasuk skenario hak akses, error API, dan tampilan responsif apabila terdampak. Jangan menganggap build yang berhasil sebagai bukti seluruh fitur berfungsi.
+
+### 3.4 Commit dan push
+
+```bash
+git status
+git add <path-file>
+git diff --cached
+git commit -m "feat: tambah fitur terkait"
 git push -u origin feature/<nama-task>
 ```
 
-### Langkah 6: Buat Pull Request
+Periksa perubahan yang akan di-commit. Hindari memasukkan file environment, hasil build, dependencies terpasang, atau perubahan yang tidak berkaitan dengan task.
 
-Buat Pull Request dari feature branch menuju `develop`.
+### 3.5 Pull Request
 
-```text
-feature/<nama-task>
-        ↓
-     develop
-```
+Buat Pull Request menuju `develop`, sertakan deskripsi, alasan perubahan, hasil pengujian, dan batasan yang masih diketahui. Untuk perubahan visual, sertakan screenshot apabila membantu review.
 
-Pull Request sebaiknya menjelaskan:
+### 3.6 Review dan merge
 
-- Perubahan yang dilakukan
-- Alasan perubahan
-- Detail implementasi yang penting
-- Keterbatasan atau masalah yang masih diketahui
+Perubahan harus diperiksa oleh developer lain sebelum merge. Pastikan pemeriksaan CI yang relevan berhasil, konflik diselesaikan, dan masukan reviewer ditindaklanjuti. Jangan melewati pemeriksaan yang gagal tanpa investigasi dan persetujuan yang sesuai.
 
-### Langkah 7: Review dan Merge
+## 4. Konvensi commit
 
-Perubahan harus melalui proses review sebelum di-merge ke `develop`.
+Gunakan Conventional Commits dengan format `<type>: <deskripsi>`.
 
-Branch `main` tidak digunakan untuk pengembangan fitur secara langsung.
-
----
-
-## 2. Konvensi Branch
-
-### `main`
-
-Berisi kode yang stabil dan siap digunakan untuk production atau release.
-
-Pengembangan fitur tidak dilakukan langsung pada branch ini.
-
-### `develop`
-
-Berisi hasil integrasi pengembangan FE1 dan FE2.
-
-Branch ini menjadi tujuan utama merge dari feature branch.
-
-### `feature/*`
-
-Digunakan untuk mengembangkan fitur atau task tertentu.
-
-Format:
-
-```text
-feature/<nama-task>
-```
+| Type       | Penggunaan                          |
+| ---------- | ----------------------------------- |
+| `feat`     | Fitur baru                          |
+| `fix`      | Perbaikan bug                       |
+| `refactor` | Perubahan struktur kode             |
+| `style`    | Formatting tanpa perubahan logika   |
+| `chore`    | Konfigurasi dan pemeliharaan        |
+| `docs`     | Dokumentasi                         |
+| `test`     | Penambahan atau perubahan pengujian |
+| `ci`       | Konfigurasi pipeline                |
+| `perf`     | Optimasi performa                   |
 
 Contoh:
-
-```text
-feature/layout-shell
-feature/navbar
-feature/helpdesk-ticket
-feature/inventory
-```
-
-### `fix/*`
-
-Digunakan untuk memperbaiki bug.
-
-Format:
-
-```text
-fix/<nama-task>
-```
-
-Contoh:
-
-```text
-fix/sidebar-overflow
-```
-
-### `refactor/*`
-
-Digunakan untuk perubahan atau perbaikan struktur kode tanpa menambahkan fitur baru.
-
-Contoh:
-
-```text
-refactor/component-structure
-```
-
----
-
-## 3. Konvensi Commit
-
-Gunakan Conventional Commits pada setiap commit.
-
-Contoh yang baik:
 
 ```text
 feat: tambah navigasi sidebar
-fix: perbaiki overflow sidebar
-refactor: rapikan struktur komponen layout
-chore: konfigurasi eslint
+fix: perbaiki validasi formulir inventaris
+refactor: rapikan komponen layout
+docs: update frontend configuration guide
+ci: configure frontend validation
 ```
 
-Hindari commit message yang terlalu umum seperti:
+Hindari pesan yang terlalu umum seperti `update`, `fix`, atau `final`.
 
-```text
-update
-fix
-changes
-final
-final fix
-fix lagi
-```
+## 5. Standar kode dan struktur
 
-Commit message harus menjelaskan tujuan perubahan secara jelas sehingga pembaca tidak perlu membuka seluruh perubahan kode hanya untuk memahami apa yang terjadi.
+- Gunakan TypeScript dan definisi tipe yang sesuai dengan data aplikasi.
+- Tempatkan kode khusus fitur dalam `src/features/` dan komponen bersama pada direktori yang relevan di `src/components/`.
+- Pertahankan struktur `ui/` dan `ui/ui-template/` yang berlaku saat ini; jangan menggabungkan komponen tanpa pemeriksaan kompatibilitas.
+- Gunakan alias `@/` sesuai konfigurasi project dan perhatikan kapitalisasi path import.
+- Ikuti konfigurasi ESLint dan Prettier yang tersedia. Husky menjalankan `lint-staged` pada pre-commit untuk file yang sesuai konfigurasi.
+- Perbarui `package-lock.json` bersama `package.json` apabila dependencies sengaja diubah. Hindari pembaruan dependencies yang tidak terkait.
 
----
+Detail: [coding convention](docs/decisions/002-coding-convention.md), [konfigurasi](docs/CONFIGURATION.md), dan [arsitektur](docs/ARCHITECTURE.md).
 
-## 4. Konvensi Pull Request
+## 6. Continuous Integration
 
-Pull Request harus:
+GitHub Actions menjalankan validasi frontend menggunakan Node.js, `npm ci`, `npm run lint`, dan `npm run build`. Workflow CI yang menjadi acuan berada di `.github/workflows/ci.yml`.
 
-1. Ditujukan ke `develop`.
-2. Memiliki judul yang jelas.
-3. Menjelaskan perubahan yang dilakukan.
-4. Tidak mencampurkan perubahan yang tidak berkaitan.
-5. Melalui proses review sebelum di-merge.
+Pada konfigurasi yang telah diperiksa, push ke `main`, `develop`, `feature/**`, `fix/**`, `refactor/**`, dan `ci/**` memicu CI; Pull Request menuju `main` atau `develop` juga memicu CI. Push ke branch `docs/**` tidak termasuk trigger tersebut, tetapi Pull Request ke branch tujuan yang sesuai tetap menjalankan CI. Workflow juga dapat dijalankan secara manual sesuai izin repository.
 
-Contoh:
+Jika pemeriksaan gagal, buka log GitHub Actions, identifikasi tahap yang gagal, lakukan perbaikan pada branch kerja, dan jalankan kembali validasi. Keberhasilan CI tidak sama dengan keberhasilan deployment atau pengujian integrasi.
 
-```text
-feature/layout-shell
-        ↓
-   Pull Request
-        ↓
-     develop
-```
+## 7. Keamanan dan integrasi
 
----
+- Jangan commit `.env`, token, password, private key, atau data sensitif.
+- Gunakan `.env.example` sebagai template konfigurasi tanpa kredensial.
+- Jangan menempatkan secret di variable `VITE_` karena dapat terekspos pada bundle browser.
+- Hindari menyertakan data pasien, data pengguna, atau informasi internal sensitif dalam screenshot, log, issue, dan contoh pengujian.
+- Pembatasan akses frontend bukan pengganti otorisasi backend. Perubahan hak akses dan kontrak API harus dikoordinasikan dengan pengelola backend.
 
-## 5. Kolaborasi FE1 dan FE2
+## 8. Checklist Pull Request
 
-FE1 bertanggung jawab terutama pada arsitektur frontend, development tooling, layout shell, dan kebutuhan integrasi.
+- [ ] Perubahan sesuai ruang lingkup task.
+- [ ] Tidak ada file atau informasi sensitif yang ikut di-commit.
+- [ ] ESLint dan production build berhasil.
+- [ ] Pengujian fungsional yang relevan telah dilakukan.
+- [ ] Dokumentasi diperbarui apabila konfigurasi atau perilaku berubah.
+- [ ] CI berhasil dan hasil review ditindaklanjuti sebelum merge.
 
-FE2 bertanggung jawab terutama pada design system, reusable UI component, dan UI mocking.
+## 9. Pemeliharaan dokumentasi
 
-Keduanya perlu berkoordinasi ketika perubahan berkaitan dengan struktur bersama seperti:
-
-- `components/`
-- `layouts/`
-- design token
-- reusable UI component
-- routing
-- konfigurasi aplikasi
-
-Keputusan yang memengaruhi struktur bersama perlu didiskusikan sebelum implementasi.
-
----
-
-## 6. Aturan Umum
-
-- Kerjakan perubahan sesuai ruang lingkup task.
-- Ambil perubahan terbaru dari `develop` sebelum memulai task baru.
-- Gunakan nama branch yang deskriptif.
-- Gunakan Conventional Commits.
-- Jangan melakukan direct push untuk pekerjaan fitur ke `main`.
-- Jangan menyimpan API key, credential, atau secret di repository.
-- Komunikasikan perubahan struktur kepada frontend developer lainnya sebelum implementasi.
+Perbarui dokumen teknis ketika struktur, konfigurasi, pipeline, atau prosedur pengembangan berubah. Dokumentasikan batasan yang masih diketahui tanpa mencampurkan riwayat pekerjaan individu. Untuk diagnosis masalah, gunakan [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Untuk strategi branch, lihat [ADR-001](docs/decisions/001-git-workflow.md).
