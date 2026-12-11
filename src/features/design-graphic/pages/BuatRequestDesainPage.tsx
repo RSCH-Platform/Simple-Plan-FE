@@ -37,9 +37,8 @@ export default function BuatRequestDesainPage() {
   const navigate = useNavigate();
   const user = getUser();
 
-  const namaPemohon =
-    user?.nama && user.nama !== "Agung Sunaryo" ? user.nama : "Agung Sunaryo S.Kom";
-  const unitPemohon = user?.unit_user || "IT";
+  const namaPemohon = user?.nama || "-";
+  const unitPemohon = user?.unit_user || "-";
 
   const [judulRequest, setJudulRequest] = useState("");
   const [jenisDesain, setJenisDesain] = useState("");
