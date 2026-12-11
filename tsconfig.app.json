@@ -26,9 +26,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "src",
-    "../simple-plan-api/11111111111111 bentar/InventarisTikDetailPage.tsx",
-    "../simple-plan-api/11111111111111 bentar/InventarisTikListPage.tsx"
-  ]
+  "include": ["src"]
 }
