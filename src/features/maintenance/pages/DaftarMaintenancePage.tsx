@@ -58,29 +58,23 @@ export default function DaftarMaintenancePage() {
 
   // Perhitungan statistik untuk role Manajemen
   const stats = useMemo(() => {
-    const total = items.length > 0 ? items.length : 42;
-    const selesai =
-      items.filter((i) => i.status === "Selesai").length || (items.length === 0 ? 31 : 0);
-    const terjadwal =
-      items.filter((i) => i.status === "Terjadwal").length || (items.length === 0 ? 8 : 0);
-    const terlambat =
-      items.filter((i) => i.status === "Terlambat").length || (items.length === 0 ? 3 : 0);
+    const total = items.length;
+    const selesai = items.filter((i) => i.status === "Selesai").length;
+    const terjadwal = items.filter((i) => i.status === "Terjadwal").length;
+    const terlambat = items.filter((i) => i.status === "Terlambat").length;
 
-    const kondisiBaik =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Baik").length ||
-      (items.length === 0 ? 26 : 0);
-    const kondisiRusakRingan =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Rusak Ringan").length ||
-      (items.length === 0 ? 4 : 0);
-    const kondisiRusakBerat =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Rusak Berat").length ||
-      (items.length === 0 ? 1 : 0);
+    const kondisiBaik = items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Baik").length;
+    const kondisiRusakRingan = items.filter(
+      (i) => i.hasilMaintenance?.kondisiPasca === "Rusak Ringan",
+    ).length;
+    const kondisiRusakBerat = items.filter(
+      (i) => i.hasilMaintenance?.kondisiPasca === "Rusak Berat",
+    ).length;
 
-    const totalKondisi = kondisiBaik + kondisiRusakRingan + kondisiRusakBerat || 31;
-    const baikPct = items.length === 0 ? 84 : Math.round((kondisiBaik / totalKondisi) * 100);
-    const ringanPct =
-      items.length === 0 ? 13 : Math.round((kondisiRusakRingan / totalKondisi) * 100);
-    const beratPct = items.length === 0 ? 3 : 100 - baikPct - ringanPct;
+    const totalKondisi = kondisiBaik + kondisiRusakRingan + kondisiRusakBerat;
+    const baikPct = totalKondisi > 0 ? Math.round((kondisiBaik / totalKondisi) * 100) : 0;
+    const ringanPct = totalKondisi > 0 ? Math.round((kondisiRusakRingan / totalKondisi) * 100) : 0;
+    const beratPct = totalKondisi > 0 ? Math.max(0, 100 - baikPct - ringanPct) : 0;
 
     return {
       total,
