@@ -167,25 +167,15 @@ export default function TambahJadwalForm() {
       setIsSubmitting(true);
 
       const targetAsset = assets.find((a) => String(a.id) === form.assetId);
-      const targetOfficer = officers.find((o) => String(o.id) === form.petugasId);
       const assetCodeId = targetAsset?.assetCodeId ?? form.assetCodeId ?? Number(form.assetId);
 
-      await maintenanceService.createSchedule(
-        {
-          asset_code_id: assetCodeId,
-          maintenance_type: form.jenisPemeliharaan.trim() || "Pembersihan & Pengecekan Rutin",
-          period: form.periode,
-          next_scheduled_date: form.tanggalJadwal,
-          assigned_officer_id: Number(form.petugasId),
-        },
-        {
-          namaBarang: form.namaBarang,
-          lokasiRuangan: form.lokasiRuangan,
-          lokasi: form.lokasi,
-          fullCode: targetAsset?.fullCode || form.nomorInventaris,
-          petugasName: targetOfficer?.name,
-        },
-      );
+      await maintenanceService.createSchedule({
+        asset_code_id: assetCodeId,
+        maintenance_type: form.jenisPemeliharaan.trim() || "Pembersihan & Pengecekan Rutin",
+        period: form.periode,
+        next_scheduled_date: form.tanggalJadwal,
+        assigned_officer_id: Number(form.petugasId),
+      });
 
       // Tampilkan banner sukses hijau
       setShowSuccessAlert(true);

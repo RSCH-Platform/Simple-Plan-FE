@@ -17,7 +17,6 @@ import type {
   UpdateMaintenanceSchedulePayload,
 } from "../types/maintenance.types";
 
-const STORAGE_KEY = "simple_plan_maintenance_list_v1";
 const API_BASE_URL = "/api/v1";
 
 function getAuthHeaders(): HeadersInit {
@@ -51,239 +50,6 @@ export function formatPeriodToApi(val?: string): string {
       p.label.toLowerCase() === val.toLowerCase() || p.value.toLowerCase() === val.toLowerCase(),
   );
   return found ? found.value : val;
-}
-
-export const fallbackAssetOptions: AssetMaintenanceOption[] = [
-  {
-    id: 1,
-    assetCodeId: 1,
-    fullCode: "AST-TIK-2023-0042",
-    itemName: "Server SIMRS Dell PowerEdge R740",
-    roomLocation: "Ruang Konsultasi Dokter 03",
-    locationDetail: "Gedung Ruangan A",
-    displayLabel: "AST-TIK-2023-0042 - Server SIMRS Dell PowerEdge R740",
-  },
-  {
-    id: 2,
-    assetCodeId: 2,
-    fullCode: "AST-TIK-2023-0015",
-    itemName: "PC All-in-One Core i5 Poli Dalam",
-    roomLocation: "Poli Dalam",
-    locationDetail: "Gedung Poliklinik",
-    displayLabel: "AST-TIK-2023-0015 - PC All-in-One Core i5 Poli Dalam",
-  },
-  {
-    id: 3,
-    assetCodeId: 3,
-    fullCode: "AST-TIK-2023-0021",
-    itemName: "Printer Thermal Kasir Farmasi 2",
-    roomLocation: "Farmasi 2",
-    locationDetail: "Gedung Farmasi",
-    displayLabel: "AST-TIK-2023-0021 - Printer Thermal Kasir Farmasi 2",
-  },
-  {
-    id: 4,
-    assetCodeId: 4,
-    fullCode: "AST-TIK-2023-0033",
-    itemName: "Switch Cisco Catalyst 24 Port Lt.3",
-    roomLocation: "Ruang Server Lt.3",
-    locationDetail: "Gedung Utama",
-    displayLabel: "AST-TIK-2023-0033 - Switch Cisco Catalyst 24 Port Lt.3",
-  },
-  {
-    id: 5,
-    assetCodeId: 5,
-    fullCode: "AST-SAR-2023-0008",
-    itemName: "Monitor Pasien Mindray Bed 4 UGD",
-    roomLocation: "Bed 4 UGD",
-    locationDetail: "Gedung UGD",
-    displayLabel: "AST-SAR-2023-0008 - Monitor Pasien Mindray Bed 4 UGD",
-  },
-];
-
-export const realTikOfficers: OfficerOption[] = [
-  {
-    id: 89,
-    name: "Haris Arifin, S.Kom",
-    role: "Petugas TIK",
-    displayLabel: "Haris Arifin, S.Kom (IT)",
-  },
-  {
-    id: 87,
-    name: "Rani Ekasari Pratiwi, Amd.",
-    role: "Petugas TIK",
-    displayLabel: "Rani Ekasari Pratiwi, Amd. (IT)",
-  },
-  {
-    id: 358,
-    name: "Abdul Mufid Efendi",
-    role: "Petugas TIK",
-    displayLabel: "Abdul Mufid Efendi (IT)",
-  },
-];
-
-export const realSarprasOfficers: OfficerOption[] = [
-  { id: 72, name: "Nanang Wulid", role: "Petugas Sarpras", displayLabel: "Nanang Wulid (Umum RT)" },
-  {
-    id: 73,
-    name: "Abdul Wahab",
-    role: "Petugas Sarpras",
-    displayLabel: "Abdul Wahab (Keamanan & Transportasi)",
-  },
-  { id: 74, name: "Afandi", role: "Petugas Sarpras", displayLabel: "Afandi (Umum RT)" },
-  {
-    id: 78,
-    name: "Didit Purwanto",
-    role: "Petugas Sarpras",
-    displayLabel: "Didit Purwanto (Umum RT)",
-  },
-  {
-    id: 79,
-    name: "Ali Ridho Arifi",
-    role: "Petugas Sarpras",
-    displayLabel: "Ali Ridho Arifi (Umum RT-IPSRS)",
-  },
-  { id: 80, name: "M. Imron", role: "Petugas Sarpras", displayLabel: "M. Imron (Umum RT-IPSRS)" },
-  {
-    id: 81,
-    name: "Angga Prahanian Syah",
-    role: "Petugas Sarpras",
-    displayLabel: "Angga Prahanian Syah (Umum RT-IPSRS)",
-  },
-  { id: 149, name: "Dimas Yanuar", role: "Petugas Sarpras", displayLabel: "Dimas Yanuar (Parkir)" },
-  {
-    id: 369,
-    name: "Dimas Adi Firmansyah",
-    role: "Petugas Sarpras",
-    displayLabel: "Dimas Adi Firmansyah (Umum RT-IPSRS)",
-  },
-];
-
-export const fallbackOfficerOptions: OfficerOption[] = [...realTikOfficers, ...realSarprasOfficers];
-
-export const initialMaintenanceItems: MaintenanceItem[] = [
-  {
-    id: "1",
-    assetCodeId: 1,
-    nomorInventaris: "INV-TIK-2023",
-    idBarang: "AST-TIK-2023-0042",
-    namaBarang: "Server SIMRS Dell PowerEdge R740",
-    klasifikasi: "Alat IT",
-    lokasi: "Gedung Ruangan A",
-    lokasiRuangan: "Ruang Konsultasi Dokter 03",
-    jenisPemeliharaan: "Pembersihan Debu Fisik, Pengecekan Suhu & Kipas Server",
-    periode: "Bulanan",
-    periodeRaw: "monthly",
-    tanggalJadwal: "18 Okt 2026",
-    tanggalJadwalRaw: "2026-10-18",
-    petugas: "Hendra Wijaya, S.Kom",
-    status: "Selesai",
-    isActive: true,
-    hasilMaintenance: {
-      uraianPekerjaan: "Pemeriksaan oli, filter, dan uji beban 30 menit",
-      hasilPemeliharaan: "Genset berfungsi normal",
-      kondisiPasca: "Baik",
-      waktuMulai: "09 Okt 2026 08:00",
-      waktuSelesai: "09 Okt 2026 09:30",
-      fotoHasil: {
-        namaFile: "pasca pemeliharaan.jpg",
-        ukuranFile: "920 KB",
-      },
-    },
-  },
-  {
-    id: "2",
-    assetCodeId: 2,
-    nomorInventaris: "INV-TIK-2023",
-    idBarang: "AST-TIK-2023-0015",
-    namaBarang: "PC All-in-One Core i5 Poli Dalam",
-    klasifikasi: "Alat IT",
-    lokasi: "Gedung Poliklinik",
-    lokasiRuangan: "Poli Dalam",
-    jenisPemeliharaan: "Pembersihan sistem dan update antivirus",
-    periode: "Bulanan",
-    periodeRaw: "monthly",
-    tanggalJadwal: "08 Okt 2026",
-    tanggalJadwalRaw: "2026-10-08",
-    petugas: "Ahmad Fauzi",
-    status: "Terlambat",
-    isActive: true,
-  },
-  {
-    id: "3",
-    assetCodeId: 3,
-    nomorInventaris: "INV-TIK-2023",
-    idBarang: "AST-TIK-2023-0021",
-    namaBarang: "Printer Thermal Kasir Farmasi 2",
-    klasifikasi: "Alat IT",
-    lokasi: "Gedung Farmasi",
-    lokasiRuangan: "Farmasi 2",
-    jenisPemeliharaan: "Pembersihan head printer dan kalibrasi",
-    periode: "Bulanan",
-    periodeRaw: "monthly",
-    tanggalJadwal: "07 Okt 2026",
-    tanggalJadwalRaw: "2026-10-07",
-    petugas: "M. Hendra",
-    status: "Terjadwal",
-    isActive: true,
-  },
-  {
-    id: "4",
-    assetCodeId: 4,
-    nomorInventaris: "INV-TIK-2023",
-    idBarang: "AST-TIK-2023-0033",
-    namaBarang: "Switch Cisco Catalyst 24 Port Lt.3",
-    klasifikasi: "Alat IT",
-    lokasi: "Gedung Utama",
-    lokasiRuangan: "Ruang Server Lt.3",
-    jenisPemeliharaan: "Pengecekan port switch dan firmware",
-    periode: "3 Bulan",
-    periodeRaw: "quarterly",
-    tanggalJadwal: "01 Okt 2026",
-    tanggalJadwalRaw: "2026-10-01",
-    petugas: "Rian P.",
-    status: "Terjadwal",
-    isActive: true,
-  },
-  {
-    id: "5",
-    assetCodeId: 5,
-    nomorInventaris: "INV-TIK-2023",
-    idBarang: "AST-SAR-2023-0008",
-    namaBarang: "Monitor Pasien Mindray Bed 4 UGD",
-    klasifikasi: "Alat Medis",
-    lokasi: "Gedung UGD",
-    lokasiRuangan: "Bed 4 UGD",
-    jenisPemeliharaan: "Pemeriksaan fungsi sensor dan display",
-    periode: "Mingguan",
-    periodeRaw: "weekly",
-    tanggalJadwal: "30 Sep 2026",
-    tanggalJadwalRaw: "2026-09-30",
-    petugas: "Budi Santosa",
-    status: "Selesai",
-    isActive: true,
-  },
-];
-
-function getStoredItems(): MaintenanceItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initialMaintenanceItems));
-      return initialMaintenanceItems;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return initialMaintenanceItems;
-  }
-}
-
-function saveStoredItems(items: MaintenanceItem[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch (err) {
-    console.error("Gagal menyimpan items ke local storage:", err);
-  }
 }
 
 function formatDateDisplay(dateStr?: string): string {
@@ -390,56 +156,8 @@ export function mapApiMaintenanceToItem(item: ApiMaintenanceItem): MaintenanceIt
   };
 }
 
-function getStoredItemsFiltered(
-  search?: string,
-  filters?: Partial<MaintenanceFilterState>,
-): MaintenanceItem[] {
-  let items = getStoredItems();
-
-  if (search && search.trim()) {
-    const q = search.toLowerCase().trim();
-    items = items.filter(
-      (item) =>
-        item.nomorInventaris.toLowerCase().includes(q) ||
-        item.namaBarang.toLowerCase().includes(q) ||
-        (item.idBarang && item.idBarang.toLowerCase().includes(q)) ||
-        item.petugas.toLowerCase().includes(q),
-    );
-  }
-
-  if (filters) {
-    if (filters.klasifikasi && filters.klasifikasi !== "Semua klasifikasi") {
-      items = items.filter(
-        (item) => item.klasifikasi?.toLowerCase() === filters.klasifikasi?.toLowerCase(),
-      );
-    }
-    if (filters.lokasiRuangan && filters.lokasiRuangan !== "Semua lokasi") {
-      items = items.filter(
-        (item) => item.lokasiRuangan?.toLowerCase() === filters.lokasiRuangan?.toLowerCase(),
-      );
-    }
-    if (filters.petugas && filters.petugas !== "Semua petugas") {
-      items = items.filter((item) =>
-        item.petugas.toLowerCase().includes(filters.petugas!.toLowerCase()),
-      );
-    }
-    if (filters.status && filters.status !== "Semua status") {
-      items = items.filter((item) => item.status.toLowerCase() === filters.status?.toLowerCase());
-    }
-    if (filters.rentangJadwal) {
-      items = items.filter(
-        (item) =>
-          item.tanggalJadwalRaw === filters.rentangJadwal ||
-          item.tanggalJadwal.includes(filters.rentangJadwal!),
-      );
-    }
-  }
-
-  return items;
-}
-
 export const maintenanceService = {
-  // Ambil daftar maintenance dari API backend dengan fallback
+  // Ambil daftar maintenance dari API backend
   getMaintenances: async (
     search?: string,
     filters?: Partial<MaintenanceFilterState>,
@@ -505,8 +223,8 @@ export const maintenanceService = {
 
       return items;
     } catch (err) {
-      console.warn("Koneksi API maintenance gagal/offline, beralih ke cache:", err);
-      return getStoredItemsFiltered(search, filters);
+      console.error("Gagal memuat daftar maintenance:", err);
+      return [];
     }
   },
 
@@ -529,52 +247,27 @@ export const maintenanceService = {
       const item: ApiMaintenanceItem = resJson.data ?? resJson;
       return mapApiMaintenanceToItem(item);
     } catch (err) {
-      console.warn("Gagal memuat detail dari API, fallback ke cache:", err);
-      const items = getStoredItems();
-      return items.find((item) => String(item.id) === String(id)) || null;
+      console.error("Gagal memuat detail maintenance:", err);
+      return null;
     }
   },
 
   // Toggle status aktif/nonaktif
   toggleMaintenanceStatus: async (id: string, currentActive?: boolean): Promise<boolean> => {
-    try {
-      const nextActive = currentActive !== undefined ? !currentActive : false;
-      const response = await fetch(`${API_BASE_URL}/asset-maintenances/${id}`, {
-        method: "PATCH",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ is_active: nextActive }),
-      });
+    const nextActive = currentActive !== undefined ? !currentActive : false;
+    const response = await fetch(`${API_BASE_URL}/asset-maintenances/${id}`, {
+      method: "PATCH",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ is_active: nextActive }),
+    });
 
-      if (!response.ok) {
-        throw new Error(`Gagal mengubah status aktif (${response.status})`);
-      }
-
-      const resJson = await response.json();
-      const updatedActive = resJson.data?.is_active ?? nextActive;
-
-      // Update local storage jika ada item yang tersimpan
-      const items = getStoredItems();
-      const idx = items.findIndex((it) => String(it.id) === String(id));
-      if (idx !== -1) {
-        items[idx].isActive = updatedActive;
-        saveStoredItems(items);
-      }
-
-      return Boolean(updatedActive);
-    } catch (err) {
-      console.warn("Gagal toggle status via API, simpan lokal:", err);
-      const items = getStoredItems();
-      const index = items.findIndex((item) => String(item.id) === String(id));
-      if (index !== -1) {
-        items[index] = {
-          ...items[index],
-          isActive: !items[index].isActive,
-        };
-        saveStoredItems(items);
-        return items[index].isActive;
-      }
-      return true;
+    if (!response.ok) {
+      throw new Error(`Gagal mengubah status aktif (${response.status})`);
     }
+
+    const resJson = await response.json();
+    const updatedActive = resJson.data?.is_active ?? nextActive;
+    return Boolean(updatedActive);
   },
 
   // Ambil opsi aset dengan filter berdasarkan role (TIK: Alat IT, Sarpras: Non-TIK termasuk Alat Elektronik)
@@ -682,7 +375,6 @@ export const maintenanceService = {
       domainParam = currentRole.includes("sarpras") ? "sarpras" : "tik";
     }
 
-    const defaultOfficers = domainParam === "sarpras" ? realSarprasOfficers : realTikOfficers;
     const roleFilter = domainParam === "sarpras" ? "petugas-sarpras" : "petugas-tik";
 
     try {
@@ -772,24 +464,15 @@ export const maintenanceService = {
           .sort((a, b) => a.name.localeCompare(b.name, "id"));
       }
 
-      return defaultOfficers;
+      return [];
     } catch (err) {
-      console.warn("Gagal memuat petugas dari API, gunakan daftar petugas valid:", err);
-      return defaultOfficers;
+      console.error("Gagal memuat petugas dari API:", err);
+      return [];
     }
   },
 
   // Buat jadwal baru ke API backend
-  createSchedule: async (
-    payload: CreateMaintenanceSchedulePayload,
-    extraData?: {
-      namaBarang?: string;
-      lokasiRuangan?: string;
-      lokasi?: string;
-      fullCode?: string;
-      petugasName?: string;
-    },
-  ): Promise<MaintenanceItem> => {
+  createSchedule: async (payload: CreateMaintenanceSchedulePayload): Promise<MaintenanceItem> => {
     const assetCodeId = payload.asset_code_id ?? payload.asset_id;
     const officerId = payload.assigned_officer_id ?? payload.officer_id;
     const scheduledDate = payload.next_scheduled_date ?? payload.scheduled_date ?? "";
@@ -803,65 +486,29 @@ export const maintenanceService = {
       next_scheduled_date: scheduledDate,
     };
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/asset-maintenances`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(bodyPayload),
-      });
+    const response = await fetch(`${API_BASE_URL}/asset-maintenances`, {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(bodyPayload),
+    });
 
-      const resJson = await response.json();
+    const resJson = await response.json();
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          clearAuth();
-          throw new Error("Sesi login Anda telah berakhir. Silakan login kembali.");
-        }
-        const errorMsg =
-          resJson.message ||
-          (resJson.errors
-            ? Object.values(resJson.errors).flat().join(", ")
-            : "Gagal membuat jadwal maintenance.");
-        throw new Error(errorMsg);
+    if (!response.ok) {
+      if (response.status === 401) {
+        clearAuth();
+        throw new Error("Sesi login Anda telah berakhir. Silakan login kembali.");
       }
-
-      const createdItem: ApiMaintenanceItem = resJson.data;
-      return mapApiMaintenanceToItem(createdItem);
-    } catch (err) {
-      if (
-        err instanceof Error &&
-        !err.message.includes("Failed to fetch") &&
-        !err.message.includes("NetworkError")
-      ) {
-        throw err;
-      }
-
-      console.warn("API maintenance tidak terhubung, fallback simpan lokal:", err);
-      const formattedDate = formatDateDisplay(scheduledDate);
-      const newItem: MaintenanceItem = {
-        id: String(Date.now()),
-        assetCodeId: assetCodeId ? Number(assetCodeId) : undefined,
-        nomorInventaris: extraData?.fullCode || `INV-TIK-${new Date().getFullYear()}`,
-        idBarang: extraData?.fullCode || `AST-TIK-${new Date().getFullYear()}-${assetCodeId}`,
-        namaBarang: extraData?.namaBarang || `Aset #${assetCodeId}`,
-        klasifikasi: "Alat IT",
-        lokasi: extraData?.lokasi || "Gedung Ruangan A",
-        lokasiRuangan: extraData?.lokasiRuangan || "Ruangan Default",
-        jenisPemeliharaan: payload.maintenance_type || "Pembersihan & Pengecekan Rutin",
-        periode: formatPeriod(payload.period),
-        periodeRaw: apiPeriod,
-        tanggalJadwal: formattedDate,
-        tanggalJadwalRaw: scheduledDate,
-        petugas: extraData?.petugasName || `Petugas #${officerId}`,
-        petugasId: officerId,
-        status: "Terjadwal",
-        isActive: true,
-      };
-
-      const existing = getStoredItems();
-      saveStoredItems([newItem, ...existing]);
-      return newItem;
+      const errorMsg =
+        resJson.message ||
+        (resJson.errors
+          ? Object.values(resJson.errors).flat().join(", ")
+          : "Gagal membuat jadwal maintenance.");
+      throw new Error(errorMsg);
     }
+
+    const createdItem: ApiMaintenanceItem = resJson.data;
+    return mapApiMaintenanceToItem(createdItem);
   },
 
   // Update jadwal yang sudah ada ke API backend
@@ -888,59 +535,25 @@ export const maintenanceService = {
       bodyPayload.assigned_officer_id = payload.assigned_officer_id;
     if (payload.is_active !== undefined) bodyPayload.is_active = payload.is_active;
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/asset-maintenances/${id}`, {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(bodyPayload),
-      });
+    const response = await fetch(`${API_BASE_URL}/asset-maintenances/${id}`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(bodyPayload),
+    });
 
-      const resJson = await response.json();
+    const resJson = await response.json();
 
-      if (!response.ok) {
-        const errorMsg =
-          resJson.message ||
-          (resJson.errors
-            ? Object.values(resJson.errors).flat().join(", ")
-            : "Gagal memperbarui jadwal.");
-        throw new Error(errorMsg);
-      }
-
-      const updatedItem: ApiMaintenanceItem = resJson.data;
-      return mapApiMaintenanceToItem(updatedItem);
-    } catch (err) {
-      if (
-        err instanceof Error &&
-        !err.message.includes("Failed to fetch") &&
-        !err.message.includes("NetworkError")
-      ) {
-        throw err;
-      }
-
-      console.warn("API maintenance tidak terhubung, fallback update lokal:", err);
-      const items = getStoredItems();
-      const index = items.findIndex((item) => String(item.id) === String(id));
-      if (index !== -1) {
-        let formattedDate = items[index].tanggalJadwal;
-        if (scheduledDate) {
-          formattedDate = formatDateDisplay(scheduledDate);
-        }
-
-        items[index] = {
-          ...items[index],
-          jenisPemeliharaan: maintenanceType ?? items[index].jenisPemeliharaan,
-          periode: rawPeriod ? formatPeriod(rawPeriod) : items[index].periode,
-          periodeRaw: apiPeriod ?? items[index].periodeRaw,
-          tanggalJadwal: formattedDate,
-          tanggalJadwalRaw: scheduledDate ?? items[index].tanggalJadwalRaw,
-          petugas: payload.petugas ?? items[index].petugas,
-          petugasId: payload.assigned_officer_id ?? items[index].petugasId,
-        };
-        saveStoredItems(items);
-        return items[index];
-      }
-      return null;
+    if (!response.ok) {
+      const errorMsg =
+        resJson.message ||
+        (resJson.errors
+          ? Object.values(resJson.errors).flat().join(", ")
+          : "Gagal memperbarui jadwal.");
+      throw new Error(errorMsg);
     }
+
+    const updatedItem: ApiMaintenanceItem = resJson.data;
+    return mapApiMaintenanceToItem(updatedItem);
   },
 
   recordMaintenanceLog: async (
@@ -965,68 +578,30 @@ export const maintenanceService = {
       formData.append("photo", payload.photo);
     }
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/asset-maintenances/${maintenanceId}/logs`, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: formData,
-      });
+    const response = await fetch(`${API_BASE_URL}/asset-maintenances/${maintenanceId}/logs`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: formData,
+    });
 
-      const resJson = await response.json().catch(() => ({}));
+    const resJson = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          clearAuth();
-          throw new Error("Sesi login Anda telah berakhir. Silakan login kembali.");
-        }
-        const errorMsg =
-          resJson.message ||
-          (resJson.errors
-            ? Object.values(resJson.errors).flat().join(", ")
-            : "Gagal mencatat hasil maintenance.");
-        throw new Error(errorMsg);
+    if (!response.ok) {
+      if (response.status === 401) {
+        clearAuth();
+        throw new Error("Sesi login Anda telah berakhir. Silakan login kembali.");
       }
-
-      return await maintenanceService.getMaintenanceById(maintenanceId);
-    } catch (err) {
-      if (
-        err instanceof Error &&
-        !err.message.includes("Failed to fetch") &&
-        !err.message.includes("NetworkError") &&
-        !err.message.includes("403")
-      ) {
-        throw err;
-      }
-
-      console.warn("API record log fallback lokal:", err);
-      const items = getStoredItems();
-      const index = items.findIndex((item) => String(item.id) === String(maintenanceId));
-      if (index !== -1) {
-        items[index] = {
-          ...items[index],
-          status: "Selesai",
-          hasilMaintenance: {
-            uraianPekerjaan: payload.work_description,
-            hasilPemeliharaan: payload.maintenance_result,
-            kondisiPasca: payload.post_maintenance_condition,
-            waktuMulai: formatDateDisplay(payload.started_at),
-            waktuSelesai: formatDateDisplay(payload.completed_at),
-            fotoHasil: payload.photo
-              ? {
-                  namaFile: payload.photo.name,
-                  ukuranFile: `${(payload.photo.size / 1024).toFixed(0)} KB`,
-                  url: URL.createObjectURL(payload.photo),
-                }
-              : undefined,
-          },
-        };
-        saveStoredItems(items);
-        return items[index];
-      }
-      return null;
+      const errorMsg =
+        resJson.message ||
+        (resJson.errors
+          ? Object.values(resJson.errors).flat().join(", ")
+          : "Gagal mencatat hasil maintenance.");
+      throw new Error(errorMsg);
     }
+
+    return await maintenanceService.getMaintenanceById(maintenanceId);
   },
 };
