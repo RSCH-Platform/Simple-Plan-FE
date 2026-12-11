@@ -203,8 +203,14 @@ export default function ReportPage() {
     return <Navigate to="/unauthorized" replace />;
   }
 
+  const isSarprasCoordinator = user?.role === "koordinator-sarpras";
+
   return (
-    <ReportPageContent key={String(user?.role)} canAccessDesignReport={canAccessDesignReport} />
+    <ReportPageContent
+      key={String(user?.role)}
+      canAccessDesignReport={canAccessDesignReport}
+      isSarprasCoordinator={isSarprasCoordinator}
+    />
   );
 }
 
@@ -214,13 +220,17 @@ export default function ReportPage() {
 
 interface ReportPageContentProps {
   canAccessDesignReport: boolean;
+  isSarprasCoordinator: boolean;
 }
 
 // =====================================
 // REPORT PAGE CONTENT
 // =====================================
 
-function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
+function ReportPageContent({
+  canAccessDesignReport,
+  isSarprasCoordinator,
+}: ReportPageContentProps) {
   // =====================================
   // ROLE BASED MODULE ACCESS
   // =====================================
@@ -241,9 +251,14 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
   // STATES
   // =====================================
 
-  const [draft, setDraft] = useState<Filters>(initialFilters);
+  const roleInitialFilters: Filters = {
+    ...initialFilters,
+    service: isSarprasCoordinator ? "sarpras" : "all",
+  };
 
-  const [applied, setApplied] = useState<Filters>(initialFilters);
+  const [draft, setDraft] = useState<Filters>(roleInitialFilters);
+
+  const [applied, setApplied] = useState<Filters>(roleInitialFilters);
 
   const [error, setError] = useState("");
 
@@ -353,7 +368,10 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
     setError("");
     setLoading(true);
     setData(null);
-    setApplied({ ...draft });
+    setApplied({
+      ...draft,
+      service: isSarprasCoordinator ? "sarpras" : draft.service,
+    });
     setShowAllCategories(false);
   }
 
@@ -374,6 +392,8 @@ function ReportPageContent({ canAccessDesignReport }: ReportPageContentProps) {
       ...applied,
 
       module,
+
+      service: isSarprasCoordinator ? "sarpras" : applied.service,
 
       startDate: applied.startDate || initialFilters.startDate,
 
