@@ -113,7 +113,7 @@ GitHub Actions menjalankan validasi frontend menggunakan Node.js, `npm ci`, `npm
 
 Pada konfigurasi yang telah diperiksa, push ke `main`, `develop`, `feature/**`, `fix/**`, `refactor/**`, dan `ci/**` memicu CI; Pull Request menuju `main` atau `develop` juga memicu CI. Push ke branch `docs/**` tidak termasuk trigger tersebut, tetapi Pull Request ke branch tujuan yang sesuai tetap menjalankan CI. Workflow juga dapat dijalankan secara manual sesuai izin repository.
 
-Jika pemeriksaan gagal, buka log GitHub Actions, identifikasi tahap yang gagal, lakukan perbaikan pada branch kerja, dan jalankan kembali validasi. Keberhasilan CI tidak sama dengan keberhasilan deployment atau pengujian integrasi.
+Jika pemeriksaan gagal, buka log GitHub Actions, identifikasi tahap yang gagal, lakukan perbaikan pada branch kerja, dan jalankan kembali validasi. Keberhasilan CI tidak sama dengan keberhasilan deployment atau pengujian integrasi. Untuk detail pipeline CI dan CD (`.github/workflows/cd.yml`), lihat [CI-CD.md](docs/CI-CD.md).
 
 ## 7. Keamanan dan integrasi
 
@@ -134,4 +134,4 @@ Jika pemeriksaan gagal, buka log GitHub Actions, identifikasi tahap yang gagal, 
 
 ## 9. Pemeliharaan dokumentasi
 
-Perbarui dokumen teknis ketika struktur, konfigurasi, pipeline, atau prosedur pengembangan berubah. Dokumentasikan batasan yang masih diketahui tanpa mencampurkan riwayat pekerjaan individu. Untuk diagnosis masalah, gunakan [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Untuk strategi branch, lihat [ADR-001](docs/decisions/001-git-workflow.md).
+Perbarui dokumen teknis ketika struktur, konfigurasi, pipeline, atau prosedur pengembangan berubah. Dokumentasikan batasan yang masih diketahui tanpa mencampurkan riwayat pekerjaan individu. Untuk panduan instalasi, deployment, maintenance, dan diagnosis masalah, lihat [INSTALLATION.md](docs/INSTALLATION.md), [DEPLOYMENT.md](docs/DEPLOYMENT.md), [MAINTENANCE.md](docs/MAINTENANCE.md), dan [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Untuk strategi branch, lihat [ADR-001](docs/decisions/001-git-workflow.md).

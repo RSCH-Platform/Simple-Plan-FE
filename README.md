@@ -18,16 +18,16 @@ Ketersediaan menu dan aktivitas mengikuti hak akses pengguna.
 
 ## Teknologi
 
-| Teknologi               | Kegunaan                                 |
-| ----------------------- | ---------------------------------------- |
-| React                   | Antarmuka pengguna                       |
-| TypeScript              | Pengembangan dengan pemeriksaan tipe     |
-| Vite                    | Development server dan production build  |
-| Tailwind CSS            | Styling dan responsive layout            |
-| React Router DOM        | Routing aplikasi                         |
-| npm                     | Pengelolaan dependencies                 |
-| ESLint, Prettier, Husky | Validasi kode, formatting, dan Git hooks |
-| GitHub Actions          | Validasi kode otomatis                   |
+| Teknologi               | Kegunaan                                   |
+| ----------------------- | ------------------------------------------ |
+| React                   | Antarmuka pengguna                         |
+| TypeScript              | Pengembangan dengan pemeriksaan tipe       |
+| Vite                    | Development server dan production build    |
+| Tailwind CSS            | Styling dan responsive layout              |
+| React Router DOM        | Routing aplikasi                           |
+| npm                     | Pengelolaan dependencies                   |
+| ESLint, Prettier, Husky | Validasi kode, formatting, dan Git hooks   |
+| GitHub Actions          | Validasi kode (CI) dan build artifact (CD) |
 
 Versi dependencies dan konfigurasi selengkapnya tersedia pada [CONFIGURATION.md](docs/CONFIGURATION.md).
 
@@ -114,9 +114,13 @@ Pengembangan dilakukan melalui branch kerja yang dibuat dari `develop` dan diint
 
 ## Dokumentasi
 
+- [Panduan instalasi](docs/INSTALLATION.md)
 - [Panduan kontribusi](CONTRIBUTING.md)
 - [Konfigurasi aplikasi](docs/CONFIGURATION.md)
 - [Arsitektur frontend](docs/ARCHITECTURE.md)
+- [Pipeline CI/CD](docs/CI-CD.md)
+- [Prosedur deployment](docs/DEPLOYMENT.md)
+- [Panduan maintenance](docs/MAINTENANCE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [ADR-001: Strategi Git workflow](docs/decisions/001-git-workflow.md)
 - [ADR-002: Coding convention](docs/decisions/002-coding-convention.md)
