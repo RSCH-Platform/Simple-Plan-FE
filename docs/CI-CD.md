@@ -133,7 +133,81 @@ Panduan diagnosis lebih lanjut tersedia pada [TROUBLESHOOTING.md](./TROUBLESHOOT
 
 ## Bagian B — Continuous Delivery (CD)
 
-_Bagian ini disediakan untuk dilengkapi berdasarkan implementasi workflow CD yang aktual. Konfigurasi, trigger, pengemasan, pengelolaan artifact, dan hasil validasi CD belum didokumentasikan di sini._
+Continuous Delivery bertujuan menyediakan paket aplikasi frontend siap uji (`dist/`) secara otomatis sebagai GitHub Actions build artifact setelah validasi CI berhasil.
+
+> **Catatan status:** Workflow CD telah ditambahkan pada `.github/workflows/cd.yml` (branch `ci/setup-cd`) untuk menghasilkan build artifact `dist/` secara otomatis setelah CI berhasil. Pembuatan Docker image dan deployment otomatis ke server production belum termasuk ruang lingkup tahap ini.
+
+### B.1 Pembagian tanggung jawab CD
+
+| Aktivitas                             | Penanggung Jawab | Reviewer     |
+| ------------------------------------- | ---------------- | ------------ |
+| Konfigurasi Continuous Delivery       | FE2              | FE1          |
+| Pengemasan dan pengunduhan artifact   | FE2              | FE1          |
+| Pengujian build artifact secara lokal | FE1 dan FE2      | Cross Review |
+| Penanganan kegagalan pipeline         | FE1 dan FE2      | Cross Review |
+| Bukti pengujian dan validasi akhir    | FE1 dan FE2      | Cross Review |
+
+### B.2 Konfigurasi workflow CD
+
+File target: `.github/workflows/cd.yml` (atau job lanjutan yang bergantung pada keberhasilan job `ci`).
+
+| Parameter       | Konfigurasi rencana                                              |
+| --------------- | ---------------------------------------------------------------- |
+| Nama workflow   | `CD`                                                             |
+| Job             | `Build & Upload Artifact` (`cd`)                                 |
+| Runner          | `ubuntu-latest`                                                  |
+| Permission      | `contents: read`                                                 |
+| Node.js         | `22.22.0`                                                        |
+| Ketergantungan  | Hanya berjalan setelah workflow/job **CI** berhasil              |
+| Output paket    | Folder hasil production build `dist/`                            |
+| Upload artifact | `actions/upload-artifact`                                        |
+| Keamanan        | Tidak menyertakan file `.env`, token, atau kredensial production |
+
+### B.3 Trigger dan alur Continuous Delivery
+
+| Event                   | Branch / kondisi                                                       |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `workflow_run` / `push` | Branch `develop` dan `main` setelah pemeriksaan CI dinyatakan berhasil |
+| `workflow_dispatch`     | Eksekusi manual apabila diperlukan untuk pengujian ulang artifact      |
+
+```mermaid
+flowchart TD
+    A[Push ke develop / main] --> B[Workflow CI berjalan]
+    B -->|Berhasil| C[Checkout repository]
+    B -. Gagal .-> X[CD tidak dijalankan]
+    C --> D[Setup Node.js dan npm cache]
+    D --> E[npm ci]
+    E --> F[npm run build]
+    F --> G[Upload artifact dist/]
+    G --> H[Artifact siap diunduh dan diuji lokal]
+```
+
+### B.4 Pengemasan dan pengunduhan build artifact
+
+1. **Pengemasan otomatis:** Workflow CD menjalankan `npm run build` (`tsc -b && vite build`) untuk menghasilkan paket statis pada direktori `dist/`, lalu mengunggahnya menggunakan `actions/upload-artifact` tanpa menyertakan file `.env` maupun kredensial.
+2. **Pengunduhan artifact dari GitHub Actions:**
+   1. Buka repository frontend di GitHub dan masuk ke tab **Actions**.
+   2. Pilih workflow **CD** (atau run yang sesuai dengan commit pada branch `develop`/`main`).
+   3. Gulir ke bagian **Artifacts**.
+   4. Unduh file zip build artifact frontend dan ekstrak ke folder lokal.
+3. **Pengujian lokal singkat:** Jalankan hasil ekstrak `dist/` menggunakan web server lokal (mis. `npx serve dist` atau `npm run preview` dari hasil build lokal), lalu periksa tampilan, routing SPA, serta koneksi API apabila backend tersedia.
+
+### B.5 Penanganan kegagalan CD
+
+| Gejala                                  | Pemeriksaan / tindakan                                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Workflow CD tidak berjalan              | Pastikan event berasal dari `push` ke `develop`/`main` dan pemeriksaan **CI** pada commit tersebut berhasil. |
+| Build artifact gagal diunggah           | Periksa output `dist/`, konfigurasi `path` pada `actions/upload-artifact`, dan permission workflow.          |
+| Artifact kosong atau halaman blank      | Periksa hasil `npm run build`, konfigurasi base path Vite, dan ketersediaan `VITE_API_BASE_URL` saat build.  |
+| File `.env` / kredensial ikut terunggah | Pastikan `path` upload hanya mengarah ke `dist/` dan tidak menyertakan file environment atau secret.         |
+
+### B.6 Bukti pengujian & kriteria selesai CD
+
+- [ ] File konfigurasi CD (`.github/workflows/cd.yml`) telah dibuat di branch `ci/setup-cd` dan di-review **FE1**.
+- [ ] Pipeline CD hanya berjalan setelah **CI** berhasil pada branch `develop` / `main`.
+- [ ] Build artifact `dist/` berhasil dibuat, diunggah, dan tidak memuat kredensial maupun file `.env`.
+- [ ] **FE1** dan **FE2** telah mengunduh serta menguji build artifact secara lokal.
+- [ ] Pull Request, log GitHub Actions, dan screenshot bukti pengujian telah terdokumentasi.
 
 ## Referensi internal
 
