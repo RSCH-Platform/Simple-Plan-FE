@@ -1,57 +1,57 @@
-// @vitest-environment jsdom
-import "@testing-library/jest-dom/vitest";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { DashboardStatCard } from "../types/dashboard.types";
 
-const mockNavigate = vi.fn();
-const mockOpenNotificationDrawer = vi.fn();
-const mockUseAuth = vi.fn();
-const mockApiFetch = vi.fn();
+const mockNavigate = jest.fn();
+const mockOpenNotificationDrawer = jest.fn();
+const mockUseAuth = jest.fn();
+const mockApiFetch = jest.fn();
 
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => mockNavigate,
+}));
 
-vi.mock("@/features/notification/utils/notificationEvents", () => ({
+jest.mock("@/features/notification/utils/notificationEvents", () => ({
   openNotificationDrawer: () => mockOpenNotificationDrawer(),
 }));
 
-vi.mock("@/features/auth-login/context/AuthContext", () => ({
+jest.mock("@/features/auth-login/context/AuthContext", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-vi.mock("@/lib/apiFetch", () => ({
+jest.mock("@/lib/apiFetch", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-vi.mock("@/features/auth-login/services/authStorage", () => ({
+jest.mock("@/features/auth-login/services/authStorage", () => ({
   getToken: () => "test-token",
 }));
 
-vi.mock("../components/super-admin/SuperAdminDashboard", () => ({
+jest.mock("../components/super-admin/SuperAdminDashboard", () => ({
+  __esModule: true,
   default: () => <div data-testid="super-admin-dashboard">Super Admin Dashboard</div>,
 }));
-vi.mock("../components/manajemen/ManajemenDashboard", () => ({
+jest.mock("../components/manajemen/ManajemenDashboard", () => ({
+  __esModule: true,
   default: () => <div data-testid="manajemen-dashboard">Manajemen Dashboard</div>,
 }));
-vi.mock("../components/koordinator-sarpras/KoordinatorSarprasDashboard", () => ({
+jest.mock("../components/koordinator-sarpras/KoordinatorSarprasDashboard", () => ({
+  __esModule: true,
   default: () => (
     <div data-testid="koordinator-sarpras-dashboard">Koordinator Sarpras Dashboard</div>
   ),
 }));
-vi.mock("../components/petugas-tik/PetugasTikDashboard", () => ({
+jest.mock("../components/petugas-tik/PetugasTikDashboard", () => ({
+  __esModule: true,
   default: () => <div data-testid="petugas-tik-dashboard">Petugas TIK Dashboard</div>,
 }));
-vi.mock("../components/petugas-sarpras/PetugasSarprasDashboard", () => ({
+jest.mock("../components/petugas-sarpras/PetugasSarprasDashboard", () => ({
+  __esModule: true,
   default: () => <div data-testid="petugas-sarpras-dashboard">Petugas Sarpras Dashboard</div>,
 }));
-vi.mock("../components/user/UserDashboard", () => ({
+jest.mock("../components/user/UserDashboard", () => ({
+  __esModule: true,
   default: () => <div data-testid="user-dashboard">User Dashboard</div>,
 }));
 
@@ -59,8 +59,16 @@ import StatCard from "../components/super-admin/StatCard";
 import DashboardPage from "./DashboardPage";
 import { dashboardService, normalizeDashboardVariant } from "../services/dashboardService";
 
+function createJsonResponse(body: unknown, ok = true): Response {
+  return {
+    ok,
+    status: ok ? 200 : 500,
+    json: async () => body,
+  } as Response;
+}
+
 beforeEach(() => {
-  vi.clearAllMocks();
+  jest.clearAllMocks();
 });
 
 afterEach(() => {
@@ -144,7 +152,7 @@ describe("StatCard", () => {
     );
 
     fireEvent.click(screen.getByText("Notifikasi Belum Dibaca"));
-    expect(mockOpenNotificationDrawer).toHaveBeenCalledOnce();
+    expect(mockOpenNotificationDrawer).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
@@ -174,62 +182,53 @@ describe("dashboardService.getDashboardData", () => {
   it("maps summary, charts, maintenances, and notifications for super-admin", async () => {
     mockApiFetch
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: {
-              variant: "super-admin",
-              summary: {
-                jumlah_tiket_baru: 5,
-                jumlah_tiket_diproses: 3,
-                jumlah_request_desain_baru: 0,
-                jumlah_aset_rusak: 2,
-                jumlah_jadwal_maintenance_minggu_ini: 4,
-              },
-              charts: {
-                tren_tiket_per_bulan: { "2026-11": 10, "2026-12": 15 },
-                komposisi_status_aset: {
-                  Digunakan: 20,
-                  "Tidak Digunakan": 5,
-                  Rusak: 2,
-                  Dipinjam: 1,
-                },
+        createJsonResponse({
+          data: {
+            variant: "super-admin",
+            summary: {
+              jumlah_tiket_baru: 5,
+              jumlah_tiket_diproses: 3,
+              jumlah_request_desain_baru: 0,
+              jumlah_aset_rusak: 2,
+              jumlah_jadwal_maintenance_minggu_ini: 4,
+            },
+            charts: {
+              tren_tiket_per_bulan: { "2026-11": 10, "2026-12": 15 },
+              komposisi_status_aset: {
+                Digunakan: 20,
+                "Tidak Digunakan": 5,
+                Rusak: 2,
+                Dipinjam: 1,
               },
             },
-          }),
-          { status: 200 },
-        ),
+          },
+        }),
       )
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: [
-              {
-                id: 11,
-                next_scheduled_date: "2026-12-20T00:00:00Z",
-                status: "terjadwal",
-                asset_code: { asset_item: { name: "Router IGD" } },
-                assigned_officer: { name: "Budi" },
-              },
-            ],
-          }),
-          { status: 200 },
-        ),
+        createJsonResponse({
+          data: [
+            {
+              id: 11,
+              next_scheduled_date: "2026-12-20T00:00:00Z",
+              status: "terjadwal",
+              asset_code: { asset_item: { name: "Router IGD" } },
+              assigned_officer: { name: "Budi" },
+            },
+          ],
+        }),
       )
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: [
-              {
-                id: 101,
-                title: "Tiket baru masuk",
-                created_at: new Date().toISOString(),
-                is_read: false,
-              },
-            ],
-            unread_count: 1,
-          }),
-          { status: 200 },
-        ),
+        createJsonResponse({
+          data: [
+            {
+              id: 101,
+              title: "Tiket baru masuk",
+              created_at: new Date().toISOString(),
+              is_read: false,
+            },
+          ],
+          unread_count: 1,
+        }),
       );
 
     const result = await dashboardService.getDashboardData("super-admin");
@@ -259,16 +258,11 @@ describe("dashboardService.getDashboardData", () => {
   it("does not fetch maintenance schedules for user role", async () => {
     mockApiFetch
       .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            data: { variant: "user", summary: { jumlah_tiket_aktif: 2 } },
-          }),
-          { status: 200 },
-        ),
+        createJsonResponse({
+          data: { variant: "user", summary: { jumlah_tiket_aktif: 2 } },
+        }),
       )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ data: [], unread_count: 4 }), { status: 200 }),
-      );
+      .mockResolvedValueOnce(createJsonResponse({ data: [], unread_count: 4 }));
 
     const result = await dashboardService.getDashboardData("user");
 
