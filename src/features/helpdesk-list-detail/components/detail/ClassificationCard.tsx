@@ -148,6 +148,7 @@ export default function ClassificationCard({
                         setKategoriSarprasError("");
                       }
                     }}
+                    searchable
                     placeholder="Pilih kategori sarpras"
                     className="w-full"
                     error={kategoriSarprasError}
@@ -179,6 +180,8 @@ export default function ClassificationCard({
                           setKategoriMutuError("");
                         }
                       }}
+                      searchable
+
                       placeholder="Pilih kategori mutu"
                       className="w-full"
                       error={kategoriMutuError}
@@ -223,6 +226,7 @@ export default function ClassificationCard({
                           setCustomITTagError("");
                         }
                       }}
+                      searchable
                       placeholder="Pilih tags IT"
                       className="w-full"
                       error={tagsITError}
