@@ -30,10 +30,6 @@ export default function CreateHelpdeskTicketPage() {
   const routerLocation = useLocation();
   const navigate = useNavigate();
 
-  // ==========================================
-  // TERIMA DATA ASET HASIL SCAN
-  // ==========================================
-
   const initialScannedAsset =
     (
       routerLocation.state as {
@@ -43,8 +39,6 @@ export default function CreateHelpdeskTicketPage() {
 
   const [scannedAsset, setScannedAsset] = useState<AssetByUid | null>(initialScannedAsset);
 
-  // Menghapus state navigasi agar tidak digunakan
-  // kembali setelah reset atau tiket berhasil dibuat.
   const clearScannedAsset = useCallback(() => {
     setScannedAsset(null);
 
@@ -62,29 +56,14 @@ export default function CreateHelpdeskTicketPage() {
 
   const isSuperAdmin = user?.role === "super-admin";
 
-  // ==========================================
-  // STATE PENCARIAN USER
-  // ==========================================
-
   const [searchedUsers, setSearchedUsers] = useState<SearchedUser[]>([]);
-
   const [isSearchingUsers, setIsSearchingUsers] = useState(false);
-
   const [searchUsersError, setSearchUsersError] = useState("");
-
   const [showUserResults, setShowUserResults] = useState(false);
-
-  // ==========================================
-  // STATE SUBMIT
-  // ==========================================
 
   const [submitError, setSubmitError] = useState("");
   const [createdTicketNumber, setCreatedTicketNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // ==========================================
-  // STATE FORM
-  // ==========================================
 
   const [form, setForm] = useState<HelpdeskTicketForm>(() => ({
     reporterName: user?.nama ?? "",
@@ -92,7 +71,6 @@ export default function CreateHelpdeskTicketPage() {
     category:
       initialScannedAsset?.classification?.trim().toLowerCase() === "tik" ? "tik" : "sarpras",
 
-    // Data dari hasil scan, jika tersedia
     assetId: initialScannedAsset?.id ?? null,
     inventoryNumber: initialScannedAsset?.code ?? "",
     inventoryName: initialScannedAsset?.name ?? "",
@@ -106,50 +84,20 @@ export default function CreateHelpdeskTicketPage() {
     evidence: null,
   }));
 
-  // ==========================================
-  // STATE VALIDASI
-  // ==========================================
-
   const [errors, setErrors] = useState<Partial<Record<keyof HelpdeskTicketForm, string>>>({});
-
-  // ==========================================
-  // SUCCESS MODAL
-  // ==========================================
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-  // ==========================================
-  // RESET FORM
-  // ==========================================
+  const handleSuccessClose = () => {
+    setShowSuccessModal(false);
 
-  const resetForm = () => {
-    clearScannedAsset();
+    const destination = isSuperAdmin ? `/helpdesk/${form.category}` : "/helpdesk";
 
-    setForm({
-      reporterName: user?.nama ?? "",
-      selectedReporterId: user?.id ? String(user.id) : "",
-      category: "sarpras",
-      assetId: null,
-      inventoryNumber: "",
-      inventoryName: "",
-      brandSeries: "",
-      reporterUnit: user?.unit_user ?? null,
-      inventoryUnit: null,
-      location: "",
-      issueDescription: "",
-      evidence: null,
+    navigate(destination, {
+      replace: true,
+      state: null,
     });
-
-    setErrors({});
-    setSearchedUsers([]);
-    setSearchUsersError("");
-    setShowUserResults(false);
-    setSubmitError("");
   };
-
-  // ==========================================
-  // UBAH PELAPOR
-  // ==========================================
 
   const handleReporterSearchChange = (value: string) => {
     setForm((prev) => ({
@@ -162,6 +110,7 @@ export default function CreateHelpdeskTicketPage() {
     setSearchedUsers([]);
     setShowUserResults(true);
     setSearchUsersError("");
+    setIsSearchingUsers(false);
 
     setErrors((prev) => ({
       ...prev,
@@ -169,10 +118,6 @@ export default function CreateHelpdeskTicketPage() {
       reporterUnit: undefined,
     }));
   };
-
-  // ==========================================
-  // SEARCH USER SUPER ADMIN
-  // ==========================================
 
   useEffect(() => {
     if (!isSuperAdmin) return;
@@ -215,20 +160,12 @@ export default function CreateHelpdeskTicketPage() {
     };
   }, [form.reporterName, form.selectedReporterId, isSuperAdmin, showUserResults]);
 
-  // ==========================================
-  // UBAH KATEGORI
-  // ==========================================
-
   const handleCategoryChange = (value: HelpdeskCategory) => {
     setForm((prev) => ({
       ...prev,
       category: value,
     }));
   };
-
-  // ==========================================
-  // UPDATE FIELD
-  // ==========================================
 
   const updateField = useCallback(
     <K extends keyof HelpdeskTicketForm>(field: K, value: HelpdeskTicketForm[K]) => {
@@ -244,10 +181,6 @@ export default function CreateHelpdeskTicketPage() {
     },
     [],
   );
-
-  // ==========================================
-  // RESET PILIHAN INVENTARIS
-  // ==========================================
 
   const handleResetInventory = () => {
     clearScannedAsset();
@@ -269,10 +202,6 @@ export default function CreateHelpdeskTicketPage() {
     }));
   };
 
-  // ==========================================
-  // VALIDASI FORM
-  // ==========================================
-
   const validateForm = () => {
     const newErrors: Partial<Record<keyof HelpdeskTicketForm, string>> = {};
 
@@ -290,7 +219,6 @@ export default function CreateHelpdeskTicketPage() {
       newErrors.issueDescription = "Deskripsi kendala wajib diisi!";
     }
 
-    // Periksa ID aset bila inventaris dipilih.
     const assetId = form.assetId === null || form.assetId === "" ? null : Number(form.assetId);
 
     const isValidAssetId = assetId !== null && Number.isSafeInteger(assetId) && assetId > 0;
@@ -310,14 +238,10 @@ export default function CreateHelpdeskTicketPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // ==========================================
-  // SUBMIT FORM
-  // ==========================================
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (isSubmitting || showSuccessModal) return;
 
     if (!validateForm()) return;
 
@@ -341,8 +265,6 @@ export default function CreateHelpdeskTicketPage() {
       });
 
       setCreatedTicketNumber(response.data?.ticket_number ?? "");
-
-      resetForm();
       setShowSuccessModal(true);
     } catch (err: unknown) {
       console.error(err);
@@ -356,10 +278,6 @@ export default function CreateHelpdeskTicketPage() {
     }
   };
 
-  // ==========================================
-  // PILIH PELAPOR
-  // ==========================================
-
   const handleSelectReporter = (selectedUser: SearchedUser) => {
     setForm((prev) => ({
       ...prev,
@@ -371,16 +289,18 @@ export default function CreateHelpdeskTicketPage() {
     setShowUserResults(false);
     setSearchedUsers([]);
     setSearchUsersError("");
-  };
+    setIsSearchingUsers(false);
 
-  // ==========================================
-  // RENDER - UI TETAP
-  // ==========================================
+    setErrors((prev) => ({
+      ...prev,
+      reporterName: undefined,
+      reporterUnit: undefined,
+    }));
+  };
 
   return (
     <div className="min-h-full bg-background">
       <div className="mx-auto w-full max-w-250 px-6 py-5 sm:px-6 lg:px-0">
-        {/* Page heading */}
         <div className="mb-5 flex items-center gap-3">
           <button
             type="button"
@@ -394,7 +314,6 @@ export default function CreateHelpdeskTicketPage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          {/* Informasi Pelapor */}
           <TicketSection title="Informasi Pelapor">
             <ReporterSection
               reporterName={form.reporterName}
@@ -414,7 +333,6 @@ export default function CreateHelpdeskTicketPage() {
             />
           </TicketSection>
 
-          {/* Data Inventaris */}
           <TicketSection title="Data Inventaris">
             <InventorySection
               unit={form.inventoryUnit}
@@ -433,7 +351,6 @@ export default function CreateHelpdeskTicketPage() {
             />
           </TicketSection>
 
-          {/* Detail Kendala */}
           <TicketSection title="Detail Kendala">
             <TextArea
               label="Deskripsi Kendala"
@@ -446,7 +363,6 @@ export default function CreateHelpdeskTicketPage() {
             />
           </TicketSection>
 
-          {/* Foto Bukti */}
           <TicketSection title="Foto Bukti Awal">
             <EvidenceSection
               value={form.evidence}
@@ -460,30 +376,27 @@ export default function CreateHelpdeskTicketPage() {
             </div>
           )}
 
-          {/* Submit */}
           <div className="flex w-full items-center pb-6">
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || showSuccessModal}
               label={isSubmitting ? "Mengirim..." : "Kirim Tiket"}
               className="w-full"
             />
           </div>
         </form>
 
-        {/* Success Modal */}
         <Modal
           show={showSuccessModal}
-          onClose={() => setShowSuccessModal(false)}
+          onClose={handleSuccessClose}
           closeable
           showHeader={false}
           maxWidth="sm"
         >
           <div className="relative px-8 py-8 text-center">
-            {/* Tombol close */}
             <button
               type="button"
-              onClick={() => setShowSuccessModal(false)}
+              onClick={handleSuccessClose}
               aria-label="Tutup"
               className="
                 absolute right-4 top-4
@@ -496,7 +409,6 @@ export default function CreateHelpdeskTicketPage() {
               <IconX size={18} strokeWidth={1.7} />
             </button>
 
-            {/* Icon berhasil */}
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/10">
               <IconCircleCheck
                 size={26}
@@ -505,17 +417,14 @@ export default function CreateHelpdeskTicketPage() {
               />
             </div>
 
-            {/* Judul */}
             <h2 className="text-lg font-semibold text-text-title">Berhasil!</h2>
 
-            {/* Deskripsi */}
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">
               {createdTicketNumber
                 ? "Tiket berhasil dibuat dengan nomor tiket"
                 : "Tiket berhasil dibuat!"}
             </p>
 
-            {/* Nomor tiket */}
             {createdTicketNumber && (
               <p className="mt-1.5 text-sm font-semibold text-primary-600 dark:text-blue-400">
                 {createdTicketNumber}
