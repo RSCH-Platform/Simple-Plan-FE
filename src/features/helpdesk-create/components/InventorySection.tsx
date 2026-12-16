@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronUp, PlusCircle, MinusCircle } from "lucide-react";
 
 import Dropdown, { type DropdownOption } from "@/components/ui/ui-template/Dropdown";
 import Button from "@/components/ui/ui-template/Button";
@@ -50,6 +51,8 @@ export default function InventorySection({
 }: InventorySectionProps) {
   const isFromScan = Boolean(scannedAsset);
 
+  const [showInventoryDetails, setShowInventoryDetails] = useState(false);
+
   const [locations, setLocations] = useState<AssetLocation[]>([]);
 
   const [assetResult, setAssetResult] = useState<AssetRequestResult | null>(null);
@@ -59,8 +62,15 @@ export default function InventorySection({
   const [locationError, setLocationError] = useState("");
   const [selectionError, setSelectionError] = useState("");
 
+  const isInventoryExpanded =
+    isFromScan ||
+    showInventoryDetails ||
+    Boolean(inventoryName) ||
+    Boolean(inventoryNumber) ||
+    Boolean(inventoryNumberError);
+
   // ==========================================
-  // LOKASI DARI API BARU (semua halaman)
+  // LOKASI DARI API
   // ==========================================
 
   useEffect(() => {
@@ -100,8 +110,7 @@ export default function InventorySection({
     [locations],
   );
 
-  // Tetap menggunakan prop `unit` agar parent tidak perlu diubah.
-  // Dalam mode MANUAL, isinya adalah ID lokasi (string).
+  // Dalam mode manual, prop unit berisi ID lokasi.
 
   const selectedLocation = useMemo(
     () => locations.find((item) => String(item.id) === unit) ?? null,
@@ -110,11 +119,12 @@ export default function InventorySection({
 
   // ==========================================
   // ASET FISIK BERDASARKAN LOKASI
-  // Tidak memakai API /units atau /assets/search.
   // ==========================================
 
   useEffect(() => {
-    if (isFromScan || !selectedLocation) return;
+    if (isFromScan || !selectedLocation || !isInventoryExpanded) {
+      return;
+    }
 
     const controller = new AbortController();
     const locationId = selectedLocation.id;
@@ -142,11 +152,10 @@ export default function InventorySection({
       });
 
     return () => controller.abort();
-  }, [isFromScan, selectedLocation]);
+  }, [isFromScan, selectedLocation, isInventoryExpanded]);
 
   // ==========================================
   // DERIVED STATE
-  // Menghindari setState sinkron dalam useEffect.
   // ==========================================
 
   const hasSelectedLocation = !isFromScan && selectedLocation !== null;
@@ -154,12 +163,9 @@ export default function InventorySection({
   const hasCurrentAssetResult =
     hasSelectedLocation && assetResult?.locationId === selectedLocation.id;
 
-  const isLoadingAssets = hasSelectedLocation && !hasCurrentAssetResult;
+  const isLoadingAssets = isInventoryExpanded && hasSelectedLocation && !hasCurrentAssetResult;
 
   const assetError = selectionError || (hasCurrentAssetResult ? (assetResult?.error ?? "") : "");
-
-  // Hanya menampilkan aset yang sesuai lokasi aktif.
-  // Data lokasi sebelumnya tidak masuk ke dropdown.
 
   const availableAssets = useMemo(() => {
     if (isFromScan || !selectedLocation || assetResult?.locationId !== selectedLocation.id) {
@@ -177,9 +183,6 @@ export default function InventorySection({
   // ==========================================
   // DROPDOWN NAMA INVENTARIS
   // ==========================================
-
-  // Nama inventaris mengikuti lokasi.
-  // Jika nomor dipilih, nama terkunci pada nomor tersebut.
 
   const nameOptions: DropdownOption[] = useMemo(() => {
     const matching = inventoryNumber
@@ -203,8 +206,6 @@ export default function InventorySection({
   // ==========================================
   // DROPDOWN NOMOR INVENTARIS
   // ==========================================
-
-  // Nomor inventaris mengikuti lokasi dan nama terpilih.
 
   const numberOptions: DropdownOption[] = useMemo(() => {
     const matching = inventoryName
@@ -235,6 +236,7 @@ export default function InventorySection({
     const selected = locations.find((item) => String(item.id) === locationId);
 
     setSelectionError("");
+    setAssetResult(null);
 
     onUnitChange(locationId);
     onLocationChange(selected?.name ?? "");
@@ -258,17 +260,11 @@ export default function InventorySection({
     const matching = availableAssets.filter((asset) => asset.asset_code?.item?.name === name);
 
     if (matching.length === 1) {
-      // Tepat satu aset:
-      // Nomor inventaris dan ID langsung terisi.
-
       onInventoryNumberChange(matching[0].asset_code?.full_code ?? "");
 
       onAssetIdChange(matching[0].id);
       return;
     }
-
-    // Pertahankan nomor sebelumnya hanya jika
-    // masih menunjuk satu aset yang cocok.
 
     const retained = matching.filter((asset) => asset.asset_code?.full_code === inventoryNumber);
 
@@ -299,9 +295,7 @@ export default function InventorySection({
       onInventoryNumberChange(number);
       onInventoryNameChange(asset.asset_code?.item?.name ?? "");
 
-      // ID record /assets yang benar untuk POST /tickets.
-      // Bukan asset_code.id atau item.id.
-
+      // ID record /assets untuk POST /tickets.
       onAssetIdChange(asset.id);
       return;
     }
@@ -318,11 +312,34 @@ export default function InventorySection({
   };
 
   // ==========================================
+  // TOGGLE DETAIL INVENTARIS
+  // ==========================================
+
+  const handleToggleInventory = () => {
+    if (isFromScan) return;
+
+    if (isInventoryExpanded) {
+      // Hapus detail inventaris tanpa menghapus lokasi.
+      onInventoryNameChange("");
+      onInventoryNumberChange("");
+      onAssetIdChange(null);
+
+      setSelectionError("");
+      setAssetResult(null);
+      setShowInventoryDetails(false);
+    } else {
+      setShowInventoryDetails(true);
+    }
+  };
+
+  // ==========================================
   // RESET INVENTARIS
   // ==========================================
 
   const handleReset = () => {
     setSelectionError("");
+    setAssetResult(null);
+    setShowInventoryDetails(false);
 
     if (onResetInventory) {
       onResetInventory();
@@ -337,7 +354,7 @@ export default function InventorySection({
   };
 
   // ==========================================
-  // MODE SCAN - menggunakan data UID
+  // MODE SCAN
   // ==========================================
 
   const scannedLocation = scannedAsset?.location || "—";
@@ -407,85 +424,117 @@ export default function InventorySection({
         )}
       </div>
 
-      {/* NAMA INVENTARIS */}
-      <div className={`flex flex-col gap-2 ${!unit && !isFromScan ? "cursor-not-allowed" : ""}`}>
-        <label className="text-sm font-semibold text-text-secondary">Nama Inventaris</label>
+      {/* TOGGLE DETAIL INVENTARIS */}
+      {!isFromScan && (
+        <button
+          type="button"
+          onClick={handleToggleInventory}
+          aria-expanded={isInventoryExpanded}
+          aria-controls="inventory-details"
+          className="flex w-full items-center justify-between gap-2 text-sm font-medium text-primary-500 transition-colors hover:text-primary-600"
+        >
+          <span className="flex items-center gap-2">
+            {isInventoryExpanded ? <MinusCircle size={16} /> : <PlusCircle size={16} />}
 
-        <div className={!unit && !isFromScan ? "pointer-events-none opacity-60" : ""}>
-          {isFromScan ? (
-            <div className="pointer-events-none">
-              <Dropdown
-                value={scannedName}
-                options={scannedNameOptions}
-                onChange={() => {}}
-                className="w-full"
-              />
+            {isInventoryExpanded
+              ? "Sembunyikan Detail Inventaris"
+              : "Tambahkan Detail Inventaris (Opsional)"}
+          </span>
+
+          {isInventoryExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+      )}
+
+      {/* DETAIL INVENTARIS */}
+      {isInventoryExpanded && (
+        <div id="inventory-details" className="grid grid-cols-1 gap-5">
+          {/* NAMA INVENTARIS */}
+          <div
+            className={`flex flex-col gap-2 ${!unit && !isFromScan ? "cursor-not-allowed" : ""}`}
+          >
+            <label className="text-sm font-semibold text-text-secondary">Nama Inventaris</label>
+
+            <div className={!unit && !isFromScan ? "pointer-events-none opacity-60" : ""}>
+              {isFromScan ? (
+                <div className="pointer-events-none">
+                  <Dropdown
+                    value={scannedName}
+                    options={scannedNameOptions}
+                    onChange={() => {}}
+                    className="w-full"
+                  />
+                </div>
+              ) : (
+                <Dropdown
+                  value={inventoryName}
+                  options={nameOptions}
+                  onChange={handleNameSelect}
+                  placeholder={
+                    isLoadingAssets
+                      ? "Memuat inventaris..."
+                      : unit
+                        ? "Pilih Nama Inventaris"
+                        : "Pilih Lokasi terlebih dahulu"
+                  }
+                  className="w-full"
+                  searchable
+                  searchPlaceholder="Cari nama inventaris..."
+                  sheetTitle="Pilih Nama Inventaris"
+                  mobileSheet
+                />
+              )}
             </div>
-          ) : (
-            <Dropdown
-              value={inventoryName}
-              options={nameOptions}
-              onChange={handleNameSelect}
-              placeholder={
-                isLoadingAssets
-                  ? "Memuat inventaris..."
-                  : unit
-                    ? "Pilih Nama Inventaris"
-                    : "Pilih Lokasi terlebih dahulu"
-              }
-              className="w-full"
-              searchable
-              searchPlaceholder="Cari nama inventaris..."
-              sheetTitle="Pilih Nama Inventaris"
-              mobileSheet
-            />
-          )}
-        </div>
-      </div>
+          </div>
 
-      {/* NOMOR INVENTARIS */}
-      <div className={`flex flex-col gap-2 ${!unit && !isFromScan ? "cursor-not-allowed" : ""}`}>
-        <label className="text-sm font-semibold text-text-secondary">No. Inventaris</label>
+          {/* NOMOR INVENTARIS */}
+          <div
+            className={`flex flex-col gap-2 ${!unit && !isFromScan ? "cursor-not-allowed" : ""}`}
+          >
+            <label className="text-sm font-semibold text-text-secondary">No. Inventaris</label>
 
-        <div className={!unit && !isFromScan ? "pointer-events-none opacity-60" : ""}>
-          {isFromScan ? (
-            <div className="pointer-events-none">
-              <Dropdown
-                value={scannedNumber}
-                options={scannedNumberOptions}
-                onChange={() => {}}
-                className="w-full"
-              />
+            <div className={!unit && !isFromScan ? "pointer-events-none opacity-60" : ""}>
+              {isFromScan ? (
+                <div className="pointer-events-none">
+                  <Dropdown
+                    value={scannedNumber}
+                    options={scannedNumberOptions}
+                    onChange={() => {}}
+                    className="w-full"
+                  />
+                </div>
+              ) : (
+                <Dropdown
+                  value={inventoryNumber}
+                  options={numberOptions}
+                  onChange={handleNumberSelect}
+                  placeholder={
+                    isLoadingAssets
+                      ? "Memuat inventaris..."
+                      : unit
+                        ? "Pilih No. Inventaris"
+                        : "Pilih Lokasi terlebih dahulu"
+                  }
+                  className="w-full"
+                  searchable
+                  searchPlaceholder="Cari no. inventaris..."
+                  sheetTitle="Pilih No. Inventaris"
+                  mobileSheet
+                />
+              )}
             </div>
-          ) : (
-            <Dropdown
-              value={inventoryNumber}
-              options={numberOptions}
-              onChange={handleNumberSelect}
-              placeholder={
-                isLoadingAssets
-                  ? "Memuat inventaris..."
-                  : unit
-                    ? "Pilih No. Inventaris"
-                    : "Pilih Lokasi terlebih dahulu"
-              }
-              className="w-full"
-              searchable
-              searchPlaceholder="Cari no. inventaris..."
-              sheetTitle="Pilih No. Inventaris"
-              mobileSheet
-            />
-          )}
+
+            {inventoryNumberError && (
+              <p className="text-xs text-danger-500">{inventoryNumberError}</p>
+            )}
+          </div>
+
+          {/* ERROR ASET */}
+          {!isFromScan && assetError && <p className="text-xs text-danger-500">{assetError}</p>}
         </div>
-
-        {inventoryNumberError && <p className="text-xs text-danger-500">{inventoryNumberError}</p>}
-      </div>
-
-      {/* ERROR ASET */}
-      {!isFromScan && assetError && <p className="text-xs text-danger-500">{assetError}</p>}
+      )}
 
       {/* RESET PILIHAN */}
-      {(isFromScan || inventoryName || inventoryNumber || location) && (
+      {(isFromScan || inventoryName || inventoryNumber || location || unit) && (
         <div className="flex justify-end pt-1">
           <Button
             type="button"
