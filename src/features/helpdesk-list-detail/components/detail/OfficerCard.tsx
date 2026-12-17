@@ -26,7 +26,14 @@ export default function OfficerCard({
   return (
     <>
       {isAssignmentMode && (
-        <DetailCard title="Petugas *" icon={<UserRound size={17} className="text-text-title" />}>
+        <DetailCard
+          title={
+            <span>
+              Petugas <span className="text-red-500 dark:text-red-400">*</span>
+            </span>
+          }
+          icon={<UserRound size={17} className="text-text-title" />}
+        >
           <div className="px-5 py-4">
             {assignedOfficer ? (
               <div
@@ -104,9 +111,10 @@ export default function OfficerCard({
                 rounded-md
                 bg-emerald-50
                 px-2 py-1
-                text-[11px] font-medium
-                text-green-600
-                dark:bg-emerald-200/85
+                text-[11px] 
+                font-semibold
+                text-green-700
+                dark:bg-emerald-200
                 dark:text-green-700
               "
             >

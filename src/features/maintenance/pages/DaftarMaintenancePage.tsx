@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import BaseTable from "@/components/BaseTable/BaseTable";
 import Badge from "@/components/ui/Badge";
+import DateInput from "@/components/ui/ui-template/DateInput";
 import MaintenanceFilterPopover from "../components/MaintenanceFilterPopover";
 import { maintenanceService } from "../services/maintenanceService";
 import type {
@@ -28,6 +29,13 @@ export default function DaftarMaintenancePage() {
   const navigate = useNavigate();
   const user = getUser();
   const isManajemen = user?.role === "manajemen" || user?.role === "management";
+  const isPetugas =
+    user?.role === "petugas-tik" ||
+    user?.role === "petugas_tik" ||
+    user?.role === "petugas-sarpras" ||
+    user?.role === "petugas_sarpras" ||
+    Boolean(user?.role?.includes("petugas"));
+  const canCreateSchedule = !isManajemen && !isPetugas;
 
   const [items, setItems] = useState<MaintenanceItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -50,29 +58,23 @@ export default function DaftarMaintenancePage() {
 
   // Perhitungan statistik untuk role Manajemen
   const stats = useMemo(() => {
-    const total = items.length > 0 ? items.length : 42;
-    const selesai =
-      items.filter((i) => i.status === "Selesai").length || (items.length === 0 ? 31 : 0);
-    const terjadwal =
-      items.filter((i) => i.status === "Terjadwal").length || (items.length === 0 ? 8 : 0);
-    const terlambat =
-      items.filter((i) => i.status === "Terlambat").length || (items.length === 0 ? 3 : 0);
+    const total = items.length;
+    const selesai = items.filter((i) => i.status === "Selesai").length;
+    const terjadwal = items.filter((i) => i.status === "Terjadwal").length;
+    const terlambat = items.filter((i) => i.status === "Terlambat").length;
 
-    const kondisiBaik =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Baik").length ||
-      (items.length === 0 ? 26 : 0);
-    const kondisiRusakRingan =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Rusak Ringan").length ||
-      (items.length === 0 ? 4 : 0);
-    const kondisiRusakBerat =
-      items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Rusak Berat").length ||
-      (items.length === 0 ? 1 : 0);
+    const kondisiBaik = items.filter((i) => i.hasilMaintenance?.kondisiPasca === "Baik").length;
+    const kondisiRusakRingan = items.filter(
+      (i) => i.hasilMaintenance?.kondisiPasca === "Rusak Ringan",
+    ).length;
+    const kondisiRusakBerat = items.filter(
+      (i) => i.hasilMaintenance?.kondisiPasca === "Rusak Berat",
+    ).length;
 
-    const totalKondisi = kondisiBaik + kondisiRusakRingan + kondisiRusakBerat || 31;
-    const baikPct = items.length === 0 ? 84 : Math.round((kondisiBaik / totalKondisi) * 100);
-    const ringanPct =
-      items.length === 0 ? 13 : Math.round((kondisiRusakRingan / totalKondisi) * 100);
-    const beratPct = items.length === 0 ? 3 : 100 - baikPct - ringanPct;
+    const totalKondisi = kondisiBaik + kondisiRusakRingan + kondisiRusakBerat;
+    const baikPct = totalKondisi > 0 ? Math.round((kondisiBaik / totalKondisi) * 100) : 0;
+    const ringanPct = totalKondisi > 0 ? Math.round((kondisiRusakRingan / totalKondisi) * 100) : 0;
+    const beratPct = totalKondisi > 0 ? Math.max(0, 100 - baikPct - ringanPct) : 0;
 
     return {
       total,
@@ -345,7 +347,7 @@ export default function DaftarMaintenancePage() {
           <h2 className="text-sm font-bold text-gray-800 dark:text-slate-100">
             Daftar Maintenance
           </h2>
-          {!isManajemen ? (
+          {canCreateSchedule ? (
             <button
               type="button"
               onClick={() => navigate("/maintenance/create")}
@@ -421,14 +423,16 @@ export default function DaftarMaintenancePage() {
 
         {/* Mobile Filter Modal / Bottom Sheet */}
         {showMobileFilter && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-2xs">
-            <div className="w-full rounded-t-3xl bg-white p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-sm font-bold text-gray-900">Filter Maintenance</h3>
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50">
+            <div className="w-full rounded-t-3xl bg-white dark:bg-slate-900 border-t border-transparent dark:border-slate-800 p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
+                <h3 className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  Filter Maintenance
+                </h3>
                 <button
                   type="button"
                   onClick={() => setShowMobileFilter(false)}
-                  className="text-gray-400 hover:text-gray-600 p-1"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-slate-200 p-1"
                 >
                   <IconX size={18} />
                 </button>
@@ -436,20 +440,22 @@ export default function DaftarMaintenancePage() {
 
               {/* Rentang Jadwal */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1.5">
+                <label className="text-xs font-medium text-gray-600 dark:text-slate-300 block mb-1.5">
                   Rentang Jadwal
                 </label>
-                <input
-                  type="date"
+                <DateInput
+                  variant="single"
                   value={mobileDate}
-                  onChange={(e) => setMobileDate(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-gray-200 px-3 text-xs text-gray-700 outline-none focus:border-[#003178]"
+                  onChange={setMobileDate}
+                  triggerClassName="h-10 rounded-xl text-xs"
                 />
               </div>
 
               {/* Status Pills */}
               <div>
-                <label className="text-xs font-medium text-gray-600 block mb-1.5">Status</label>
+                <label className="text-xs font-medium text-gray-600 dark:text-slate-300 block mb-1.5">
+                  Status
+                </label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["Terjadwal", "Selesai", "Terlambat"] as MaintenanceStatus[]).map((st) => (
                     <button
@@ -458,8 +464,8 @@ export default function DaftarMaintenancePage() {
                       onClick={() => setMobileStatus(mobileStatus === st ? "" : st)}
                       className={`h-9 rounded-xl text-xs font-medium border transition ${
                         mobileStatus === st
-                          ? "border-[#003178] bg-blue-50 text-[#003178] font-bold"
-                          : "border-gray-200 text-gray-600 bg-white"
+                          ? "border-[#003178] bg-blue-50 text-[#003178] dark:border-blue-500 dark:bg-blue-950/50 dark:text-blue-300 font-bold"
+                          : "border-gray-200 text-gray-600 bg-white dark:border-slate-700 dark:text-slate-300 dark:bg-slate-800"
                       }`}
                     >
                       {st}
@@ -473,7 +479,7 @@ export default function DaftarMaintenancePage() {
                 <button
                   type="button"
                   onClick={handleResetMobileFilter}
-                  className="flex-1 h-10 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 bg-white active:scale-98"
+                  className="flex-1 h-10 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-semibold text-gray-700 dark:text-slate-200 bg-white dark:bg-slate-800 active:scale-98"
                 >
                   Reset
                 </button>
@@ -691,11 +697,12 @@ export default function DaftarMaintenancePage() {
               filters={filters}
               onApply={handleApplyFilter}
               onReset={handleResetFilter}
+              items={items}
             />
           </div>
 
           {/* Button Tambah Jadwal */}
-          {!isManajemen && (
+          {canCreateSchedule && (
             <button
               type="button"
               onClick={() => navigate("/maintenance/create")}

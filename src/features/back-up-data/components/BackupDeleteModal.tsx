@@ -64,12 +64,6 @@ export default function BackupDeleteModal({
             disabled={isLoading}
             className="
               w-full
-              border-primary-600
-              text-primary-600
-              hover:bg-blue-50
-              dark:border-blue-400
-              dark:text-blue-400
-              dark:hover:bg-slate-800
             "
           />
 

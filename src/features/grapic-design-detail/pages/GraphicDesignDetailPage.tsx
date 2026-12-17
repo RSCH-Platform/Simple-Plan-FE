@@ -424,8 +424,8 @@ export default function GraphicDesignDetailPage() {
   }
 
   return (
-    <div className="min-h-full bg-background p-4 pb-10 lg:p-5">
-      <div className="mx-auto max-w-350">
+    <div className="min-h-full bg-background px-3 py-3 pb-8 sm:p-4 lg:p-5">
+      <div className="mx-auto w-full min-w-0 max-w-350">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -450,7 +450,7 @@ export default function GraphicDesignDetailPage() {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-3 sm:space-y-5">
           <DetailSection
             title={currentDesign.title}
             actions={
@@ -463,39 +463,79 @@ export default function GraphicDesignDetailPage() {
               </>
             }
           >
-            <dl className="space-y-3">
-              <DetailField label="Nomor Request">{currentDesign.requestNumber}</DetailField>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1 sm:gap-y-3">
+              <div className="order-1">
+                <DetailField label="Nomor Request">{currentDesign.requestNumber}</DetailField>
+              </div>
 
-              <DetailField label="Jenis Desain">{currentDesign.designType}</DetailField>
+              <div className="order-2">
+                <DetailField label="Jenis Desain">{currentDesign.designType}</DetailField>
+              </div>
 
-              <DetailField label="Deskripsi Kebutuhan">
-                <p className="max-w-3xl leading-relaxed">{currentDesign.description}</p>
-              </DetailField>
+              <div className="order-7 col-span-2 sm:order-3 sm:col-span-1">
+                <DetailField label="Deskripsi Kebutuhan" fullWidth>
+                  <p
+                    className="
+                      max-w-3xl
+                      whitespace-pre-wrap
+                      wrap-break-word
+                      rounded-md
+                      bg-slate-50/70
+                      p-2.5
+                      font-normal
+                      leading-relaxed
+                      dark:bg-slate-800/40
+                      sm:bg-transparent
+                      sm:p-0
+                      sm:dark:bg-transparent
+                    "
+                  >
+                    {currentDesign.description || "-"}
+                  </p>
+                </DetailField>
+              </div>
 
-              <DetailField label="Tanggal Dibutuhkan">{currentDesign.requiredDate}</DetailField>
+              <div className="order-5 sm:order-4">
+                <DetailField label="Tanggal Dibutuhkan">{currentDesign.requiredDate}</DetailField>
+              </div>
 
-              <DetailField label="Nama Pemohon">{currentDesign.requesterName}</DetailField>
+              <div className="order-3 sm:order-5">
+                <DetailField label="Nama Pemohon">{currentDesign.requesterName}</DetailField>
+              </div>
 
-              <DetailField label="Unit">{currentDesign.unit}</DetailField>
+              <div className="order-4 sm:order-6">
+                <DetailField label="Unit">{currentDesign.unit}</DetailField>
+              </div>
 
-              <DetailField label="Tanggal Request">{currentDesign.requestDate}</DetailField>
+              <div className="order-6 sm:order-7">
+                <DetailField label="Tanggal Request">{currentDesign.requestDate}</DetailField>
+              </div>
 
-              {isAssigned && currentDesign.assignee && (
-                <DetailField label="Petugas">{currentDesign.assignee.name}</DetailField>
-              )}
+              <div
+                className={`
+                  order-6 col-span-2 sm:order-8 sm:col-span-1
+                  ${!isAssigned ? "sm:hidden" : ""}
+                `}
+              >
+                <DetailField label="Petugas" fullWidth>
+                  {currentDesign.assignee?.name || "-"}
+                </DetailField>
+              </div>
 
-              <DetailField label="File Referensi">
-                {currentDesign.referenceFile ? (
-                  <FileAttachment file={currentDesign.referenceFile} />
-                ) : (
-                  <span className="text-text-secondary">-</span>
-                )}
-              </DetailField>
+              <div className="order-8 col-span-2 sm:order-9 sm:col-span-1">
+                <DetailField label="File Referensi" fullWidth>
+                  {currentDesign.referenceFile ? (
+                    <FileAttachment file={currentDesign.referenceFile} />
+                  ) : (
+                    <span className="text-text-secondary">-</span>
+                  )}
+                </DetailField>
+              </div>
             </dl>
           </DetailSection>
 
           {canManageRequest && !isAssignmentMode && (
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-row gap-3">
               <Button
                 label="Tolak"
                 variant="secondary"
@@ -576,7 +616,16 @@ export default function GraphicDesignDetailPage() {
 
           {isRejected && (
             <DetailSection title="Catatan Penolakan">
-              <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-text-title">
+              <p
+                className="
+                  whitespace-pre-wrap
+                  wrap-break-word
+                  text-xs
+                  leading-relaxed
+                  text-text-title
+                  sm:text-sm
+                "
+              >
                 {currentDesign.rejectionNote || "-"}
               </p>
             </DetailSection>

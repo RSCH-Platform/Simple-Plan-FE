@@ -63,6 +63,20 @@ export default function CatatHasilMaintenancePage() {
   const handleFileChange = (file: File | null) => {
     if (!file) return;
 
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const isAllowedImage =
+      ["image/jpeg", "image/png", "image/jpg"].includes(file.type) ||
+      ["jpg", "jpeg", "png"].includes(ext);
+
+    if (!isAllowedImage) {
+      setErrors((prev) => ({
+        ...prev,
+        fotoFile: "Format file harus berupa foto JPG, JPEG, atau PNG!",
+      }));
+      setFotoFile(null);
+      return;
+    }
+
     // Max 5MB (5 * 1024 * 1024 bytes)
     const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
@@ -377,17 +391,17 @@ export default function CatatHasilMaintenancePage() {
               ) : (
                 <>
                   <p className="text-xs text-gray-600 dark:text-slate-300">
-                    Tarik & lepas file bukti kerusakan di sini, atau{" "}
+                    Tarik & lepas foto hasil pemeliharaan di sini, atau{" "}
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       className="font-semibold text-[#003178] hover:underline dark:text-blue-400 cursor-pointer"
                     >
-                      Pilih Dokumen
+                      Pilih Foto
                     </button>
                   </p>
                   <p className="mt-1 text-[11px] text-gray-400">
-                    Format: JPG, PNG, atau PDF (Maks. 5MB)
+                    Format: JPG, JPEG, atau PNG (Maks. 5MB)
                   </p>
                 </>
               )}
@@ -395,7 +409,7 @@ export default function CatatHasilMaintenancePage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,application/pdf"
+                accept="image/jpeg,image/png"
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
                     handleFileChange(e.target.files[0]);

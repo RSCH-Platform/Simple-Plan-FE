@@ -26,7 +26,7 @@ export default function Search({ onChange, placeholder = "Cari data...", value }
           transition
           placeholder:text-slate-600
           focus:border-slate-400
-          focus:ring-2
+          focus:ring-1
           focus:ring-slate-200
         "
         onChange={(event) => onChange(event.target.value)}

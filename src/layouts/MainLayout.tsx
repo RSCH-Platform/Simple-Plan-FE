@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useLocation, useNavigate } from "react-router-dom";
 
-import BottomNav, { type MobileNavTab } from "@/components/layout/BottomNav";
-
 import MobileHeader from "@/components/layout/MobileHeader";
 import NavbarHeader from "@/components/layout/NavbarHeader";
 import MobileSidebar from "@/components/layout/MobileSidebar";
@@ -57,7 +55,9 @@ export default function MainLayout({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
 
   const [showNotificationDrawer, setShowNotificationDrawer] = useState(false);
 
@@ -68,53 +68,14 @@ export default function MainLayout({
   const knownNotificationIds = useRef<Set<string> | null>(null);
   const notificationAudio = useRef<HTMLAudioElement | null>(null);
 
-  const activeTab: MobileNavTab = (() => {
-    if (location.pathname.startsWith("/inventaris") || location.pathname.startsWith("/inventory")) {
-      return "inventaris";
-    }
-
-    if (
-      location.pathname.startsWith("/design-graphic") ||
-      location.pathname.startsWith("/graphic-design")
-    ) {
-      return "design-graphic";
-    }
-
-    if (location.pathname.startsWith("/helpdesk")) {
-      return "helpdesk";
-    }
-
-    if (location.pathname === "/" || location.pathname.startsWith("/dashboard")) {
-      return "dashboard";
-    }
-
-    if (location.pathname.startsWith("/master-data") || location.pathname.startsWith("/profile")) {
-      return "profile";
-    }
-
-    return "helpdesk";
-  })();
-
-  const handleTabChange = (tab: MobileNavTab) => {
-    if (tab === "dashboard") {
-      navigate("/");
-    } else if (tab === "helpdesk") {
-      navigate("/helpdesk/tik");
-    } else if (tab === "inventaris") {
-      navigate("/inventaris/tik");
-    } else if (tab === "design-graphic") {
-      navigate("/design-graphic/my-requests");
-    } else if (tab === "profile") {
-      navigate("/master-data/users");
-    }
-  };
-
   const toggleDarkMode = () => {
     setIsDarkMode((prev) => !prev);
   };
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDarkMode);
+
+    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
 
     return () => {
       document.documentElement.classList.remove("dark");
@@ -191,8 +152,10 @@ export default function MainLayout({
     void fetchNotifications();
 
     const interval = window.setInterval(() => {
-      void fetchNotifications();
-    }, 10000);
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        void fetchNotifications();
+      }
+    }, 30000);
 
     const handleNotificationUpdated = () => {
       void fetchNotifications();
@@ -331,14 +294,18 @@ export default function MainLayout({
     // HELPDESK
     // ======================================
 
-    if (path.startsWith("/helpdesk") || path.startsWith("/manajemen/helpdesk")) {
+    if (
+      path === "/scan" ||
+      path.startsWith("/helpdesk") ||
+      path.startsWith("/manajemen/helpdesk")
+    ) {
       const helpdeskBase = [...base, { label: "Helpdesk" }];
 
       if (path === "/helpdesk/create") {
         return [...helpdeskBase, { label: "Buat Tiket" }];
       }
 
-      if (path === "/helpdesk/scan") {
+      if (path === "/scan") {
         return [...helpdeskBase, { label: "Buat Tiket" }, { label: "Scan Barcode" }];
       }
 
@@ -375,14 +342,14 @@ export default function MainLayout({
     // INVENTARIS ASET
     // ======================================
 
-    if (path.startsWith("/inventaris") || path.startsWith("/inventory")) {
-      const inventoryPath = path.replace(/^\/inventory(?=\/|$)/, "/inventaris");
+    if (path.startsWith("/inventory") || path.startsWith("/inventory")) {
+      const inventoryPath = path.replace(/^\/inventory(?=\/|$)/, "/inventory");
 
       const inventoryBase = [...base, { label: "Inventaris Aset" }];
 
-      const isTik = inventoryPath.startsWith("/inventaris/tik");
+      const isTik = inventoryPath.startsWith("/inventory/tik");
 
-      const isSarpras = inventoryPath.startsWith("/inventaris/sarpras");
+      const isSarpras = inventoryPath.startsWith("/inventory/sarpras");
 
       if (!isTik && !isSarpras) {
         return inventoryBase;
@@ -406,7 +373,7 @@ export default function MainLayout({
 
       // DAFTAR INVENTARIS
 
-      if (inventoryPath === "/inventaris/tik" || inventoryPath === "/inventaris/sarpras") {
+      if (inventoryPath === "/inventory/tik" || inventoryPath === "/inventory/sarpras") {
         return inventoryTypeBase;
       }
 
@@ -567,13 +534,7 @@ export default function MainLayout({
               />
             </div>
 
-            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background pb-20 lg:pb-0">
-              {children}
-            </main>
-
-            <div className="shrink-0 lg:hidden">
-              <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
-            </div>
+            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">{children}</main>
           </div>
         </div>
       </div>

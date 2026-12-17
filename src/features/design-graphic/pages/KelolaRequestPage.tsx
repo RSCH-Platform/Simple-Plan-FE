@@ -37,17 +37,23 @@ export default function KelolaRequestPage() {
   const loadData = async (query = searchTerm, currentStatus = statusFilter, page = currentPage) => {
     setIsLoading(true);
     try {
-      const res = await designGraphicService.getRequests({
-        scope: "all",
+      const requestParams = {
         search: query,
         statusFilter: currentStatus,
         page,
         per_page: ITEMS_PER_PAGE,
-      });
+      };
+      const res = isManagement
+        ? await designGraphicService.getReportRequests(requestParams)
+        : await designGraphicService.getRequests({
+            scope: "all",
+            ...requestParams,
+          });
       setItems(res.data);
       setMeta(res.meta);
     } catch (err) {
       console.error("Gagal memuat daftar kelola request:", err);
+      setItems([]);
     } finally {
       setIsLoading(false);
     }

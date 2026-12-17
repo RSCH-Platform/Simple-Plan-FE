@@ -22,7 +22,6 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Checkbox from "@/components/ui/Checkbox";
-import RadioButton from "@/components/ui/RadioButton";
 import BottomSheet from "@/components/ui/BottomSheet";
 import Toast from "@/components/ui/Toast";
 import {
@@ -89,8 +88,9 @@ export default function InventarisSarprasListPage() {
   const user = getUser();
   const role = user?.role || "";
 
-  // Hak akses create: Super Admin, Koordinator Sarpras (Petugas Sarpras tidak boleh tambah aset)
+  // Hak akses create & cetak label
   const canCreate = role === "super-admin" || role === "koordinator-sarpras";
+  const canPrintLabel = role !== "management" && role !== "manajemen";
 
   const [assets, setAssets] = useState<ApiAsset[]>([]);
   const [meta, setMeta] = useState<AssetCollectionResponse["meta"] | null>(null);
@@ -105,12 +105,15 @@ export default function InventarisSarprasListPage() {
 
   const [classifications, setClassifications] = useState<AssetClassification[]>([]);
 
+  const sarprasClassifications = classifications.filter(
+    (c) => c.name.toLowerCase() !== "alat it" && !c.name.toLowerCase().includes("tik"),
+  );
+
   // Mode Unduh Label Massal & Seleksi Baris
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
   const [exportMode, setExportMode] = useState<"selected" | "all_filtered">("selected");
-  const [labelSize, setLabelSize] = useState<"standard" | "small" | "large">("standard");
   const [isDownloading, setIsDownloading] = useState(false);
   const [singleQrSvg, setSingleQrSvg] = useState<string | null>(null);
   const [isSingleQrLoading, setIsSingleQrLoading] = useState(false);
@@ -176,6 +179,24 @@ export default function InventarisSarprasListPage() {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, searchTerm, filterLokasi, filterStatus, filterKlasifikasi, filterPerpindahan]);
+
+  // Preload klasifikasi Sarpras agar filter langsung siap digunakan
+  useEffect(() => {
+    let active = true;
+    getAssetClassifications()
+      .then((cls) => {
+        if (!active) return;
+        setClassifications(cls);
+        setHasLoadedClassifications(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setHasLoadedClassifications(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Close filter when clicking outside
   useEffect(() => {
@@ -286,11 +307,7 @@ export default function InventarisSarprasListPage() {
   const handleDownloadBulk = async () => {
     setIsDownloading(true);
     try {
-      const dimensions = {
-        standard: { width_mm: 70, height_mm: 35 },
-        small: { width_mm: 50, height_mm: 25 },
-        large: { width_mm: 100, height_mm: 50 },
-      }[labelSize];
+      const dimensions = { width_mm: 50, height_mm: 60 };
 
       if (exportMode === "selected") {
         if (selectedIds.length === 0) {
@@ -480,14 +497,16 @@ export default function InventarisSarprasListPage() {
             </h1>
 
             <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="default"
-                onClick={() => setIsSelectMode(true)}
-                className="gap-1.5 px-3 py-1.5 bg-[#0f2d59] hover:bg-blue-900 text-white rounded-lg text-xs font-semibold"
-              >
-                <Download className="h-3.5 w-3.5" /> Unduh Label Massal
-              </Button>
+              {canPrintLabel && (
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={() => setIsSelectMode(true)}
+                  className="gap-1.5 px-3 py-1.5 bg-[#0f2d59] hover:bg-blue-900 text-white rounded-lg text-xs font-semibold"
+                >
+                  <Download className="h-3.5 w-3.5" /> Unduh Label Massal
+                </Button>
+              )}
 
               {canCreate && (
                 <Button
@@ -566,6 +585,25 @@ export default function InventarisSarprasListPage() {
                       </div>
 
                       <div className="space-y-4 text-sm">
+                        {/* Klasifikasi */}
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                            Klasifikasi
+                          </label>
+                          <Select
+                            value={tempKlasifikasi}
+                            onChange={(e) => setTempKlasifikasi(e.target.value)}
+                            className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          >
+                            <option value="Semua jenis">Semua klasifikasi</option>
+                            {sarprasClassifications.map((cls) => (
+                              <option key={cls.id} value={cls.name}>
+                                {cls.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+
                         {/* Lokasi Ruangan */}
                         <div>
                           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -640,14 +678,16 @@ export default function InventarisSarprasListPage() {
                   )}
                 </div>
 
-                <Button
-                  type="button"
-                  variant="default"
-                  onClick={() => setIsSelectMode(true)}
-                  className="gap-2 px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-md text-sm font-medium"
-                >
-                  <Download className="h-4 w-4" /> Unduh Label Massal
-                </Button>
+                {canPrintLabel && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    onClick={() => setIsSelectMode(true)}
+                    className="gap-2 px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-md text-sm font-medium"
+                  >
+                    <Download className="h-4 w-4" /> Unduh Label Massal
+                  </Button>
+                )}
 
                 {canCreate && (
                   <Button
@@ -770,7 +810,7 @@ export default function InventarisSarprasListPage() {
                             setSelectedIds((prev) => [...prev, item.id]);
                           }
                         } else {
-                          navigate(`/inventaris/sarpras/${item.id}`);
+                          navigate(`/inventory/sarpras/${item.id}`);
                         }
                       }}
                       className={`bg-white dark:bg-slate-800 rounded-xl p-4 border transition-all cursor-pointer shadow-sm relative ${
@@ -884,7 +924,7 @@ export default function InventarisSarprasListPage() {
                         setSelectedIds((prev) => [...prev, row.id]);
                       }
                     } else {
-                      navigate(`/inventaris/sarpras/${row.id}`);
+                      navigate(`/inventory/sarpras/${row.id}`);
                     }
                   }}
                 />
@@ -1007,35 +1047,14 @@ export default function InventarisSarprasListPage() {
                 </div>
               )}
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                  Ukuran <span className="text-rose-500">*</span>
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {[
-                    { id: "standard" as const, label: "Standar (70 x 35 mm)" },
-                    { id: "small" as const, label: "Kecil (50 x 25 mm)" },
-                    { id: "large" as const, label: "Besar (100 x 50 mm)" },
-                  ].map((opt) => (
-                    <div
-                      key={opt.id}
-                      onClick={() => setLabelSize(opt.id)}
-                      className={`flex items-center p-3 rounded-xl border cursor-pointer transition-all ${
-                        labelSize === opt.id
-                          ? "border-blue-600 bg-blue-50/50 dark:bg-blue-900/20 text-blue-900 dark:text-blue-200 font-medium"
-                          : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750"
-                      }`}
-                    >
-                      <RadioButton
-                        id={`sarpras-size-${opt.id}`}
-                        name="labelSize"
-                        checked={labelSize === opt.id}
-                        onChange={() => setLabelSize(opt.id)}
-                        label={opt.label}
-                      />
-                    </div>
-                  ))}
-                </div>
+              {/* Info Ukuran Label Tetap */}
+              <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 text-xs">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  Ukuran Label
+                </span>
+                <span className="font-medium text-blue-700 dark:text-blue-400">
+                  50 x 60 mm (Standar)
+                </span>
               </div>
             </div>
 
@@ -1142,36 +1161,31 @@ export default function InventarisSarprasListPage() {
           </div>
 
           {/* Klasifikasi Pills */}
-          {classifications.length > 0 && (
+          {sarprasClassifications.length > 0 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                 Klasifikasi
               </label>
               <div className="flex flex-wrap gap-2">
-                {classifications
-                  .filter(
-                    (c) =>
-                      c.name.toLowerCase() !== "alat it" && !c.name.toLowerCase().includes("tik"),
-                  )
-                  .map((cls) => {
-                    const isActive = tempKlasifikasi === cls.name;
-                    return (
-                      <button
-                        key={cls.id}
-                        type="button"
-                        onClick={() => {
-                          setTempKlasifikasi(isActive ? "Semua jenis" : cls.name);
-                        }}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
-                          isActive
-                            ? "border-blue-600 text-blue-700 bg-blue-50/70 dark:bg-blue-950/40 dark:text-blue-300 font-semibold"
-                            : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800"
-                        }`}
-                      >
-                        {cls.name}
-                      </button>
-                    );
-                  })}
+                {sarprasClassifications.map((cls) => {
+                  const isActive = tempKlasifikasi === cls.name;
+                  return (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => {
+                        setTempKlasifikasi(isActive ? "Semua jenis" : cls.name);
+                      }}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
+                        isActive
+                          ? "border-blue-600 text-blue-700 bg-blue-50/70 dark:bg-blue-950/40 dark:text-blue-300 font-semibold"
+                          : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800"
+                      }`}
+                    >
+                      {cls.name}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

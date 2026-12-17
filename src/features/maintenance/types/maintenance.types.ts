@@ -140,6 +140,7 @@ export interface ApiMaintenanceItem {
     proof_photo_original_name?: string | null;
     proof_photo_mime_type?: string | null;
     proof_photo_size?: number | null;
+    photo_url?: string | null;
     proof_photo_url?: string | null;
   }>;
 }

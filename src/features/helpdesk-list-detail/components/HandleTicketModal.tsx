@@ -1,16 +1,12 @@
 import { useState } from "react";
-
 import { Image as ImageIcon } from "lucide-react";
 
 import Modal from "@/components/ui/ui-template/Modal";
-
 import Button from "@/components/ui/ui-template/Button";
-
 import TextArea from "@/components/ui/ui-template/TextArea";
-
 import FileUpload from "@/components/ui/ui-template/FileUploader";
-
 import DateInput from "@/components/ui/ui-template/DateInput";
+import { useToast } from "@/components/ui/ui-template/UseToast";
 
 interface HandleTicketModalProps {
   isOpen: boolean;
@@ -53,6 +49,8 @@ const HandleTicketModalContent = ({
   onSave,
   isSaving = false,
 }: HandleTicketModalProps) => {
+  const { showToast } = useToast();
+
   const formatted = startedAtFromDb ? toDateTimeLocalValue(startedAtFromDb) : "";
 
   const [startedAt] = useState(formatted);
@@ -63,12 +61,18 @@ const HandleTicketModalContent = ({
   const [startedAtError, setStartedAtError] = useState(
     formatted ? "" : "Waktu mulai SLA belum tersedia di data tiket.",
   );
+
   const [completedAtError, setCompletedAtError] = useState("");
   const [notesError, setNotesError] = useState("");
-  const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // ==========================================
+  // SAVE HANDLING
+  // ==========================================
+
   const handleSave = async () => {
+    if (isSubmitting || isSaving) return;
+
     let hasError = false;
 
     if (!startedAt) {
@@ -98,12 +102,11 @@ const HandleTicketModalContent = ({
       new Date(completedAt).getTime() < new Date(startedAt).getTime()
     ) {
       setCompletedAtError("Waktu selesai harus sama dengan atau setelah waktu mulai.");
+
       hasError = true;
     }
 
     if (hasError) return;
-
-    setSubmitError("");
 
     try {
       setIsSubmitting(true);
@@ -116,14 +119,22 @@ const HandleTicketModalContent = ({
         photo,
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : "Gagal menyimpan penanganan tiket.");
+      showToast(
+        error instanceof Error ? error.message : "Gagal menyimpan penanganan tiket.",
+        "error",
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  // ==========================================
+  // CLOSE MODAL
+  // ==========================================
+
   const handleClose = () => {
-    if (isSubmitting) return;
+    if (isSubmitting || isSaving) return;
+
     onClose();
   };
 
@@ -131,19 +142,30 @@ const HandleTicketModalContent = ({
     <Modal
       show
       onClose={handleClose}
-      closeable={!isSubmitting}
+      closeable={!isSubmitting && !isSaving}
       showHeader
       title="Catatan Penanganan"
-      icon={<ImageIcon size={18} />}
+      icon={<ImageIcon size={18} className="text-primary-600 dark:text-blue-400" />}
       maxWidth="xl"
     >
       <div className="space-y-5">
-        {/* Waktu perbaikan */}
+        {/* ======================================
+            WAKTU PERBAIKAN
+        ====================================== */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* WAKTU MULAI */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-text-primary">
+            <label
+              className="
+                mb-2 block
+                text-xs font-semibold
+                text-slate-700
+                dark:text-slate-200
+              "
+            >
               Waktu Mulai Perbaikan
             </label>
+
             <DateInput
               variant="datetime"
               value={startedAt}
@@ -153,10 +175,20 @@ const HandleTicketModalContent = ({
             />
           </div>
 
+          {/* WAKTU SELESAI */}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-text-primary">
-              Waktu Selesai Perbaikan <span className="text-red-500">*</span>
+            <label
+              className="
+                mb-2 block
+                text-xs font-semibold
+                text-slate-700
+                dark:text-slate-200
+              "
+            >
+              Waktu Selesai Perbaikan
+              <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
             </label>
+
             <DateInput
               variant="datetime"
               value={completedAt}
@@ -170,11 +202,22 @@ const HandleTicketModalContent = ({
           </div>
         </div>
 
-        {/* Catatan penanganan */}
+        {/* ======================================
+            CATATAN PENANGANAN
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-primary">
-            Catatan Penanganan <span className="text-red-500">*</span>
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
+            Catatan Penanganan
+            <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
           </label>
+
           <TextArea
             value={notes}
             onChange={(event) => {
@@ -187,12 +230,32 @@ const HandleTicketModalContent = ({
           />
         </div>
 
-        {/* Foto hasil perbaikan */}
+        {/* ======================================
+            FOTO HASIL PERBAIKAN
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-primary">
-            Foto Hasil Perbaikan{" "}
-            <span className="text-[11px] font-normal text-text-secondary">(Bukti Selesai)</span>
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
+            Foto Hasil Perbaikan
+            <span
+              className="
+                ml-1
+                text-[11px]
+                font-normal
+                text-slate-500
+                dark:text-slate-400
+              "
+            >
+              (Bukti Selesai)
+            </span>
           </label>
+
           <FileUpload
             value={photo}
             onChange={setPhoto}
@@ -205,19 +268,24 @@ const HandleTicketModalContent = ({
         </div>
       </div>
 
-      {/* Error dari request API */}
-      {submitError && (
-        <p className="mt-4 text-sm text-red-600" role="alert">
-          {submitError}
-        </p>
-      )}
-
-      {/* Footer */}
-      <div className="mt-6 flex justify-end border-t border-slate-100 pt-3">
+      {/* ======================================
+          FOOTER
+      ====================================== */}
+      <div
+        className="
+          mt-6
+          w-full
+          border-t border-slate-200
+          pt-4
+          dark:border-slate-700
+        "
+      >
         <Button
+          type="button"
           label={isSubmitting || isSaving ? "Mengirim..." : "Kirim"}
           variant="primary"
           size="sm"
+          className="w-full"
           onClick={handleSave}
           disabled={isSubmitting || isSaving}
         />

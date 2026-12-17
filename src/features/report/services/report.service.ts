@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/apiFetch";
 import { getToken } from "@/features/auth-login/services/authStorage";
 import type { ReportFilters, ReportModule } from "../types/report.types";
+import { isValidMonth, normalizeMonthlyData, type MonthlyChartItem } from "../utils/chartUtils";
 
 export const reportTabs = [
   { label: "Helpdesk", value: "helpdesk" },
@@ -24,11 +25,17 @@ export type ReportData = { summary: Record<string, number>; charts: Record<strin
 export function reportParams(filters: ReportFilters): URLSearchParams {
   const p = new URLSearchParams();
   if (filters.module !== "inventaris") {
-    if (filters.startDate) p.set("periode_awal", `${filters.startDate}-01`);
-    if (filters.endDate) {
-      const [year, month] = filters.endDate.split("-").map(Number);
+    const { startDate, endDate } = filters;
+    if ((startDate && !isValidMonth(startDate)) || (endDate && !isValidMonth(endDate))) {
+      throw new Error("Format periode harus YYYY-MM.");
+    }
+    if (startDate && endDate && startDate > endDate)
+      throw new Error("Periode awal tidak boleh melebihi periode akhir.");
+    if (startDate) p.set("periode_awal", `${startDate}-01`);
+    if (endDate) {
+      const [year, month] = endDate.split("-").map(Number);
       const lastDay = new Date(year, month, 0).getDate();
-      p.set("periode_akhir", `${filters.endDate}-${lastDay}`);
+      p.set("periode_akhir", `${endDate}-${lastDay}`);
     }
   }
   if (filters.module === "helpdesk")
@@ -43,6 +50,7 @@ export function reportParams(filters: ReportFilters): URLSearchParams {
   }
   return p;
 }
+
 async function request(filters: ReportFilters, format?: "pdf" | "xlsx", signal?: AbortSignal) {
   const params = reportParams(filters);
   if (format) params.set("format", format);
@@ -62,13 +70,39 @@ async function request(filters: ReportFilters, format?: "pdf" | "xlsx", signal?:
     throw new Error(`Gagal ${format ? "mengunduh" : "memuat"} laporan (HTTP ${response.status}).`);
   return response;
 }
+
+function normalizeMonthlyResponse(value: unknown, filters: ReportFilters) {
+  let items: MonthlyChartItem[];
+  if (Array.isArray(value)) {
+    items = value.map((item) => ({ label: String(item.bulan), count: Number(item.jumlah) }));
+  } else if (value && typeof value === "object") {
+    items = Object.entries(value).map(([label, count]) => ({ label, count: Number(count) }));
+  } else {
+    throw new Error("Format data grafik bulanan tidak valid.");
+  }
+  return normalizeMonthlyData(items, filters.startDate, filters.endDate).map(
+    ({ label, count }) => ({ bulan: label, jumlah: count }),
+  );
+}
+
 export async function getReport(filters: ReportFilters, signal?: AbortSignal): Promise<ReportData> {
   const response = await request(filters, undefined, signal);
   const result = (await response.json()) as { data: ReportData };
   if (!result.data?.summary || !result.data?.charts)
     throw new Error("Format laporan dari server tidak valid.");
-  return result.data;
+  const charts = { ...result.data.charts };
+  const key =
+    filters.module === "maintenance"
+      ? "per_bulan"
+      : filters.module === "desain-grafis"
+        ? "request_per_bulan"
+        : undefined;
+  if (key && charts[key] != null) {
+    charts[key] = normalizeMonthlyResponse(charts[key], filters);
+  }
+  return { ...result.data, charts };
 }
+
 export async function downloadReport(filters: ReportFilters, format: "pdf" | "xlsx") {
   const response = await request(filters, format);
   const blob = await response.blob();

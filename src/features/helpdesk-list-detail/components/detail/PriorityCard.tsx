@@ -36,6 +36,9 @@ export default function PriorityCard({
 }: PriorityCardProps) {
   return (
     <>
+      {/* ======================================
+          PRIORITY ASSIGNMENT
+      ====================================== */}
       {isAssignmentMode && (
         <DetailCard
           title="Tingkat Prioritas"
@@ -57,16 +60,33 @@ export default function PriorityCard({
                     border
                     px-3
                     py-3
-                    transition
+                    transition-all
+                    duration-200
                     ${
                       isSelected
-                        ? "border-primary-500 bg-blue-50/50"
-                        : "border-slate-200 bg-white hover:border-slate-300"
+                        ? `
+                          border-primary-500
+                          bg-blue-50
+                          ring-1
+                          ring-primary-500
+                          dark:border-blue-400
+                          dark:bg-blue-500/15
+                          dark:ring-blue-400
+                        `
+                        : `
+                          border-slate-200
+                          bg-white
+                          hover:border-slate-400
+                          hover:bg-slate-50
+                          dark:border-slate-700
+                          dark:bg-slate-800
+                          dark:hover:border-slate-500
+                          dark:hover:bg-slate-700
+                        `
                     }
-                    dark:border-slate-700
-                    dark:bg-slate-800
                   `}
                 >
+                  {/* RADIO BUTTON & PRIORITY LABEL */}
                   <div className="flex items-center gap-2.5">
                     <input
                       type="radio"
@@ -77,21 +97,29 @@ export default function PriorityCard({
                       className="
                         h-4
                         w-4
+                        shrink-0
                         cursor-pointer
                         accent-primary-500
+                        dark:accent-blue-400
                       "
                     />
 
                     <span
                       className={`
                         text-xs
-                        ${isSelected ? "font-medium text-text-title" : "text-text-secondary"}
+                        transition-colors
+                        ${
+                          isSelected
+                            ? "font-semibold text-primary-600 dark:text-blue-300"
+                            : "font-normal text-text-secondary"
+                        }
                       `}
                     >
                       {option.label}
                     </span>
                   </div>
 
+                  {/* SLA BADGE */}
                   <span
                     className={`
                       rounded-md
@@ -99,10 +127,36 @@ export default function PriorityCard({
                       px-2
                       py-1
                       text-xs
+                      transition-colors
                       ${
-                        isSelected && option.label === "Critical"
-                          ? "border-red-200 bg-red-50 text-red-500"
-                          : "border-slate-200 bg-slate-50 text-slate-400"
+                        isSelected
+                          ? option.value === "critical"
+                            ? `
+                              border-red-200
+                              bg-red-100
+                              font-semibold
+                              text-red-600
+                              dark:border-red-500/40
+                              dark:bg-red-500/20
+                              dark:text-red-300
+                            `
+                            : `
+                              border-blue-200
+                              bg-blue-100
+                              font-semibold
+                              text-blue-700
+                              dark:border-blue-400/40
+                              dark:bg-blue-500/20
+                              dark:text-blue-300
+                            `
+                          : `
+                            border-slate-200
+                            bg-slate-50
+                            text-slate-500
+                            dark:border-slate-600
+                            dark:bg-slate-700
+                            dark:text-slate-300
+                          `
                       }
                     `}
                   >
@@ -115,6 +169,9 @@ export default function PriorityCard({
         </DetailCard>
       )}
 
+      {/* ======================================
+          SAVED PRIORITY
+      ====================================== */}
       {isAssignmentSaved && savedPriority && (
         <DetailCard
           title="Tingkat Prioritas"
@@ -122,11 +179,13 @@ export default function PriorityCard({
             <span
               className="
                 rounded-md
-                bg-red-50
-                px-2 py-1
-                text-[11px] font-medium
-                text-red-500
-                dark:bg-red-200/85
+                px-2
+                py-1
+                text-[11px]
+                bg-red-100
+                font-semibold
+                text-red-600
+                dark:border-red-500/40
               "
             >
               {priorityConfig[savedPriority].limit}
@@ -138,7 +197,9 @@ export default function PriorityCard({
               <span
                 className={`
                   mt-1.5
-                  h-3 w-3 shrink-0
+                  h-3
+                  w-3
+                  shrink-0
                   rounded-full
                   ${priorityConfig[savedPriority].dot}
                 `}

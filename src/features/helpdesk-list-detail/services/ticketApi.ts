@@ -82,8 +82,6 @@ export async function getTickets(params: GetTicketsParams = {}): Promise<TicketC
 
   const url = queryString ? `${API_BASE_URL}/tickets?${queryString}` : `${API_BASE_URL}/tickets`;
 
-  console.log("GET /tickets URL:", url);
-
   const response = await apiFetch(url, {
     method: "GET",
     headers: getAuthHeaders(),
@@ -103,17 +101,6 @@ export async function getTickets(params: GetTicketsParams = {}): Promise<TicketC
   }
 
   const result: TicketCollectionResponse = await response.json();
-
-  console.log("GET /tickets response:", result);
-
-  console.log(
-    "GET /tickets priorities:",
-    result.data.map((ticket) => ({
-      id: ticket.id,
-      ticket_number: ticket.ticket_number,
-      priority: ticket.priority,
-    })),
-  );
 
   return result;
 }
@@ -142,8 +129,6 @@ export async function getTicket(ticketId: string): Promise<ApiTicket> {
   }
 
   const result = await response.json();
-
-  console.log("GET /tickets/{ticketId} berhasil:", result);
 
   return result.data;
 }
@@ -185,8 +170,6 @@ export const getTicketAssigneeOptions = async (ticketId: string, search = "") =>
   }
 
   const result = await response.json();
-
-  console.log("GET assignee-options response:", result);
 
   // Sesuaikan dengan bentuk respons API sebenarnya.
   const rows: AssigneeApiOption[] = Array.isArray(result)
@@ -381,47 +364,6 @@ export async function verifyTicketResolution(ticketId: string, payload: VerifyTi
 
   return data;
 }
-
-// ==========================================
-// CREATE TIKET
-// POST /api/v1/tickets
-// ==========================================
-export interface CreateTicketPayload {
-  service: "tik" | "sarpras";
-  description: string;
-  asset_id?: number | null;
-  initial_evidence?: File | null;
-}
-
-export const createTicket = async (data: CreateTicketPayload) => {
-  const formData = new FormData();
-  formData.append("service", data.service);
-  formData.append("description", data.description);
-
-  if (data.asset_id) {
-    formData.append("asset_id", String(data.asset_id));
-  }
-
-  if (data.initial_evidence) {
-    formData.append("initial_evidence", data.initial_evidence);
-  }
-
-  const response = await apiFetch("${API_BASE_URL}/tickets", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer ",
-    },
-    body: formData,
-  });
-
-  const responseText = await response.text();
-
-  if (!response.ok) {
-    throw new Error("Gagal membuat tiket (${response.status}): ${responseText}");
-  }
-
-  return responseText ? JSON.parse(responseText) : null;
-};
 
 // ==========================================
 // ESKALASI TIKET

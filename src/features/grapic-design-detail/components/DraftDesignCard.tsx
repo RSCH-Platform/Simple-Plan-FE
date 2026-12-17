@@ -38,18 +38,19 @@ function DraftItem({ number, date, notes, file, revisionNote, isLatest = false }
   return (
     <div
       className="
-        rounded-lg
+        min-w-0
+        rounded-md
         border border-slate-200
         bg-slate-50/70
-        p-4
+        p-3
         dark:border-slate-700
         dark:bg-slate-800/40
-        sm:p-5
+        sm:rounded-lg sm:p-5
       "
     >
       {/* DRAFT HEADER */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h3 className="text-sm font-medium text-text-title">Draft {number}</h3>
+      <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
+        <h3 className="text-xs font-medium text-text-title sm:text-sm">Draft {number}</h3>
 
         {isLatest && (
           <span
@@ -59,10 +60,11 @@ function DraftItem({ number, date, notes, file, revisionNote, isLatest = false }
               bg-slate-100
               px-2.5 py-0.5
               text-[10px]
-              font-medium
+              font-normal
               text-text-secondary
               dark:border-slate-600
               dark:bg-slate-700
+              sm:font-medium
             "
           >
             Terbaru
@@ -75,25 +77,47 @@ function DraftItem({ number, date, notes, file, revisionNote, isLatest = false }
         <DetailField label="Tanggal Draft">{date || "-"}</DetailField>
 
         <DetailField label="Catatan Draft">
-          <p className="max-w-3xl whitespace-pre-wrap leading-relaxed">{notes || "-"}</p>
+          <p
+            className="
+              max-w-3xl
+              whitespace-pre-wrap
+              wrap-break-word
+              font-normal
+              leading-relaxed
+              sm:font-medium
+            "
+          >
+            {notes || "-"}
+          </p>
         </DetailField>
 
         <DetailField label="File Draft">
           {file ? <FileAttachment file={file} /> : <span className="text-text-secondary">-</span>}
         </DetailField>
 
-        {/* REVISION NOTE INSIDE DRAFT */}
+        {/* CATATAN REVISI */}
         {revisionNote?.trim() && (
           <div
             className="
-              mt-4
+              mt-3
               border-t border-slate-200
-              pt-4
+              pt-3
               dark:border-slate-700
+              sm:mt-4 sm:pt-4
             "
           >
             <DetailField label="Catatan Revisi">
-              <p className="whitespace-pre-wrap leading-relaxed">{revisionNote}</p>
+              <p
+                className="
+                  whitespace-pre-wrap
+                  wrap-break-word
+                  font-normal
+                  leading-relaxed
+                  sm:font-medium
+                "
+              >
+                {revisionNote}
+              </p>
             </DetailField>
           </div>
         )}
@@ -117,8 +141,8 @@ export default function DraftDesignCard({
     (sortedHistory.length > 0 ? Math.max(...sortedHistory.map((item) => item.number)) + 1 : 1);
 
   return (
-    <div className="space-y-4">
-      {/* LATEST DRAFT */}
+    <div className="min-w-0 space-y-3 sm:space-y-4">
+      {/* DRAFT TERBARU */}
       <DraftItem
         number={latestNumber}
         date={draft.date}
@@ -128,7 +152,7 @@ export default function DraftDesignCard({
         isLatest
       />
 
-      {/* PREVIOUS HISTORY */}
+      {/* RIWAYAT DRAFT */}
       {showHistory && sortedHistory.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-xs font-medium text-text-secondary">Riwayat sebelumnya</h4>
@@ -136,27 +160,27 @@ export default function DraftDesignCard({
           <div
             className="
               relative
-              ml-2
+              ml-1
               space-y-3
-              border-l
-              border-slate-200
-              pl-5
+              border-l border-slate-200
+              pl-3
               dark:border-slate-700
+              sm:ml-2 sm:pl-5
             "
           >
             {sortedHistory.map((item) => (
               <div key={item.id} className="relative">
-                {/* TIMELINE DOT */}
                 <span
                   className="
                     absolute
-                    -left-6.5
-                    top-5
-                    h-2.5 w-2.5
+                    -left-4.25 top-4
+                    h-2 w-2
                     rounded-full
                     border-2 border-white
                     bg-slate-400
                     dark:border-slate-900
+                    sm:-left-6.5 sm:top-5
+                    sm:h-2.5 sm:w-2.5
                   "
                 />
 
@@ -180,20 +204,21 @@ export default function DraftDesignCard({
           onClick={() => setShowHistory((prev) => !prev)}
           aria-expanded={showHistory}
           className="
-            flex
-            w-full
-            items-center
-            justify-center
+            flex min-h-9 w-full
+            items-center justify-center
             gap-1
             rounded-md
             border border-slate-200
+            bg-white
             px-3 py-2
-            text-xs
+            text-[11px]
             text-text-secondary
             transition-colors
             hover:bg-slate-50
             dark:border-slate-700
+            dark:bg-table-card
             dark:hover:bg-slate-800
+            sm:text-xs
           "
         >
           {showHistory ? (
@@ -203,7 +228,7 @@ export default function DraftDesignCard({
             </>
           ) : (
             <>
-              <span>Show more</span>
+              <span>Tampilkan lebih banyak</span>
               <ChevronDown size={14} strokeWidth={1.7} />
             </>
           )}

@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { IconArrowLeft, IconMapPin, IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
 
+import Button from "@/components/ui/ui-template/Button";
+
 import MaintenanceHistorySection from "../components/MaintenanceHistorySection";
 
 import { getAssetByUid, type AssetByUid } from "../services/searchApi";
@@ -80,36 +82,70 @@ export default function HelpdeskInventoryDetailPage() {
   // ==========================================
 
   return (
-    <div className="min-h-dvh bg-table-card">
+    <div className="min-h-dvh bg-background">
       <div className="mx-auto w-full max-w-250 px-6 py-5 sm:px-6 lg:px-0">
         {/* HEADER */}
         <div className="mb-5 flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="text-slate-500 transition hover:text-bluersch"
+            className="
+              text-slate-100
+              dark:text-slate-700
+              hover:bg-primary-500
+              dark:hover:bg-slate-500
+              bg-primary-600
+              dark:bg-slate-100
+              p-1
+              rounded-lg
+            "
             aria-label="Kembali"
           >
-            <IconArrowLeft size={20} strokeWidth={1.7} />
+            <IconArrowLeft size={20} strokeWidth={2} />
           </button>
 
-          <h1 className="text-sm font-semibold text-text">Detail Inventaris</h1>
+          <h1 className="font-semibold text-primary-600 dark:text-slate-100">Detail Inventaris</h1>
         </div>
 
         {/* DETAIL CARD */}
-        <div className="overflow-hidden rounded-2xl border border-soft-border bg-white dark:bg-slate-700">
+        <div
+          className="
+            overflow-hidden rounded-2xl
+            border border-slate-200
+            bg-white
+            dark:border-slate-700
+            dark:bg-slate-900
+          "
+        >
           {/* HEADER CARD */}
-          <div className="flex items-center justify-between border-b border-soft-border px-5 py-4">
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-primary-600" />
-
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-text-title">
-                Detail Inventaris
-              </h2>
-            </div>
+          <div
+            className="
+              flex items-center justify-between
+              border-b border-slate-100
+              px-5 py-4
+              dark:border-slate-700
+            "
+          >
+            <h2
+              className="
+                text-xs font-semibold
+                uppercase tracking-wider
+                text-text-secondary
+              "
+            >
+              Detail Inventaris
+            </h2>
 
             {asset && !isLoading && (
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-600">
+              <span
+                className="
+                  rounded-md
+                  bg-emerald-50 px-2.5 py-1
+                  text-xs font-medium text-emerald-700
+                  dark:bg-emerald-500/10
+                  dark:text-emerald-400
+                "
+              >
                 Ditemukan
               </span>
             )}
@@ -117,24 +153,42 @@ export default function HelpdeskInventoryDetailPage() {
 
           {/* LOADING */}
           {isLoading && (
-            <div className="flex flex-col items-center justify-center gap-3 px-5 py-12">
-              <IconLoader2 size={28} className="animate-spin text-primary-700" />
+            <div className="flex items-center justify-center gap-2 px-5 py-10">
+              <IconLoader2 size={19} className="animate-spin text-primary-600 dark:text-blue-400" />
 
-              <p className="text-xs text-text-secondary">Memuat data inventaris...</p>
+              <p className="text-sm text-text-secondary">Memuat data inventaris...</p>
             </div>
           )}
 
           {/* ERROR */}
           {!isLoading && error && (
-            <div className="flex flex-col items-center px-5 py-8 text-center">
-              <IconAlertCircle size={30} className="text-red-500" />
+            <div className="px-5 py-4">
+              <div
+                role="alert"
+                className="
+                  flex items-start gap-2
+                  rounded-lg bg-red-50
+                  px-4 py-3
+                  text-sm text-red-600
+                  dark:bg-red-900/20
+                  dark:text-red-400
+                "
+              >
+                <IconAlertCircle size={19} strokeWidth={1.7} className="shrink-0" />
 
-              <p className="mt-3 text-sm text-red-500">{error}</p>
+                <span>{error}</span>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setRetryKey((prev) => prev + 1)}
-                className="mt-4 text-sm font-medium text-primary-700 underline"
+                className="
+                  mt-3 text-sm font-medium
+                  text-primary-600
+                  transition-colors
+                  hover:underline
+                  dark:text-blue-400
+                "
               >
                 Coba Lagi
               </button>
@@ -143,10 +197,22 @@ export default function HelpdeskInventoryDetailPage() {
 
           {/* DATA INVENTARIS */}
           {!isLoading && asset && (
-            <div className="px-5">
+            <div
+              className="
+                divide-y divide-slate-100
+                px-5
+                dark:divide-slate-700
+              "
+            >
               {/* NOMOR INVENTARIS */}
-              <div className="border-b border-soft-border py-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
+              <div className="py-4">
+                <p
+                  className="
+                    mb-1.5 text-[11px] font-medium
+                    uppercase tracking-wider
+                    text-slate-500 dark:text-slate-400
+                  "
+                >
                   Nomor Inventaris
                 </p>
 
@@ -156,8 +222,14 @@ export default function HelpdeskInventoryDetailPage() {
               </div>
 
               {/* NAMA INVENTARIS */}
-              <div className="border-b border-soft-border py-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
+              <div className="py-4">
+                <p
+                  className="
+                    mb-1.5 text-[11px] font-medium
+                    uppercase tracking-wider
+                    text-slate-500 dark:text-slate-400
+                  "
+                >
                   Nama Inventaris
                 </p>
 
@@ -165,22 +237,38 @@ export default function HelpdeskInventoryDetailPage() {
               </div>
 
               {/* MEREK INVENTARIS */}
-              <div className="border-b border-soft-border py-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
+              <div className="py-4">
+                <p
+                  className="
+                    mb-1.5 text-[11px] font-medium
+                    uppercase tracking-wider
+                    text-slate-500 dark:text-slate-400
+                  "
+                >
                   Merek Inventaris
                 </p>
 
                 <p className="text-sm font-medium text-text-title">{asset.brand || "—"}</p>
               </div>
 
-              {/* LOKASI */}
+              {/* LOKASI INVENTARIS */}
               <div className="py-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
+                <p
+                  className="
+                    mb-1.5 text-[11px] font-medium
+                    uppercase tracking-wider
+                    text-slate-500 dark:text-slate-400
+                  "
+                >
                   Lokasi Inventaris
                 </p>
 
                 <div className="flex items-start gap-2">
-                  <IconMapPin size={17} className="mt-0.5 shrink-0 text-text-secondary" />
+                  <IconMapPin
+                    size={17}
+                    strokeWidth={1.7}
+                    className="mt-0.5 shrink-0 text-slate-400"
+                  />
 
                   <p className="text-sm leading-5 text-text-title">{asset.fullLocation || "—"}</p>
                 </div>
@@ -196,16 +284,15 @@ export default function HelpdeskInventoryDetailPage() {
           </div>
         )}
 
-        {/* BUAT TIKET */}
-        <div className="mt-5">
-          <button
+        <div className="mt-5 w-full">
+          <Button
             type="button"
+            label="Buat Tiket"
+            variant="primary"
             disabled={!asset || isLoading}
             onClick={handleCreateTicket}
-            className="flex w-full items-center justify-center rounded-xl bg-primary-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Buat Tiket
-          </button>
+            className="w-full"
+          />
         </div>
       </div>
     </div>

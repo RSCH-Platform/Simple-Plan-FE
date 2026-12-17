@@ -5,7 +5,7 @@ import { getUser } from "@/features/auth-login/services/authStorage";
 
 export default function InventarisAsetTab() {
   const location = useLocation();
-  const isActive = location.pathname.includes("/inventaris");
+  const isActive = location.pathname.includes("/inventory");
   const [isOpen, setIsOpen] = useState(isActive);
 
   const user = getUser();
@@ -76,8 +76,8 @@ export default function InventarisAsetTab() {
 
       {isOpen && (
         <div className="flex flex-col bg-gray-50/50 dark:bg-slate-800/30 py-1">
-          {canAccessTik && renderNavLink("/inventaris/tik", "Inventaris TIK", Monitor)}
-          {canAccessSarpras && renderNavLink("/inventaris/sarpras", "Inventaris Sarpras", Wrench)}
+          {canAccessTik && renderNavLink("/inventory/tik", "Inventaris TIK", Monitor)}
+          {canAccessSarpras && renderNavLink("/inventory/sarpras", "Inventaris Sarpras", Wrench)}
         </div>
       )}
     </div>

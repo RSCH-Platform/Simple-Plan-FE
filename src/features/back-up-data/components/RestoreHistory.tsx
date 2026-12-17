@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 
 import {
   IconArrowLeft,
+  IconFilter,
   IconRefresh,
   IconDatabaseOff,
   IconAlertCircle,
@@ -12,14 +13,12 @@ import {
 
 import Table from "@/components/ui/ui-template/Table";
 import Search from "@/components/ui/ui-template/Search";
-import Dropdown from "@/components/ui/ui-template/Dropdown";
-import DateInput from "@/components/ui/ui-template/DateInput";
 import Button from "@/components/ui/ui-template/Button";
 import { useToast } from "@/components/ui/ui-template/UseToast";
 
 import { backupService, BackupApiError } from "../services/backupService";
 
-import { restoreStatusOptions, restoreStepLabels, restoreSteps } from "../constants/backupOptions";
+import { restoreStepLabels, restoreSteps } from "../constants/backupOptions";
 
 import type { RestoreRecord, RestoreStatus } from "../types/backup.types";
 
@@ -27,12 +26,17 @@ import type { ApiMeta } from "@/types/api";
 
 import BackupStatusBadge from "./BackupStatusBadge";
 import BackupTablePagination from "./BackupTablePagination";
+import RestoreFilter, { type RestoreFilters, type SourceOption } from "./RestoreFilter";
+import RestoreFilterMobile from "./RestoreFilterMobile";
+import RestoreMobileList from "./RestoreMobileList";
+import { formatDate, getFileName } from "../utils/restoreHistoryUtils";
 
 // ==========================================
 // CONSTANTS
 // ==========================================
 
 const POLLING_INTERVAL = 5000;
+const RETRY_INTERVAL = 15000;
 
 const initialFilters = {
   search: "",
@@ -42,12 +46,7 @@ const initialFilters = {
   endDate: "",
 };
 
-type FilterState = typeof initialFilters;
-
-interface SourceOption {
-  label: string;
-  value: string;
-}
+type FilterState = RestoreFilters;
 
 // ==========================================
 // ANIMATIONS
@@ -100,44 +99,6 @@ const animations = `
 // ==========================================
 // DATE FORMAT
 // ==========================================
-
-function formatDate(value: string | null | undefined, detail = false): string {
-  if (!value || Number.isNaN(Date.parse(value))) {
-    return "-";
-  }
-
-  const date = new Date(value);
-
-  const formattedDate = new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    day: "2-digit",
-    month: detail ? "2-digit" : "short",
-    year: "numeric",
-  }).format(date);
-
-  const formattedTime = new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  })
-    .format(date)
-    .replace(/\./g, ":");
-
-  return `${formattedDate} ${formattedTime}`;
-}
-
-// ==========================================
-// DATA HELPERS
-// ==========================================
-
-function getFileName(record: RestoreRecord): string {
-  return (
-    record.backup_source?.file_name ??
-    record.backup_source?.filename ??
-    `Backup #${record.backup_history_id}`
-  );
-}
 
 function getSafetyFileName(record: RestoreRecord): string {
   return record.safety_backup?.file_name ?? record.safety_backup?.filename ?? "-";
@@ -611,13 +572,23 @@ function RestoreDetailPage({ id, onBack }: { id: string; onBack: () => void }) {
 
     let previousStatus: RestoreStatus | null = null;
 
-    const scheduleNext = () => {
-      timer = window.setTimeout(() => {
-        void loadDetail();
-      }, POLLING_INTERVAL);
+    let inFlight = false;
+    let nextDelay: number | null = null;
+
+    const clearTimer = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const scheduleNext = (delay = POLLING_INTERVAL) => {
+      nextDelay = delay;
     };
 
     async function loadDetail() {
+      if (controller.signal.aborted || inFlight) return;
+      clearTimer();
+      inFlight = true;
+      nextDelay = null;
       try {
         const result = await backupService.getRestore(id, controller.signal);
 
@@ -652,7 +623,7 @@ function RestoreDetailPage({ id, onBack }: { id: string; onBack: () => void }) {
 
         if (isServiceUnavailable(error)) {
           setRetrying(true);
-          scheduleNext();
+          scheduleNext(RETRY_INTERVAL);
           return;
         }
 
@@ -660,20 +631,28 @@ function RestoreDetailPage({ id, onBack }: { id: string; onBack: () => void }) {
 
         setError(error instanceof Error ? error.message : "Gagal memuat detail pemulihan.");
       } finally {
+        inFlight = false;
         if (!controller.signal.aborted) {
           setLoading(false);
+          if (nextDelay !== null && !document.hidden) {
+            timer = window.setTimeout(() => void loadDetail(), nextDelay);
+          }
         }
       }
     }
 
     void loadDetail();
 
+    const handleVisibility = () => {
+      clearTimer();
+      if (!document.hidden) void loadDetail();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       controller.abort();
-
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-      }
+      clearTimer();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [id, refresh, showToast]);
 
@@ -897,6 +876,8 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
 
   const [refresh, setRefresh] = useState(0);
 
+  const [showMobileFilter, setShowMobileFilter] = useState(false);
+
   const [sourceOptions, setSourceOptions] = useState<SourceOption[]>([
     {
       label: "Back Up Sumber",
@@ -913,13 +894,23 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
 
     let timer: number | undefined;
 
-    const scheduleNext = () => {
-      timer = window.setTimeout(() => {
-        void loadHistories();
-      }, POLLING_INTERVAL);
+    let inFlight = false;
+    let nextDelay: number | null = null;
+
+    const clearTimer = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const scheduleNext = (delay = POLLING_INTERVAL) => {
+      nextDelay = delay;
     };
 
     async function loadHistories() {
+      if (controller.signal.aborted || inFlight) return;
+      clearTimer();
+      inFlight = true;
+      nextDelay = null;
       try {
         const result = await backupService.getRestores(
           page,
@@ -968,7 +959,7 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
 
         if (isServiceUnavailable(error)) {
           setRetrying(true);
-          scheduleNext();
+          scheduleNext(RETRY_INTERVAL);
           return;
         }
 
@@ -976,20 +967,28 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
 
         setError(error instanceof Error ? error.message : "Gagal memuat histori pemulihan.");
       } finally {
+        inFlight = false;
         if (!controller.signal.aborted) {
           setLoading(false);
+          if (nextDelay !== null && !document.hidden) {
+            timer = window.setTimeout(() => void loadHistories(), nextDelay);
+          }
         }
       }
     }
 
     void loadHistories();
 
+    const handleVisibility = () => {
+      clearTimer();
+      if (!document.hidden) void loadHistories();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       controller.abort();
-
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-      }
+      clearTimer();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [page, filters.status, filters.backupHistoryId, filters.startDate, filters.endDate, refresh]);
 
@@ -1019,55 +1018,20 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
     }));
   };
 
-  const handleStatusChange = (value: string) => {
-    if (value === filters.status) return;
-
-    setLoading(true);
-    setError("");
-    setRetrying(false);
-    setPage(1);
-
-    setFilters((previous) => ({
-      ...previous,
-      status: value as RestoreStatus | "all",
-    }));
-  };
-
-  const handleSourceChange = (value: string) => {
-    if (value === filters.backupHistoryId) {
-      return;
+  const handleFilterChange = (next: RestoreFilters) => {
+    if (next.startDate && next.endDate && next.startDate > next.endDate) return;
+    if (
+      next.status !== filters.status ||
+      next.backupHistoryId !== filters.backupHistoryId ||
+      next.startDate !== filters.startDate ||
+      next.endDate !== filters.endDate
+    ) {
+      setLoading(true);
+      setError("");
+      setRetrying(false);
+      setPage(1);
     }
-
-    setLoading(true);
-    setError("");
-    setRetrying(false);
-    setPage(1);
-
-    setFilters((previous) => ({
-      ...previous,
-      backupHistoryId: value,
-    }));
-  };
-
-  const handleDateChange = ({ start, end }: { start: string; end: string }) => {
-    if (start === filters.startDate && end === filters.endDate) {
-      return;
-    }
-
-    if (start && end && start > end) {
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    setRetrying(false);
-    setPage(1);
-
-    setFilters((previous) => ({
-      ...previous,
-      startDate: start,
-      endDate: end,
-    }));
+    setFilters(next);
   };
 
   // ========================================
@@ -1100,65 +1064,8 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
   // RENDER
   // ========================================
 
-  return (
-    <section
-      className="
-        restore-enter min-w-0
-        rounded-lg bg-table-card
-        p-3 md:p-4 lg:p-5
-      "
-    >
-      {/* FILTER BAR */}
-
-      <div
-        className="
-          mb-4 grid grid-cols-1 gap-3
-          sm:grid-cols-2
-          xl:grid-cols-[minmax(0,1fr)_180px_180px_256px]
-        "
-      >
-        {/* SEARCH */}
-
-        <div className="min-w-0">
-          <Search value={filters.search} onChange={handleSearchChange} placeholder="Cari data..." />
-        </div>
-
-        {/* STATUS FILTER */}
-
-        <div className="min-w-0">
-          <Dropdown
-            value={filters.status}
-            options={restoreStatusOptions}
-            onChange={handleStatusChange}
-            placeholder="Semua status"
-            className="w-full"
-          />
-        </div>
-
-        {/* BACKUP SOURCE FILTER */}
-
-        <div className="min-w-0">
-          <Dropdown
-            value={filters.backupHistoryId}
-            options={sourceOptions}
-            onChange={handleSourceChange}
-            placeholder="Back Up Sumber"
-            className="w-full"
-          />
-        </div>
-
-        {/* DATE FILTER */}
-
-        <div className="min-w-0">
-          <DateInput
-            variant="range"
-            startValue={filters.startDate}
-            endValue={filters.endDate}
-            onRangeChange={handleDateChange}
-          />
-        </div>
-      </div>
-
+  const maintenanceNotice = (
+    <>
       {/* MAINTENANCE NOTICE */}
 
       {retrying && (
@@ -1184,43 +1091,83 @@ function RestoreHistoryContent({ onOpenDetail }: { onOpenDetail: (id: number) =>
           Layanan sedang tidak tersedia. Histori akan dimuat kembali otomatis.
         </div>
       )}
+    </>
+  );
 
-      {/* TABLE CONTAINER */}
-
-      <div
-        className="
-          min-w-0 rounded-md
-          border border-med-border
-        "
-      >
-        {loading ? (
-          <LoadingState />
-        ) : error ? (
-          <ErrorState message={error} onRetry={handleRetry} />
-        ) : retrying && items.length === 0 ? (
-          <LoadingState message="Menunggu layanan kembali aktif..." />
+  const renderContent = (mobile: boolean) => {
+    if (loading) return <LoadingState />;
+    if (error) return <ErrorState message={error} onRetry={handleRetry} />;
+    if (retrying && items.length === 0)
+      return <LoadingState message="Menunggu layanan kembali aktif..." />;
+    return (
+      <>
+        {mobile ? (
+          <RestoreMobileList items={filteredItems} onOpenDetail={onOpenDetail} />
         ) : (
-          <>
-            {/* EXISTING TABLE */}
-
-            <div className="overflow-x-auto">
-              <RestoreHistoryTable items={filteredItems} onOpenDetail={onOpenDetail} />
-            </div>
-
-            {/* EXISTING PAGINATION */}
-
-            {meta && <BackupTablePagination meta={meta} onPageChange={handlePageChange} />}
-          </>
+          <div className="overflow-x-auto">
+            <RestoreHistoryTable items={filteredItems} onOpenDetail={onOpenDetail} />
+          </div>
         )}
+        {meta && (!mobile || meta.total > 0) && (
+          <div
+            className={
+              mobile
+                ? "rounded-lg border border-med-border bg-table-card"
+                : "rounded-b-md border-t border-[#e2e7f0] dark:border-slate-700"
+            }
+          >
+            <BackupTablePagination meta={meta} onPageChange={handlePageChange} />
+          </div>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <section className="restore-enter">
+      <div className="space-y-3 md:hidden">
+        <div className="flex items-center gap-2 rounded-lg bg-table-card p-3">
+          <div className="min-w-0 flex-1">
+            <Search
+              value={filters.search}
+              onChange={handleSearchChange}
+              placeholder="Cari data..."
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMobileFilter(true)}
+            aria-label="Buka filter pemulihan"
+            aria-haspopup="dialog"
+            aria-expanded={showMobileFilter}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-med-border bg-[#edf2fc] text-text-secondary transition-colors duration-200 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700"
+          >
+            <IconFilter size={18} strokeWidth={1.7} />
+          </button>
+        </div>
+        {maintenanceNotice}
+        {renderContent(true)}
       </div>
-
-      {/* SEARCH INFORMATION */}
-
-      {!loading && !error && filters.search.trim() !== "" && (
-        <p className="mt-3 text-[11px] text-slate-400">
-          Menampilkan {filteredItems.length} dari {items.length} data pada halaman ini.
-        </p>
-      )}
+      <div className="hidden min-w-0 rounded-lg bg-white p-4 dark:bg-slate-900 md:block lg:p-5">
+        <div className="mb-4 min-w-0">
+          <RestoreFilter
+            filters={filters}
+            sourceOptions={sourceOptions}
+            onChange={handleFilterChange}
+          />
+        </div>
+        {maintenanceNotice}
+        <div className="relative min-w-0 rounded-md border border-[#e2e7f0] bg-white dark:border-slate-700 dark:bg-slate-900">
+          {renderContent(false)}
+        </div>
+      </div>
+      <RestoreFilterMobile
+        show={showMobileFilter}
+        filters={filters}
+        sourceOptions={sourceOptions}
+        onClose={() => setShowMobileFilter(false)}
+        onApply={handleFilterChange}
+      />
     </section>
   );
 }

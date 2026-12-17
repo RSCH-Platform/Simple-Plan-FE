@@ -39,15 +39,24 @@ const RejectResolutionModal = ({ isOpen, onClose, onSave }: RejectResolutionModa
       closeable
       showHeader
       title="Keterangan Kendala"
-      icon={<Tag size={18} />}
+      icon={<Tag size={18} className="text-primary-600 dark:text-blue-400" />}
       maxWidth="xl"
     >
       <div className="space-y-5">
-        {/* Keterangan Kendala */}
+        {/* ======================================
+            KETERANGAN KENDALA
+        ====================================== */}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-primary">
+          <label
+            className="
+              mb-2 block
+              text-xs font-semibold
+              text-slate-700
+              dark:text-slate-200
+            "
+          >
             Keterangan Kendala
-            <span className="text-red-500">*</span>
+            <span className="ml-0.5 text-red-500 dark:text-red-400">*</span>
           </label>
 
           <TextArea
@@ -56,22 +65,40 @@ const RejectResolutionModal = ({ isOpen, onClose, onSave }: RejectResolutionModa
               setReason(event.target.value);
               setReasonError("");
             }}
-            placeholder=""
+            placeholder="Tuliskan kendala atau alasan penolakan penyelesaian tiket..."
             rows={3}
             error={reasonError}
           />
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-3">
-        <Button type="button" label="Batal" variant="secondary" size="sm" onClick={handleClose} />
+      {/* ======================================
+          FOOTER
+      ====================================== */}
+      <div
+        className="
+          mt-6
+          grid w-full grid-cols-2 gap-3
+          border-t border-slate-200
+          pt-4
+          dark:border-slate-700
+        "
+      >
+        <Button
+          type="button"
+          label="Batal"
+          variant="secondary"
+          size="sm"
+          className="w-full"
+          onClick={handleClose}
+        />
 
         <Button
           type="button"
           label="Tolak Penyelesaian"
           variant="primary"
           size="sm"
+          className="w-full"
           onClick={handleSave}
         />
       </div>

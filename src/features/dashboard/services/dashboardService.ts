@@ -177,7 +177,7 @@ function buildStatsByVariant(
           title: "Aset Rusak",
           value: summary.jumlah_aset_rusak ?? 0,
           subtext: "Menunggu perbaikan",
-          link: "/inventaris/tik?status=Rusak",
+          link: "/inventory/tik?status=Rusak",
         },
         {
           id: "maintenance-minggu-ini",
@@ -220,7 +220,7 @@ function buildStatsByVariant(
           title: "Aset Rusak",
           value: summary.jumlah_aset_rusak ?? 0,
           subtext: "Menunggu perbaikan",
-          link: "/inventaris/tik?status=Rusak",
+          link: "/inventory/tik?status=Rusak",
         },
         {
           id: "maintenance-minggu-ini-mgt",
@@ -253,7 +253,7 @@ function buildStatsByVariant(
           title: "Aset Rusak",
           value: summary.jumlah_aset_sarpras_rusak ?? 0,
           subtext: "Menunggu perbaikan",
-          link: "/inventaris/sarpras?status=Rusak",
+          link: "/inventory/sarpras?status=Rusak",
         },
         {
           id: "maintenance-minggu-ini-sarpras",

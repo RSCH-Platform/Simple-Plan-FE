@@ -249,6 +249,8 @@ export async function getAssets(
 export interface AssetByUid {
   id: number;
   uid: string;
+  classification: string;
+  status: string;
   code: string | null;
 
   // Data asli untuk form Buat Tiket
@@ -276,6 +278,7 @@ interface AssetByUidResponse {
   brand?: string | null;
   location?: string | null;
   detail_location?: string | null;
+  status?: string | null;
 }
 
 export async function getAssetByUid(uid: string): Promise<AssetByUid> {
@@ -323,6 +326,8 @@ export async function getAssetByUid(uid: string): Promise<AssetByUid> {
   return {
     id: asset.id,
     uid: asset.uid,
+    classification: asset.classification?.trim() ?? "",
+    status: asset.status?.trim() ?? "",
     code: asset.asset_code ?? asset.code ?? null,
 
     // Data asli untuk halaman Buat Tiket

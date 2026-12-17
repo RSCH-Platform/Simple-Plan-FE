@@ -91,8 +91,8 @@ export default function EditInventoryPage({ inventoryType }: EditInventoryPagePr
       await inventoryService.updateAsset(String(inventory.id), formData);
 
       const destination = isTik
-        ? `/inventaris/tik/${inventory.id}`
-        : `/inventaris/sarpras/${inventory.id}`;
+        ? `/inventory/tik/${inventory.id}`
+        : `/inventory/sarpras/${inventory.id}`;
 
       navigate(destination, {
         replace: true,

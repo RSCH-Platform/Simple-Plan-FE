@@ -30,6 +30,8 @@ import type { Backup, BackupFilters, BackupSchedule } from "../types/backup.type
 // ==========================================
 
 const ITEMS_PER_PAGE = 10;
+const ACTIVE_POLL_INTERVAL = 5000;
+const IDLE_POLL_INTERVAL = 60000;
 
 type BackupTab = "backup" | "restore";
 
@@ -185,9 +187,23 @@ export default function BackupDataPage() {
 
     let active = true;
     let loading = false;
+    let timer: number | undefined;
+    let delay = IDLE_POLL_INTERVAL;
+
+    const clearTimer = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const scheduleNext = () => {
+      clearTimer();
+      if (!active || document.hidden) return;
+      timer = window.setTimeout(() => void loadData(true), delay);
+    };
 
     const loadData = async (silent = false) => {
-      if (loading) return;
+      if (!active || loading || (silent && document.hidden)) return;
+      clearTimer();
 
       loading = true;
 
@@ -216,10 +232,17 @@ export default function BackupDataPage() {
           }
         }
 
+        delay = result.backups.some(
+          (backup) => backup.status === "pending" || backup.status === "processing",
+        )
+          ? ACTIVE_POLL_INTERVAL
+          : IDLE_POLL_INTERVAL;
+
         setBackups(result.backups);
 
         setPaginationMeta(result.meta);
       } catch (error) {
+        delay = IDLE_POLL_INTERVAL;
         if (active && !silent) {
           setBackups([]);
 
@@ -231,23 +254,23 @@ export default function BackupDataPage() {
         if (active && !silent) {
           setIsLoading(false);
         }
+        scheduleNext();
       }
     };
 
     void loadData();
 
-    // Refresh status backup setiap 10 detik.
-
-    const interval = window.setInterval(() => {
-      void loadData(true);
-    }, 10000);
+    const handleVisibility = () => {
+      clearTimer();
+      if (!document.hidden) void loadData(true);
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       active = false;
-
       controller.abort();
-
-      window.clearInterval(interval);
+      clearTimer();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [
     activeTab,
@@ -750,18 +773,8 @@ export default function BackupDataPage() {
                     aria-haspopup="dialog"
                     className="
                       h-8 min-w-22.5
-                      rounded-md
-                      border border-[#0b4ca5]
-                      bg-transparent
                       px-3
                       text-[11px] font-medium
-                      text-[#0b4ca5]
-                      shadow-none
-                      transition-colors duration-200
-                      hover:bg-blue-50
-                      dark:border-blue-400
-                      dark:text-blue-400
-                      dark:hover:bg-blue-950
                       sm:min-w-27.5
                       sm:px-4 sm:text-xs
                     "
@@ -1009,19 +1022,6 @@ export default function BackupDataPage() {
             </div>
           </section>
         )}
-
-        {/* ======================================
-            HISTORI PEMULIHAN & DETAIL PEMULIHAN
-
-            RestoreHistory menangani:
-            - Filter dan pencarian
-            - Tabel histori pemulihan
-            - Pagination
-            - Navigasi detail
-            - Informasi pemulihan
-            - Tahapan pemulihan
-            - Informasi kegagalan
-        ====================================== */}
 
         {activeTab === "restore" && <RestoreHistory />}
       </div>

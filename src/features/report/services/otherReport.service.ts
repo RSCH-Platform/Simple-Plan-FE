@@ -1,9 +1,5 @@
 import type { ReportFilters } from "../types/report.types";
 
-// =====================================
-// DATA TYPES
-// =====================================
-
 export type Asset = {
   id: string;
   classification: string;
@@ -22,18 +18,11 @@ export type WorkItem = {
   duration: number;
 };
 
-// =====================================
-// HELPER
-// =====================================
-
 function expand<T>(entries: { value: T; count: number }[]): T[] {
   return entries.flatMap(({ value, count }) => Array.from({ length: count }, () => value));
 }
 
-// =====================================
-// INVENTORY MOCK DATA
-// =====================================
-
+// INVENTORY MOCK DATA — retained for compatibility with existing callers.
 const assetClasses = expand([
   { value: "Alat IT", count: 112 },
   { value: "Alat Sarpras", count: 96 },
@@ -67,20 +56,13 @@ export const assetColors: Record<string, string> = {
 const assets: Asset[] = assetClasses.map((classification, index) => ({
   id: `AST-${String(index + 1).padStart(4, "0")}`,
   classification,
-
   location: assetLocations[(index * 37) % assetLocations.length],
-
   status: index < 18 ? "Dipinjam" : index < 25 ? "Rusak" : "Tersedia",
-
   condition: index < 28 ? "Rusak Berat" : index < 78 ? "Rusak Ringan" : "Baik",
 }));
 
-// =====================================
-// MAINTENANCE MOCK DATA
-// =====================================
-
+// MAINTENANCE MOCK DATA — fixed fixture, not production API data.
 const maintenanceMonthlyCounts = [3, 4, 3, 4, 4, 5, 4, 7, 5, 5, 2, 2];
-
 const maintenanceStaff = [
   "Hendra Wijaya",
   "Ahmad Fauzi",
@@ -93,36 +75,23 @@ const maintenanceStaff = [
 export const maintenanceItems: WorkItem[] = maintenanceMonthlyCounts.flatMap((count, monthIndex) =>
   Array.from({ length: count }, (_, index) => {
     const previous = maintenanceMonthlyCounts.slice(0, monthIndex).reduce((sum, n) => sum + n, 0);
-
     const n = previous + index;
-
     return {
       id: `MT-${n + 1}`,
-
       month: `2028-${String(monthIndex + 1).padStart(2, "0")}`,
-
       classification: assetClasses[(n * 7) % assetClasses.length],
-
       status: n < 31 ? "Selesai" : "Terjadwal",
-
       group: maintenanceStaff[n % maintenanceStaff.length],
-
       condition:
         n < 26 ? "Baik" : n < 30 ? "Rusak Ringan" : n === 30 ? "Rusak Berat" : "Belum Diperiksa",
-
       duration: 0,
     };
   }),
 );
 
-// =====================================
-// GRAPHIC DESIGN MOCK DATA
-// =====================================
-
+// GRAPHIC DESIGN MOCK DATA — fixed fixture, not production API data.
 const designMonthlyCounts = [10, 12, 14, 12, 15, 18, 16, 30, 27, 33, 17, 16];
-
 const designTypes = ["Poster", "Banner", "Spanduk", "Brosur", "Undangan", "Konten Medsos"];
-
 const designStatuses = expand([
   { value: "Baru", count: 80 },
   { value: "Ditugaskan", count: 30 },
@@ -144,78 +113,42 @@ export const designStatusColors: Record<string, string> = {
 export const designItems: WorkItem[] = designMonthlyCounts.flatMap((count, monthIndex) =>
   Array.from({ length: count }, (_, index) => {
     const previous = designMonthlyCounts.slice(0, monthIndex).reduce((sum, n) => sum + n, 0);
-
     const n = previous + index;
-
     return {
       id: `DG-${n + 1}`,
-
       month: `2028-${String(monthIndex + 1).padStart(2, "0")}`,
-
       classification: "",
-
       status: designStatuses[(n * 37) % designStatuses.length],
-
       group: designTypes[n % designTypes.length],
-
       condition: "",
-
       duration: n % 2 === 0 ? 2 : 4,
     };
   }),
 );
 
-// =====================================
-// FILTER INVENTORY
-// =====================================
-
 export function getInventoryAssets(filters: ReportFilters): Asset[] {
   return assets.filter((asset) => {
-    if (filters.classification !== "all" && asset.classification !== filters.classification) {
+    if (filters.classification !== "all" && asset.classification !== filters.classification)
       return false;
-    }
-
-    if (filters.status !== "all" && asset.status !== filters.status) {
-      return false;
-    }
-
-    if (filters.location !== "all" && asset.location !== filters.location) {
-      return false;
-    }
-
+    if (filters.status !== "all" && asset.status !== filters.status) return false;
+    if (filters.location !== "all" && asset.location !== filters.location) return false;
     return true;
   });
 }
 
-// =====================================
-// FILTER MAINTENANCE / DESIGN
-// =====================================
-
 export function getWorkItems(items: WorkItem[], filters: ReportFilters): WorkItem[] {
   return items.filter((item) => {
-    if (filters.startDate && item.month < filters.startDate) {
-      return false;
-    }
-
-    if (filters.endDate && item.month > filters.endDate) {
-      return false;
-    }
-
+    if (filters.startDate && item.month < filters.startDate) return false;
+    if (filters.endDate && item.month > filters.endDate) return false;
     if (
       filters.module === "maintenance" &&
       filters.classification !== "all" &&
       item.classification !== filters.classification
-    ) {
+    )
       return false;
-    }
-
     return true;
   });
 }
-
-// =====================================
-// EXPORT REPORT DATA
-// =====================================
 
 export function getOtherReportRows(filters: ReportFilters): Record<string, string | number>[] {
   if (filters.module === "inventaris") {
@@ -227,16 +160,11 @@ export function getOtherReportRows(filters: ReportFilters): Record<string, strin
       Kondisi: asset.condition,
     }));
   }
-
-  if (filters.module !== "maintenance" && filters.module !== "desain-grafis") {
-    return [];
-  }
-
+  if (filters.module !== "maintenance" && filters.module !== "desain-grafis") return [];
   const items = getWorkItems(
     filters.module === "maintenance" ? maintenanceItems : designItems,
     filters,
   );
-
   return items.map((item) => ({
     ID: item.id,
     Bulan: item.month,

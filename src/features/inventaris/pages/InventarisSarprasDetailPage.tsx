@@ -108,9 +108,10 @@ export default function InventarisSarprasDetailPage() {
   const user = getUser();
   const role = user?.role || "";
 
-  // Hak akses edit: Super Admin, Koordinator Sarpras, Petugas Sarpras
+  // Hak akses edit & cetak label
   const canEdit =
     role === "super-admin" || role === "koordinator-sarpras" || role === "petugas-sarpras";
+  const canPrintLabel = role !== "management" && role !== "manajemen";
 
   const handleOpenPreviewLabel = () => {
     setIsPreviewLabelOpen(true);
@@ -234,7 +235,7 @@ export default function InventarisSarprasDetailPage() {
           {error || "Data inventaris tidak ditemukan"}
         </h2>
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={() => navigate("/inventaris/sarpras")}>
+          <Button variant="outline" onClick={() => navigate("/inventory/sarpras")}>
             Kembali ke Daftar
           </Button>
           <Button variant="default" onClick={fetchDetail}>
@@ -304,7 +305,7 @@ export default function InventarisSarprasDetailPage() {
       <div className="lg:hidden flex flex-col gap-3">
         <div className="flex items-start gap-3">
           <Link
-            to="/inventaris/sarpras"
+            to="/inventory/sarpras"
             className="w-10 h-10 rounded-full bg-[#0a192f] text-white flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95"
             aria-label="Kembali"
           >
@@ -336,34 +337,38 @@ export default function InventarisSarprasDetailPage() {
         </div>
 
         {/* Action buttons row */}
-        <div className="grid grid-cols-2 gap-3 mt-1">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleOpenPreviewLabel}
-            className="gap-2 py-2 text-xs font-semibold rounded-full border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
-          >
-            <Printer className="h-4 w-4" /> Cetak Label
-          </Button>
+        {(canPrintLabel || canEdit) && (
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            {canPrintLabel && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleOpenPreviewLabel}
+                className="gap-2 py-2 text-xs font-semibold rounded-full border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+              >
+                <Printer className="h-4 w-4" /> Cetak Label
+              </Button>
+            )}
 
-          {canEdit && (
-            <Button
-              type="button"
-              variant="default"
-              onClick={() => navigate(`/inventory/sarpras/${asset.id}/edit`)}
-              className="gap-2 py-2 text-xs font-semibold rounded-full bg-[#0f2d59] hover:bg-blue-900 text-white"
-            >
-              <Edit className="h-4 w-4" /> Edit Data
-            </Button>
-          )}
-        </div>
+            {canEdit && (
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => navigate(`/inventory/sarpras/${asset.id}/edit`)}
+                className="gap-2 py-2 text-xs font-semibold rounded-full bg-[#0f2d59] hover:bg-blue-900 text-white"
+              >
+                <Edit className="h-4 w-4" /> Edit Data
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* DESKTOP TOP BAR (hidden lg:flex) */}
       <div className="hidden lg:flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
-            to="/inventaris/sarpras"
+            to="/inventory/sarpras"
             className="p-2 bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-full transition-colors text-slate-600 dark:text-slate-300"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -374,14 +379,16 @@ export default function InventarisSarprasDetailPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleOpenPreviewLabel}
-            className="gap-2 px-4 py-2 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 text-sm font-medium"
-          >
-            <Printer className="h-4 w-4" /> Cetak Label
-          </Button>
+          {canPrintLabel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleOpenPreviewLabel}
+              className="gap-2 px-4 py-2 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-700 text-sm font-medium"
+            >
+              <Printer className="h-4 w-4" /> Cetak Label
+            </Button>
+          )}
 
           {canEdit && (
             <Button
