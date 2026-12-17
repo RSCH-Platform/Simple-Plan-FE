@@ -47,3 +47,10 @@ export interface LoginResponse {
   token: string;
   user: LoginUser;
 }
+
+export interface SsoConfig {
+  enabled: boolean;
+  login_url: string | null;
+  logout_url: string | null;
+  local_login_allowed: boolean;
+}

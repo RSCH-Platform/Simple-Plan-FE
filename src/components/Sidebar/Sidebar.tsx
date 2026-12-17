@@ -1,6 +1,7 @@
 import { Menu, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth-login/context/AuthContext";
+import { logoutApi } from "@/features/auth-login/services/authLoginApi";
 
 import SwitchToggle from "../ui/SwitchToggle";
 import DashboardTab from "./DashboardTab";
@@ -23,16 +24,23 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isDarkMode, toggleDarkMode, onClose }: SidebarProps) {
-  const { logout } = useAuth();
+  const { logout, token } = useAuth();
   const navigate = useNavigate();
   const user = getUser();
 
   // Hak akses menu Laporan
   const canAccessReport = REPORT_ROLES.some((role) => role === user?.role);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const { sso_logout_url: ssoLogoutUrl } = await logoutApi(token);
     logout();
     onClose?.();
+
+    if (ssoLogoutUrl) {
+      window.location.href = ssoLogoutUrl;
+      return;
+    }
+
     navigate("/login", { replace: true });
   };
 
