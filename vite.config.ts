@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
     },
 
     server: {
-      allowedHosts: ["discovery-summit-knowledge-booth.trycloudflare.com"],
+      allowedHosts: ["continuous-chicago-checklist-inns.trycloudflare.com"],
       proxy: {
         "/api": {
           target: BACKEND_BASE_URL,
