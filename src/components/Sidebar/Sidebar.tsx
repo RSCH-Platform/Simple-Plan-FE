@@ -14,7 +14,7 @@ import DesignGraphicTab from "./DesignGraphicTab";
 import LaporanTab from "./LaporanTab";
 import LogoutTab from "./LogoutTab";
 
-import { getUser } from "@/features/auth-login/services/authStorage";
+import { clearAuthSilent, getUser } from "@/features/auth-login/services/authStorage";
 import { REPORT_ROLES } from "@/types/auth";
 
 interface SidebarProps {
@@ -33,14 +33,15 @@ export default function Sidebar({ isDarkMode, toggleDarkMode, onClose }: Sidebar
 
   const handleLogout = async () => {
     const { sso_logout_url: ssoLogoutUrl } = await logoutApi(token);
-    logout();
-    onClose?.();
 
     if (ssoLogoutUrl) {
-      window.location.href = ssoLogoutUrl;
+      clearAuthSilent();
+      window.location.replace(ssoLogoutUrl);
       return;
     }
 
+    logout();
+    onClose?.();
     navigate("/login", { replace: true });
   };
 

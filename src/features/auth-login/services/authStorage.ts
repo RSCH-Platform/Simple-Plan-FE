@@ -45,9 +45,13 @@ export function getUser(): LoginUser | null {
   }
 }
 
-export function clearAuth() {
+export function clearAuthSilent() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+}
+
+export function clearAuth() {
+  clearAuthSilent();
   notifyAuthChanged();
 }
 
