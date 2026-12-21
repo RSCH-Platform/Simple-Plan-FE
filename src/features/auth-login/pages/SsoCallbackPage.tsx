@@ -14,7 +14,11 @@ export default function SsoCallbackPage() {
   const navigate = useNavigate();
   const { login: setAuth } = useAuth();
 
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
+    !searchParams.get("sso_error") && !searchParams.get("code")
+      ? "Kode autentikasi SSO tidak ditemukan."
+      : null,
+  );
   const exchangedRef = useRef(false);
 
   useEffect(() => {
@@ -33,7 +37,6 @@ export default function SsoCallbackPage() {
     }
 
     if (!code) {
-      setErrorMessage("Kode autentikasi SSO tidak ditemukan.");
       return;
     }
 
