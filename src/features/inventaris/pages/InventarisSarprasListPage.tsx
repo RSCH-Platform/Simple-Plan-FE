@@ -105,6 +105,10 @@ export default function InventarisSarprasListPage() {
 
   const [classifications, setClassifications] = useState<AssetClassification[]>([]);
 
+  const sarprasClassifications = classifications.filter(
+    (c) => c.name.toLowerCase() !== "alat it" && !c.name.toLowerCase().includes("tik"),
+  );
+
   // Mode Unduh Label Massal & Seleksi Baris
   const [isSelectMode, setIsSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -175,6 +179,24 @@ export default function InventarisSarprasListPage() {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, searchTerm, filterLokasi, filterStatus, filterKlasifikasi, filterPerpindahan]);
+
+  // Preload klasifikasi Sarpras agar filter langsung siap digunakan
+  useEffect(() => {
+    let active = true;
+    getAssetClassifications()
+      .then((cls) => {
+        if (!active) return;
+        setClassifications(cls);
+        setHasLoadedClassifications(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setHasLoadedClassifications(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Close filter when clicking outside
   useEffect(() => {
@@ -563,6 +585,25 @@ export default function InventarisSarprasListPage() {
                       </div>
 
                       <div className="space-y-4 text-sm">
+                        {/* Klasifikasi */}
+                        <div>
+                          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                            Klasifikasi
+                          </label>
+                          <Select
+                            value={tempKlasifikasi}
+                            onChange={(e) => setTempKlasifikasi(e.target.value)}
+                            className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded-md bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          >
+                            <option value="Semua jenis">Semua klasifikasi</option>
+                            {sarprasClassifications.map((cls) => (
+                              <option key={cls.id} value={cls.name}>
+                                {cls.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+
                         {/* Lokasi Ruangan */}
                         <div>
                           <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -1120,36 +1161,31 @@ export default function InventarisSarprasListPage() {
           </div>
 
           {/* Klasifikasi Pills */}
-          {classifications.length > 0 && (
+          {sarprasClassifications.length > 0 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                 Klasifikasi
               </label>
               <div className="flex flex-wrap gap-2">
-                {classifications
-                  .filter(
-                    (c) =>
-                      c.name.toLowerCase() !== "alat it" && !c.name.toLowerCase().includes("tik"),
-                  )
-                  .map((cls) => {
-                    const isActive = tempKlasifikasi === cls.name;
-                    return (
-                      <button
-                        key={cls.id}
-                        type="button"
-                        onClick={() => {
-                          setTempKlasifikasi(isActive ? "Semua jenis" : cls.name);
-                        }}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
-                          isActive
-                            ? "border-blue-600 text-blue-700 bg-blue-50/70 dark:bg-blue-950/40 dark:text-blue-300 font-semibold"
-                            : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800"
-                        }`}
-                      >
-                        {cls.name}
-                      </button>
-                    );
-                  })}
+                {sarprasClassifications.map((cls) => {
+                  const isActive = tempKlasifikasi === cls.name;
+                  return (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => {
+                        setTempKlasifikasi(isActive ? "Semua jenis" : cls.name);
+                      }}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
+                        isActive
+                          ? "border-blue-600 text-blue-700 bg-blue-50/70 dark:bg-blue-950/40 dark:text-blue-300 font-semibold"
+                          : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800"
+                      }`}
+                    >
+                      {cls.name}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

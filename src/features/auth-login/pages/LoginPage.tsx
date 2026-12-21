@@ -1,19 +1,25 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { IconLoader2, IconLock, IconUser, IconAlertTriangle } from "@tabler/icons-react";
+import { IconLoader2, IconLock, IconLogin, IconUser, IconAlertTriangle } from "@tabler/icons-react";
 
 import PasswordInput from "../components/PasswordInput";
-import { login as loginApi } from "../services/authLoginApi";
+import { getSsoConfig, login as loginApi } from "../services/authLoginApi";
 import { useAuth } from "../context/AuthContext";
 
 import { clearMaintenanceState } from "@/utils/maintenanceEvents";
 
-import type { LoginFormData, LoginFormErrors } from "../types/auth-login.types";
+import type { LoginFormData, LoginFormErrors, SsoConfig } from "../types/auth-login.types";
+
+const SSO_ERROR_MESSAGES: Record<string, string> = {
+  "sso-disabled": "Single Sign-On sedang tidak aktif.",
+  "missing-token": "Token SSO tidak ditemukan dari penyedia identitas.",
+};
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login: setAuth } = useAuth();
 
   // ==========================================
@@ -25,11 +31,48 @@ export default function LoginPage() {
     password: "",
   });
 
-  const [errors, setErrors] = useState<LoginFormErrors>({});
+  const [errors, setErrors] = useState<LoginFormErrors>(() => {
+    const ssoError = searchParams.get("sso_error");
+    if (!ssoError) return {};
+    return {
+      general: SSO_ERROR_MESSAGES[ssoError] ?? ssoError,
+    };
+  });
 
   const [processing, setProcessing] = useState(false);
 
   const [isMaintenance, setIsMaintenance] = useState(false);
+
+  const [ssoConfig, setSsoConfig] = useState<SsoConfig | null>(null);
+  const [loadingSsoConfig, setLoadingSsoConfig] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const hasSsoError = Boolean(searchParams.get("sso_error"));
+
+    getSsoConfig()
+      .then((config) => {
+        if (!active) return;
+
+        setSsoConfig(config);
+
+        if (config.enabled && config.login_url && !hasSsoError) {
+          window.location.href = config.login_url;
+          return;
+        }
+
+        setLoadingSsoConfig(false);
+      })
+      .catch(() => {
+        if (active) {
+          setLoadingSsoConfig(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [searchParams]);
 
   // ==========================================
   // HANDLE CHANGE
@@ -161,6 +204,17 @@ export default function LoginPage() {
   // RENDER
   // ==========================================
 
+  if (loadingSsoConfig) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+        <div className="flex flex-col items-center gap-3 text-slate-600">
+          <IconLoader2 size={32} className="animate-spin text-primary-600" />
+          <p className="text-sm font-medium">Mengarahkan ke SSO...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pb-10">
       <div className="w-full max-w-md">
@@ -223,6 +277,38 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* SSO LOGIN */}
+
+          {!loadingSsoConfig && ssoConfig?.enabled && ssoConfig.login_url && (
+            <div className={ssoConfig.local_login_allowed ? "mb-6 border-b border-slate-200 pb-6" : ""}>
+              {!ssoConfig.local_login_allowed && (
+                <p className="mb-4 text-center text-sm text-slate-600">
+                  Login lokal dinonaktifkan. Silakan masuk menggunakan Single Sign-On.
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = ssoConfig.login_url!;
+                }}
+                className="
+                  flex h-11 w-full items-center
+                  justify-center gap-2 rounded-md
+                  bg-primary-600 text-sm
+                  font-medium text-white
+                  transition hover:bg-primary-700
+                  focus:outline-none focus:ring-2
+                  focus:ring-primary-500/30
+                "
+              >
+                <IconLogin size={18} />
+                Masuk dengan SSO
+              </button>
+            </div>
+          )}
+
+          {(!ssoConfig?.enabled || ssoConfig.local_login_allowed) && (
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* ==================================
                 NIP
@@ -308,6 +394,7 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+          )}
         </div>
       </div>
     </div>

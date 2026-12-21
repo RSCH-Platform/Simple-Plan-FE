@@ -82,7 +82,7 @@ export default function HelpdeskInventoryDetailPage() {
   // ==========================================
 
   return (
-    <div className="min-h-dvh bg-table-card">
+    <div className="min-h-dvh bg-background">
       <div className="mx-auto w-full max-w-250 px-6 py-5 sm:px-6 lg:px-0">
         {/* HEADER */}
         <div className="mb-5 flex items-center gap-3">
@@ -90,17 +90,21 @@ export default function HelpdeskInventoryDetailPage() {
             type="button"
             onClick={() => navigate(-1)}
             className="
-              text-slate-500 transition-colors
-              hover:text-primary-600
-              dark:text-slate-400
-              dark:hover:text-slate-200
+              text-slate-100
+              dark:text-slate-700
+              hover:bg-primary-500
+              dark:hover:bg-slate-500
+              bg-primary-600
+              dark:bg-slate-100
+              p-1
+              rounded-lg
             "
             aria-label="Kembali"
           >
-            <IconArrowLeft size={20} strokeWidth={1.7} />
+            <IconArrowLeft size={20} strokeWidth={2} />
           </button>
 
-          <h1 className="text-sm font-semibold text-text-title">Detail Inventaris</h1>
+          <h1 className="font-semibold text-primary-600 dark:text-slate-100">Detail Inventaris</h1>
         </div>
 
         {/* DETAIL CARD */}

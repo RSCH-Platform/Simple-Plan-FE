@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import MainLayout from "@/layouts/MainLayout";
 
 import LoginPage from "@/features/auth-login/pages/LoginPage";
+import SsoCallbackPage from "@/features/auth-login/pages/SsoCallbackPage";
 
 import { useAuth } from "@/features/auth-login/context/AuthContext";
 
@@ -216,10 +217,11 @@ function AppRoutes() {
   // LOGIN ROUTE
   // ==========================================
 
-  if (location.pathname === "/login") {
+  if (location.pathname === "/login" || location.pathname === "/sso/callback") {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/sso/callback" element={<SsoCallbackPage />} />
       </Routes>
     );
   }
