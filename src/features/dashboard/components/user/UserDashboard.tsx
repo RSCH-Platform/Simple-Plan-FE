@@ -1,12 +1,12 @@
-import { useNavigate } from "react-router-dom";
-import { QrCode } from "lucide-react";
+// import { useNavigate } from "react-router-dom";
+// import { QrCode } from "lucide-react";
 import StatCard from "../super-admin/StatCard";
 import ReminderWidget from "../super-admin/ReminderWidget";
 import DashboardSkeleton from "../DashboardSkeleton";
 import { useDashboardData } from "../../hooks/useDashboardData";
 
 export default function UserDashboard() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const { data, isLoading } = useDashboardData("user");
 
   if (isLoading) {
@@ -24,14 +24,14 @@ export default function UserDashboard() {
             Pantau status tiket dan request desain yang Anda ajukan hari ini.
           </p>
         </div>
-        <button
+        {/* <button
           type="button"
           onClick={() => navigate("/scan")}
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
         >
           <QrCode className="h-4 w-4" />
           <span>Scan Barcode</span>
-        </button>
+        </button> */}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
