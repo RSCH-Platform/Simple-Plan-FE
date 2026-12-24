@@ -44,8 +44,12 @@ export default function TambahJadwalForm() {
 
   // Options State
   const [assets, setAssets] = useState<AssetMaintenanceOption[]>([]);
+  const [selectedAssetOption, setSelectedAssetOption] = useState<AssetMaintenanceOption | null>(
+    null,
+  );
   const [officers, setOfficers] = useState<OfficerOption[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
+  const [isLoadingAssets, setIsLoadingAssets] = useState(false);
 
   // Dropdown UI States
   const [openDropdown, setOpenDropdown] = useState<"asset" | "periode" | "petugas" | null>(null);
@@ -54,23 +58,19 @@ export default function TambahJadwalForm() {
 
   const dropdownContainerRef = useRef<HTMLDivElement>(null);
 
-  // Load Assets and Officers
+  // Load Initial Officers
   useEffect(() => {
     let isMounted = true;
     const loadOptions = async () => {
       try {
         setIsLoadingData(true);
-        const [assetList, officerList] = await Promise.all([
-          maintenanceService.getAssetOptions(),
-          maintenanceService.getOfficerOptions(),
-        ]);
+        const officerList = await maintenanceService.getOfficerOptions();
 
         if (isMounted) {
-          setAssets(assetList);
           setOfficers(officerList);
         }
       } catch (err) {
-        console.error("Gagal memuat opsi form maintenance:", err);
+        console.error("Gagal memuat opsi petugas maintenance:", err);
       } finally {
         if (isMounted) {
           setIsLoadingData(false);
@@ -84,6 +84,43 @@ export default function TambahJadwalForm() {
       isMounted = false;
     };
   }, []);
+
+  // Load Assets with server-side search (debounce 300ms + AbortController)
+  useEffect(() => {
+    const controller = new AbortController();
+    const delay = assetSearch.trim() ? 300 : 0;
+
+    setIsLoadingAssets(true);
+    const timer = window.setTimeout(() => {
+      void maintenanceService
+        .getAssetOptions({
+          search: assetSearch,
+          perPage: 50,
+          signal: controller.signal,
+        })
+        .then((assetList) => {
+          if (!controller.signal.aborted) {
+            setAssets(assetList);
+          }
+        })
+        .catch((err) => {
+          if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+            return;
+          }
+          console.error("Gagal memuat opsi aset maintenance:", err);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsLoadingAssets(false);
+          }
+        });
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [assetSearch]);
 
   // Handle outside click to close dropdowns
   useEffect(() => {
@@ -102,6 +139,7 @@ export default function TambahJadwalForm() {
 
   // Handle Asset Selection
   const handleSelectAsset = (asset: AssetMaintenanceOption) => {
+    setSelectedAssetOption(asset);
     setForm((prev) => ({
       ...prev,
       assetId: String(asset.id),
@@ -202,13 +240,11 @@ export default function TambahJadwalForm() {
   };
 
   // Selected labels
-  const selectedAsset = assets.find((a) => String(a.id) === form.assetId);
+  const selectedAsset = selectedAssetOption ?? assets.find((a) => String(a.id) === form.assetId);
   const selectedOfficer = officers.find((o) => String(o.id) === form.petugasId);
 
-  // Filtered lists
-  const filteredAssets = assets.filter((a) =>
-    a.displayLabel.toLowerCase().includes(assetSearch.toLowerCase().trim()),
-  );
+  // Server-side filtered asset list
+  const filteredAssets = assets;
 
   const filteredOfficers = officers.filter((o) =>
     o.displayLabel.toLowerCase().includes(officerSearch.toLowerCase().trim()),
@@ -297,9 +333,11 @@ export default function TambahJadwalForm() {
                 </div>
               </div>
               <div className="max-h-48 overflow-y-auto p-1">
-                {filteredAssets.length === 0 ? (
+                {isLoadingAssets ? (
+                  <p className="py-4 text-center text-xs text-gray-400">Memuat aset...</p>
+                ) : filteredAssets.length === 0 ? (
                   <p className="py-4 text-center text-xs text-gray-400">
-                    {assets.length === 0 ? "Belum ada aset tersedia" : "Aset tidak ditemukan"}
+                    {assetSearch.trim() ? "Aset tidak ditemukan" : "Belum ada aset tersedia"}
                   </p>
                 ) : (
                   filteredAssets.map((asset) => (

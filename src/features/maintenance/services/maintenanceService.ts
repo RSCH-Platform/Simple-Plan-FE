@@ -1,7 +1,7 @@
 import { BACKEND_URL } from "@/config/api";
 import { apiFetch } from "@/lib/apiFetch";
 import { toIsoDateTimeWithOffset } from "@/lib/dateTime";
-import { getAssetClassifications, getAssets } from "@/features/inventaris/services/inventarisApi";
+import { getAssets } from "@/features/inventaris/services/inventarisApi";
 import { clearAuth, getToken, getUser } from "@/features/auth-login/services/authStorage";
 import type { ApiAsset } from "@/features/inventaris/types/inventaris";
 import type {
@@ -270,62 +270,64 @@ export const maintenanceService = {
     return Boolean(updatedActive);
   },
 
-  // Ambil opsi aset dengan filter berdasarkan role (TIK: Alat IT, Sarpras: Non-TIK termasuk Alat Elektronik)
+  // Ambil opsi aset menggunakan filter asset_type resmi backend + server-side search
   getAssetOptions: async (
-    targetDomain?: "tik" | "sarpras" | string,
+    targetDomainOrOptions?:
+      | "tik"
+      | "sarpras"
+      | string
+      | {
+          targetDomain?: "tik" | "sarpras" | string;
+          search?: string;
+          perPage?: number;
+          signal?: AbortSignal;
+        },
   ): Promise<AssetMaintenanceOption[]> => {
+    const options =
+      typeof targetDomainOrOptions === "string" || targetDomainOrOptions === undefined
+        ? { targetDomain: targetDomainOrOptions }
+        : targetDomainOrOptions;
+
     try {
       const user = getUser();
       const currentRole = (user?.role || "").toLowerCase();
-      const isSarpras = targetDomain
-        ? targetDomain.toLowerCase().includes("sarpras")
-        : currentRole.includes("sarpras");
+      let assetType: "TIK" | "Sarpras" | undefined;
 
-      const classifications = await getAssetClassifications();
-      let targetClassIds: number[] = [];
-
-      if (!isSarpras) {
-        // TIK hanya mencakup klasifikasi Alat IT (kode 6)
-        targetClassIds = classifications
-          .filter(
-            (c) =>
-              c.name.toLowerCase() === "alat it" ||
-              c.name.toLowerCase().includes("tik") ||
-              c.code === 6,
-          )
-          .map((c) => c.id);
-      } else {
-        // Sarpras mencakup klasifikasi non-TIK (Alat Elektronik, Alat Sarpras, Alat Medis, Tanah, Bangunan, dsb)
-        targetClassIds = classifications
-          .filter(
-            (c) =>
-              c.name.toLowerCase() !== "alat it" &&
-              !c.name.toLowerCase().includes("tik") &&
-              c.code !== 6,
-          )
-          .map((c) => c.id);
+      if (options.targetDomain) {
+        assetType = options.targetDomain.toLowerCase().includes("sarpras") ? "Sarpras" : "TIK";
+      } else if (
+        currentRole === "super-admin" ||
+        currentRole === "super_admin" ||
+        currentRole === "management" ||
+        currentRole === "manajemen"
+      ) {
+        assetType = undefined;
+      } else if (currentRole.includes("sarpras")) {
+        assetType = "Sarpras";
+      } else if (currentRole.includes("tik")) {
+        assetType = "TIK";
       }
 
-      // Ambil aset per klasifikasi seperti di modul Inventaris
-      const fetchPromises = targetClassIds.map((classId) =>
-        getAssets({ asset_classification_id: classId, per_page: 100 }),
-      );
+      const trimmedSearch = options.search?.trim() || undefined;
+      const res = await getAssets({
+        asset_type: assetType,
+        search: trimmedSearch,
+        per_page: options.perPage ?? 50,
+        signal: options.signal,
+      });
 
-      const responses = await Promise.all(fetchPromises);
+      const raw = res as unknown as { data?: unknown };
       let assetList: ApiAsset[] = [];
 
-      for (const res of responses) {
-        const raw = res as unknown as { data?: unknown };
-        if (Array.isArray(res.data)) {
-          assetList = assetList.concat(res.data);
-        } else if (
-          raw.data &&
-          typeof raw.data === "object" &&
-          "data" in (raw.data as Record<string, unknown>) &&
-          Array.isArray((raw.data as { data: unknown }).data)
-        ) {
-          assetList = assetList.concat((raw.data as { data: ApiAsset[] }).data);
-        }
+      if (Array.isArray(res.data)) {
+        assetList = res.data;
+      } else if (
+        raw.data &&
+        typeof raw.data === "object" &&
+        "data" in (raw.data as Record<string, unknown>) &&
+        Array.isArray((raw.data as { data: unknown }).data)
+      ) {
+        assetList = (raw.data as { data: ApiAsset[] }).data;
       }
 
       return assetList.map((asset) => {
@@ -338,11 +340,9 @@ export const maintenanceService = {
         const roomLocation = asset.asset_code?.location?.name || "-";
         const locationDetail = asset.location_detail || "-";
         const assetCodeId = asset.asset_code?.id ?? asset.id;
-        const clsName = asset.asset_code?.classification?.name?.toLowerCase() || "";
+        const clsName = (asset.asset_code?.classification?.name || "").toLowerCase().trim();
         const isTik =
-          clsName === "alat it" ||
-          clsName.includes("tik") ||
-          asset.asset_code?.classification?.code === 6;
+          asset.asset_type === "TIK" || clsName === "alat it" || clsName === "tik";
 
         return {
           id: asset.id,
@@ -356,7 +356,14 @@ export const maintenanceService = {
           isTik,
         };
       });
-    } catch {
+    } catch (err) {
+      if (
+        options.signal?.aborted ||
+        (err instanceof DOMException && err.name === "AbortError")
+      ) {
+        throw err;
+      }
+      console.error("Gagal memuat opsi aset maintenance:", err);
       return [];
     }
   },
