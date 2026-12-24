@@ -147,7 +147,7 @@ export default function InventarisSarprasListPage() {
   const [tempPerpindahan, setTempPerpindahan] = useState(false);
 
   // Fetch data aset Sarpras per halaman (server-side pagination)
-  const fetchData = async () => {
+  const fetchData = async (signal?: AbortSignal) => {
     setIsLoading(true);
     setError(null);
     try {
@@ -163,20 +163,34 @@ export default function InventarisSarprasListPage() {
         asset_classification_id: matchedClassification?.id,
         status: filterStatus !== "Semua status" ? filterStatus : undefined,
         moved_last_3_months: filterPerpindahan ? true : undefined,
+        signal,
       });
+
+      if (signal?.aborted) return;
 
       setAssets(response.data || []);
       setMeta(response.meta || null);
     } catch (err) {
+      if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
       setError(err instanceof Error ? err.message : "Gagal memuat data inventaris sarpras");
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData();
+    const controller = new AbortController();
+    const delay = searchTerm.trim() ? 300 : 0;
+    const timer = window.setTimeout(() => {
+      void fetchData(controller.signal);
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, searchTerm, filterLokasi, filterStatus, filterKlasifikasi, filterPerpindahan]);
 

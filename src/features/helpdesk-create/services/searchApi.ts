@@ -110,12 +110,12 @@ export interface SearchedAsset {
 }
 
 export async function searchAssets(
-  unitId: number | string,
+  locationId: number | string,
   searchKeyword = "",
 ): Promise<SearchedAsset[]> {
   const params = new URLSearchParams({
-    unit: String(unitId),
-    ...(searchKeyword ? { search: searchKeyword } : {}),
+    location_id: String(locationId),
+    ...(searchKeyword.trim() ? { search: searchKeyword.trim() } : {}),
   });
 
   const result = await getJson(`/api/v1/assets/search?${params}`);
