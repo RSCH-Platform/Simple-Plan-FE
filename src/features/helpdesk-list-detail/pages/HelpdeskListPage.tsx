@@ -131,6 +131,10 @@ export default function HelpdeskSAPage() {
   ========================= */
 
   const isOwnTicket = (ticket: ApiTicket): boolean => {
+    if (user?.role === "user") {
+      return false;
+    }
+
     if (user?.id == null || ticket.reporter?.id == null) {
       return false;
     }

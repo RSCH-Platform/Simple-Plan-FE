@@ -33,7 +33,7 @@ const HelpdeskCreateTicketPage = lazy(
   () => import("@/features/helpdesk-create/pages/HelpdeskCreateTicketPage"),
 );
 
-const ScanBarcodePage = lazy(() => import("@/features/helpdesk-create/pages/ScanBarcodePage"));
+// const ScanBarcodePage = lazy(() => import("@/features/helpdesk-create/pages/ScanBarcodePage"));
 const HelpdeskInventoryDetailPage = lazy(
   () => import("@/features/helpdesk-create/pages/HelpdeskInventoryDetailPage"),
 );
@@ -259,7 +259,7 @@ function AppRoutes() {
 
             <Route path="/helpdesk/create" element={<HelpdeskCreateTicketPage />} />
 
-            <Route path="/scan" element={<ScanBarcodePage />} />
+            {/* <Route path="/scan" element={<ScanBarcodePage />} /> */}
 
             <Route path="/helpdesk/inventory-detail" element={<HelpdeskInventoryDetailPage />} />
 
